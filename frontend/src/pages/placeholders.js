@@ -26,6 +26,12 @@ import {
   messages
 } from '../mock/foundation-data.js';
 import { renderSrmDashboard } from '../views/srm/dashboard.js';
+import {
+  renderSupplierAdmissionPage,
+  renderSupplierProfilePage,
+  renderSupplierQualificationPage,
+  renderSupplierUserBindingPage
+} from '../views/srm/suppliers.js';
 
 const moduleDescriptions = {
   PLATFORM: '平台底座能力，包含租户、权限、日志、配置和运行治理。',
@@ -118,6 +124,18 @@ export function renderDashboard(session, visibleMenus) {
 export function renderPage(route, session) {
   if (route.path === '/srm/dashboard') {
     return renderSrmDashboard(session);
+  }
+  if (route.path === '/srm/supplier/profile') {
+    return renderSupplierProfilePage(session);
+  }
+  if (route.path === '/srm/supplier/admission') {
+    return renderSupplierAdmissionPage(session);
+  }
+  if (route.path === '/srm/supplier/qualification') {
+    return renderSupplierQualificationPage(session);
+  }
+  if (route.path === '/srm/supplier/users') {
+    return renderSupplierUserBindingPage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);

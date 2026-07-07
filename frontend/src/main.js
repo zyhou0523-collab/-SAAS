@@ -7,6 +7,7 @@ import {
   headersForSession
 } from './mock/foundation-data.js';
 import { renderDashboard, renderLogin, renderPage } from './pages/placeholders.js';
+import { handleSrmSupplierAction } from './views/srm/suppliers.js';
 
 const app = document.querySelector('#app');
 const sessionKey = 'supply-chain-saas-platform.session';
@@ -144,6 +145,12 @@ async function updateHealthStatus(session) {
 }
 
 document.addEventListener('click', (event) => {
+  const activeSession = getSession();
+  if (handleSrmSupplierAction(event, activeSession)) {
+    render();
+    return;
+  }
+
   const routeButton = event.target.closest('[data-route]');
   if (routeButton) {
     navigate(routeButton.dataset.route);

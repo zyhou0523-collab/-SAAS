@@ -76,3 +76,111 @@ CREATE TABLE IF NOT EXISTS srm_dashboard_metric_demo (
   KEY idx_srm_dashboard_metric_supplier (tenant_id, supplier_id, metric_type),
   KEY idx_srm_dashboard_metric_doc (tenant_id, document_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM dashboard preview and demo metrics';
+
+CREATE TABLE IF NOT EXISTS srm_supplier_profile (
+  profile_id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id VARCHAR(64) NOT NULL,
+  supplier_id VARCHAR(64) NOT NULL COMMENT 'Reference mdm_supplier.supplier_id',
+  admission_status VARCHAR(32) NOT NULL DEFAULT 'DRAFT',
+  cooperation_status VARCHAR(32) NOT NULL DEFAULT 'POTENTIAL',
+  supplier_category VARCHAR(64) NULL,
+  purchase_category VARCHAR(128) NULL,
+  qualification_status VARCHAR(32) NOT NULL DEFAULT 'NOT_UPLOADED',
+  payment_term VARCHAR(64) NULL,
+  payment_method VARCHAR(64) NULL,
+  cooperation_scope VARCHAR(512) NULL,
+  risk_level VARCHAR(32) NOT NULL DEFAULT 'MEDIUM',
+  status VARCHAR(32) NOT NULL DEFAULT 'ENABLED',
+  create_by VARCHAR(64) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by VARCHAR(64) NULL,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  del_flag CHAR(1) NOT NULL DEFAULT '0',
+  remark VARCHAR(500) NULL,
+  PRIMARY KEY (profile_id),
+  UNIQUE KEY uk_srm_supplier_profile_supplier (tenant_id, supplier_id, del_flag),
+  KEY idx_srm_supplier_profile_status (tenant_id, admission_status, cooperation_status),
+  KEY idx_srm_supplier_profile_risk (tenant_id, risk_level)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM supplier business extension profile';
+
+CREATE TABLE IF NOT EXISTS srm_supplier_qualification (
+  qualification_id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id VARCHAR(64) NOT NULL,
+  supplier_id VARCHAR(64) NOT NULL COMMENT 'Reference mdm_supplier.supplier_id',
+  qualification_name VARCHAR(128) NOT NULL,
+  qualification_status VARCHAR(32) NOT NULL DEFAULT 'NOT_UPLOADED',
+  file_id VARCHAR(64) NULL COMMENT 'Reference platform_file.file_id',
+  file_name VARCHAR(255) NULL,
+  expire_date DATE NULL,
+  reviewer VARCHAR(64) NULL,
+  review_time DATETIME NULL,
+  create_by VARCHAR(64) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by VARCHAR(64) NULL,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  del_flag CHAR(1) NOT NULL DEFAULT '0',
+  remark VARCHAR(500) NULL,
+  PRIMARY KEY (qualification_id),
+  KEY idx_srm_supplier_qualification_supplier (tenant_id, supplier_id, qualification_status),
+  KEY idx_srm_supplier_qualification_expire (tenant_id, expire_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM supplier qualification and attachment';
+
+CREATE TABLE IF NOT EXISTS srm_supplier_contact (
+  contact_id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id VARCHAR(64) NOT NULL,
+  supplier_id VARCHAR(64) NOT NULL COMMENT 'Reference mdm_supplier.supplier_id',
+  contact_name VARCHAR(64) NOT NULL,
+  position VARCHAR(64) NULL,
+  contact_phone VARCHAR(32) NULL,
+  contact_email VARCHAR(128) NULL,
+  primary_flag TINYINT(1) NOT NULL DEFAULT 0,
+  status VARCHAR(32) NOT NULL DEFAULT 'ENABLED',
+  create_by VARCHAR(64) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by VARCHAR(64) NULL,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  del_flag CHAR(1) NOT NULL DEFAULT '0',
+  remark VARCHAR(500) NULL,
+  PRIMARY KEY (contact_id),
+  KEY idx_srm_supplier_contact_supplier (tenant_id, supplier_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM supplier contacts';
+
+CREATE TABLE IF NOT EXISTS srm_supplier_user (
+  bind_id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id VARCHAR(64) NOT NULL,
+  supplier_id VARCHAR(64) NOT NULL COMMENT 'Reference mdm_supplier.supplier_id',
+  user_id VARCHAR(64) NOT NULL COMMENT 'Reference platform/sys user id',
+  username VARCHAR(64) NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'ENABLED',
+  bind_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  create_by VARCHAR(64) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by VARCHAR(64) NULL,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  del_flag CHAR(1) NOT NULL DEFAULT '0',
+  remark VARCHAR(500) NULL,
+  PRIMARY KEY (bind_id),
+  UNIQUE KEY uk_srm_supplier_user (tenant_id, supplier_id, user_id, del_flag),
+  KEY idx_srm_supplier_user_user (tenant_id, user_id, status),
+  KEY idx_srm_supplier_user_supplier (tenant_id, supplier_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM supplier user binding';
+
+CREATE TABLE IF NOT EXISTS srm_supplier_admission_record (
+  record_id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id VARCHAR(64) NOT NULL,
+  supplier_id VARCHAR(64) NOT NULL COMMENT 'Reference mdm_supplier.supplier_id',
+  from_status VARCHAR(32) NULL,
+  to_status VARCHAR(32) NOT NULL,
+  action_type VARCHAR(32) NOT NULL,
+  operator VARCHAR(64) NOT NULL,
+  action_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  create_by VARCHAR(64) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by VARCHAR(64) NULL,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  del_flag CHAR(1) NOT NULL DEFAULT '0',
+  remark VARCHAR(500) NULL,
+  PRIMARY KEY (record_id),
+  KEY idx_srm_supplier_admission_supplier (tenant_id, supplier_id, action_time),
+  KEY idx_srm_supplier_admission_status (tenant_id, to_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SRM supplier admission workflow records';

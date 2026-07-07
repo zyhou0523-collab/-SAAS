@@ -29,6 +29,22 @@ import {
 } from '../src/mock/foundation-data.js';
 import { menus } from '../src/config/menu.js';
 import { getSrmDashboardData, getSrmDashboardPart } from '../src/mock/srm/dashboard-data.js';
+import {
+  addSupplierContact,
+  addSupplierQualification,
+  approveAdmission,
+  bindSupplierUser,
+  disableSupplier,
+  enableSupplier,
+  getSrmSupplierDetail,
+  listSrmSuppliers,
+  listSupplierContacts,
+  listSupplierQualifications,
+  listSupplierUsers,
+  rejectAdmission,
+  saveSupplierProfile,
+  submitAdmission
+} from '../src/mock/srm/supplier-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -210,6 +226,64 @@ async function route(request, requestUrl) {
 
   if (request.method === 'GET' && Object.hasOwn(mdmSources, pathName)) {
     return ok(scopeRows(mdmSources[pathName], context, true));
+  }
+
+  if (pathName === '/api/srm/suppliers') {
+    if (request.method === 'GET') {
+      return ok(listSrmSuppliers(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(saveSupplierProfile(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const supplierMatch = pathName.match(/^\/api\/srm\/suppliers\/([^/]+)(?:\/([^/]+))?$/);
+  if (supplierMatch) {
+    const supplierId = decodeURIComponent(supplierMatch[1]);
+    const action = supplierMatch[2] || '';
+    const supplierContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getSrmSupplierDetail(supplierContext, supplierId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Supplier not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(saveSupplierProfile(supplierContext, await readJson(request), supplierId));
+    }
+    if (request.method === 'POST' && action === 'submit-admission') {
+      return ok(submitAdmission(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'approve') {
+      return ok(approveAdmission(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'reject') {
+      const body = await readJson(request);
+      return ok(rejectAdmission(supplierContext, supplierId, body.reason || 'Preview API reject'));
+    }
+    if (request.method === 'POST' && action === 'enable') {
+      return ok(enableSupplier(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'disable') {
+      return ok(disableSupplier(supplierContext, supplierId));
+    }
+    if (request.method === 'GET' && action === 'qualifications') {
+      return ok(listSupplierQualifications(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'qualifications') {
+      return ok(addSupplierQualification(supplierContext, supplierId, await readJson(request)));
+    }
+    if (request.method === 'GET' && action === 'contacts') {
+      return ok(listSupplierContacts(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'contacts') {
+      return ok(addSupplierContact(supplierContext, supplierId, await readJson(request)));
+    }
+    if (request.method === 'GET' && action === 'users') {
+      return ok(listSupplierUsers(supplierContext, supplierId));
+    }
+    if (request.method === 'POST' && action === 'bind-user') {
+      return ok(bindSupplierUser(supplierContext, supplierId, await readJson(request)));
+    }
   }
 
   if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {

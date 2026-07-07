@@ -1,6 +1,9 @@
 export const srmSupplierBindings = [
   { tenantId: 'T10001', username: 'alpha_supplier', supplierId: '111001' },
-  { tenantId: 'T10002', username: 'beta_supplier', supplierId: '121001' }
+  { tenantId: 'T10001', username: 'alpha_supplier_qc', supplierId: '111001' },
+  { tenantId: 'T10002', username: 'beta_supplier', supplierId: '121001' },
+  { tenantId: 'T10002', username: 'beta_supplier_qc', supplierId: '121001' },
+  { tenantId: 'T10002', username: 'beta_supplier_qc', supplierId: '121002' }
 ];
 
 const summaryRows = [

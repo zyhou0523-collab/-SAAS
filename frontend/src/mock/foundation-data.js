@@ -43,10 +43,12 @@ export const roles = [
   { roleId: 'R-PLATFORM-SUPER', tenantId: null, roleCode: 'SUPER_ADMIN', roleName: '平台超级管理员', dataScope: 'ALL', permissions: ['*'] },
   { roleId: 'R-A-ADMIN', tenantId: 'T10001', roleCode: 'TENANT_ADMIN', roleName: '租户管理员', dataScope: 'TENANT', permissions: ['user:view', 'role:view', 'menu:view', 'dict:view', 'coding:view', 'file:view', 'message:view', 'log:view', 'integration:view', 'mdm:view', 'srm:view', 'wms:view', 'mes:view', 'qms:view', 'report:view', 'ai:view'] },
   { roleId: 'R-A-BUYER', tenantId: 'T10001', roleCode: 'BUYER', roleName: '采购员', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'srm:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
+  { roleId: 'R-A-PM', tenantId: 'T10001', roleCode: 'PURCHASE_MANAGER', roleName: '采购经理', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'srm:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
   { roleId: 'R-A-WH', tenantId: 'T10001', roleCode: 'WAREHOUSE', roleName: '仓管员', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'wms:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
   { roleId: 'R-A-SUP', tenantId: 'T10001', roleCode: 'SUPPLIER', roleName: '供应商用户', dataScope: 'SELF', permissions: ['srm:view', 'file:view', 'message:view'] },
   { roleId: 'R-B-ADMIN', tenantId: 'T10002', roleCode: 'TENANT_ADMIN', roleName: '租户管理员', dataScope: 'TENANT', permissions: ['user:view', 'role:view', 'menu:view', 'dict:view', 'coding:view', 'file:view', 'message:view', 'log:view', 'integration:view', 'mdm:view', 'srm:view', 'wms:view', 'mes:view', 'qms:view', 'report:view', 'ai:view'] },
   { roleId: 'R-B-BUYER', tenantId: 'T10002', roleCode: 'BUYER', roleName: '采购员', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'srm:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
+  { roleId: 'R-B-PM', tenantId: 'T10002', roleCode: 'PURCHASE_MANAGER', roleName: '采购经理', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'srm:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
   { roleId: 'R-B-WH', tenantId: 'T10002', roleCode: 'WAREHOUSE', roleName: '仓管员', dataScope: 'ORG_AND_CHILD', permissions: ['mdm:view', 'wms:view', 'file:view', 'message:view', 'report:view', 'ai:view'] },
   { roleId: 'R-B-SUP', tenantId: 'T10002', roleCode: 'SUPPLIER', roleName: '供应商用户', dataScope: 'SELF', permissions: ['srm:view', 'file:view', 'message:view'] }
 ];
@@ -66,12 +68,16 @@ export const users = [
   { userId: 'U-ROOT', tenantId: null, tenantCode: null, username: 'superadmin', password: 'admin123', displayName: '平台超级管理员', userType: 'PLATFORM_ADMIN', orgId: '', roleCodes: ['SUPER_ADMIN'], dataScope: 'ALL', status: 'ENABLED' },
   { userId: 'U-A-ADMIN', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_admin', password: 'admin123', displayName: 'Alpha 租户管理员', userType: 'TENANT_ADMIN', orgId: 'ORG-A-HQ', roleCodes: ['TENANT_ADMIN'], dataScope: 'TENANT', status: 'ENABLED' },
   { userId: 'U-A-BUYER', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_buyer', password: 'admin123', displayName: 'Alpha 采购员', userType: 'BUSINESS_USER', orgId: 'ORG-A-PURCHASE', roleCodes: ['BUYER'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
+  { userId: 'U-A-PM', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_manager', password: 'admin123', displayName: 'Alpha 采购经理', userType: 'BUSINESS_USER', orgId: 'ORG-A-PURCHASE', roleCodes: ['PURCHASE_MANAGER'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
   { userId: 'U-A-WH', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_warehouse', password: 'admin123', displayName: 'Alpha 仓管员', userType: 'BUSINESS_USER', orgId: 'ORG-A-WAREHOUSE', roleCodes: ['WAREHOUSE'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
   { userId: 'U-A-SUP', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_supplier', password: 'admin123', displayName: 'Alpha 供应商用户', userType: 'SUPPLIER_USER', orgId: 'ORG-A-SUPPLIER', roleCodes: ['SUPPLIER'], dataScope: 'SELF', status: 'ENABLED' },
+  { userId: 'U-A-SUP-QA', tenantId: 'T10001', tenantCode: 'ALPHA', username: 'alpha_supplier_qc', password: 'admin123', displayName: 'Alpha 供应商质检用户', userType: 'SUPPLIER_USER', orgId: 'ORG-A-SUPPLIER', roleCodes: ['SUPPLIER'], dataScope: 'SELF', status: 'ENABLED' },
   { userId: 'U-B-ADMIN', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_admin', password: 'admin123', displayName: 'Beta 租户管理员', userType: 'TENANT_ADMIN', orgId: 'ORG-B-HQ', roleCodes: ['TENANT_ADMIN'], dataScope: 'TENANT', status: 'ENABLED' },
   { userId: 'U-B-BUYER', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_buyer', password: 'admin123', displayName: 'Beta 采购员', userType: 'BUSINESS_USER', orgId: 'ORG-B-PURCHASE', roleCodes: ['BUYER'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
+  { userId: 'U-B-PM', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_manager', password: 'admin123', displayName: 'Beta 采购经理', userType: 'BUSINESS_USER', orgId: 'ORG-B-PURCHASE', roleCodes: ['PURCHASE_MANAGER'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
   { userId: 'U-B-WH', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_warehouse', password: 'admin123', displayName: 'Beta 仓管员', userType: 'BUSINESS_USER', orgId: 'ORG-B-WAREHOUSE', roleCodes: ['WAREHOUSE'], dataScope: 'ORG_AND_CHILD', status: 'ENABLED' },
-  { userId: 'U-B-SUP', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_supplier', password: 'admin123', displayName: 'Beta 供应商用户', userType: 'SUPPLIER_USER', orgId: 'ORG-B-SUPPLIER', roleCodes: ['SUPPLIER'], dataScope: 'SELF', status: 'ENABLED' }
+  { userId: 'U-B-SUP', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_supplier', password: 'admin123', displayName: 'Beta 供应商用户', userType: 'SUPPLIER_USER', orgId: 'ORG-B-SUPPLIER', roleCodes: ['SUPPLIER'], dataScope: 'SELF', status: 'ENABLED' },
+  { userId: 'U-B-SUP-QA', tenantId: 'T10002', tenantCode: 'BETA', username: 'beta_supplier_qc', password: 'admin123', displayName: 'Beta 供应商质检用户', userType: 'SUPPLIER_USER', orgId: 'ORG-B-SUPPLIER', roleCodes: ['SUPPLIER'], dataScope: 'SELF', status: 'ENABLED' }
 ];
 
 export const dictionaryTypes = [
@@ -122,7 +128,16 @@ export const integrationLogs = [
 export const mdmSuppliers = [
   { supplierId: '111001', tenantId: 'T10001', supplierCode: 'SUP-CATL-001', supplierName: 'CATL 电芯供应商', supplierType: 'MATERIAL', vmiFlag: true, legacyWmsCode: 'SUP-CATL-001', status: 'ACTIVE' },
   { supplierId: '111002', tenantId: 'T10001', supplierCode: 'SUP-DHL-004', supplierName: 'DHL 仓储物流', supplierType: 'LOGISTICS', vmiFlag: false, legacyWmsCode: 'SUP-DHL-004', status: 'ACTIVE' },
-  { supplierId: '121001', tenantId: 'T10002', supplierCode: 'SUP-CATL-001', supplierName: 'CATL 华南供应商', supplierType: 'MATERIAL', vmiFlag: true, legacyWmsCode: 'SUP-CATL-001', status: 'ACTIVE' }
+  { supplierId: '111003', tenantId: 'T10001', supplierCode: 'SUP-FOX-018', supplierName: '富士康结构件供应商', supplierType: 'MATERIAL', vmiFlag: false, legacyWmsCode: 'SUP-FOX-018', status: 'ACTIVE' },
+  { supplierId: '111004', tenantId: 'T10001', supplierCode: 'SUP-SF-012', supplierName: '顺丰高价值运输', supplierType: 'LOGISTICS', vmiFlag: false, legacyWmsCode: 'SUP-SF-012', status: 'ACTIVE' },
+  { supplierId: '111005', tenantId: 'T10001', supplierCode: 'SUP-GREE-021', supplierName: '格力电控部件', supplierType: 'MATERIAL', vmiFlag: true, legacyWmsCode: 'SUP-GREE-021', status: 'ACTIVE' },
+  { supplierId: '111006', tenantId: 'T10001', supplierCode: 'SUP-HOLD-099', supplierName: '华东暂停合作供应商', supplierType: 'SERVICE', vmiFlag: false, legacyWmsCode: 'SUP-HOLD-099', status: 'INACTIVE' },
+  { supplierId: '121001', tenantId: 'T10002', supplierCode: 'SUP-CATL-001', supplierName: 'CATL 华南供应商', supplierType: 'MATERIAL', vmiFlag: true, legacyWmsCode: 'SUP-CATL-001', status: 'ACTIVE' },
+  { supplierId: '121002', tenantId: 'T10002', supplierCode: 'SUP-BYD-002', supplierName: '比亚迪线束供应商', supplierType: 'MATERIAL', vmiFlag: true, legacyWmsCode: 'SUP-BYD-002', status: 'ACTIVE' },
+  { supplierId: '121003', tenantId: 'T10002', supplierCode: 'SUP-SZLOG-006', supplierName: '深圳精益物流', supplierType: 'LOGISTICS', vmiFlag: false, legacyWmsCode: 'SUP-SZLOG-006', status: 'ACTIVE' },
+  { supplierId: '121004', tenantId: 'T10002', supplierCode: 'SUP-MIDEA-016', supplierName: '美的注塑件供应商', supplierType: 'MATERIAL', vmiFlag: false, legacyWmsCode: 'SUP-MIDEA-016', status: 'ACTIVE' },
+  { supplierId: '121005', tenantId: 'T10002', supplierCode: 'SUP-RISK-088', supplierName: '华南高风险供应商', supplierType: 'SERVICE', vmiFlag: false, legacyWmsCode: 'SUP-RISK-088', status: 'INACTIVE' },
+  { supplierId: '121006', tenantId: 'T10002', supplierCode: 'SUP-NEW-031', supplierName: '华南新准入供应商', supplierType: 'MATERIAL', vmiFlag: false, legacyWmsCode: 'SUP-NEW-031', status: 'ACTIVE' }
 ];
 
 export const mdmCustomers = [
