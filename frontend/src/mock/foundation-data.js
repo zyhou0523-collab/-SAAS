@@ -219,7 +219,7 @@ export function getVisibleMenusForSession(session, menuTree) {
       if (!canAccessMenu(session, menu)) {
         return null;
       }
-      const children = menu.children.filter((child) => canAccessRoute(session, { ...child, moduleCode: menu.moduleCode, requiredRoles: menu.requiredRoles }));
+      const children = menu.children.filter((child) => canAccessRoute(session, { ...child, moduleCode: menu.moduleCode, requiredRoles: child.requiredRoles || menu.requiredRoles }));
       return children.length ? { ...menu, children } : null;
     })
     .filter(Boolean);

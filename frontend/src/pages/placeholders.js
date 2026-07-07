@@ -25,6 +25,7 @@ import {
   users,
   messages
 } from '../mock/foundation-data.js';
+import { renderSrmDashboard } from '../views/srm/dashboard.js';
 
 const moduleDescriptions = {
   PLATFORM: '平台底座能力，包含租户、权限、日志、配置和运行治理。',
@@ -115,6 +116,9 @@ export function renderDashboard(session, visibleMenus) {
 }
 
 export function renderPage(route, session) {
+  if (route.path === '/srm/dashboard') {
+    return renderSrmDashboard(session);
+  }
   if (route.path === '/tenant/list') {
     return renderTenants(session);
   }

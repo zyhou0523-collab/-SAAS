@@ -41,11 +41,27 @@ export const menus = [
     title: '供应商协同 SRM',
     badge: 'SR',
     moduleCode: 'SRM',
-    requiredRoles: ['TENANT_ADMIN', 'BUYER', 'SUPPLIER'],
+    requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'],
     children: [
-      { title: '供应商门户', path: '/srm/portal', module: 'module-srm', permissions: ['srm:view'] },
-      { title: '采购协同', path: '/srm/purchase', module: 'module-srm', permissions: ['srm:view'] },
-      { title: '绩效管理', path: '/srm/performance', module: 'module-srm', permissions: ['srm:view'] }
+      { title: 'SRM 工作台', path: '/srm/dashboard', module: 'module-srm', permissions: ['srm:view'] },
+      { title: '供应商档案', path: '/srm/supplier/profile', module: 'module-srm', permissions: ['srm:view'] },
+      { title: '供应商准入', path: '/srm/supplier/admission', module: 'module-srm', permissions: ['srm:view'] },
+      { title: '供应商资质', path: '/srm/supplier/qualification', module: 'module-srm', permissions: ['srm:view'] },
+      { title: '供应商用户绑定', path: '/srm/supplier/users', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER'] },
+      { title: '询价单管理', path: '/srm/sourcing/inquiries', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'SUPPLIER'] },
+      { title: '报价单管理', path: '/srm/sourcing/quotations', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'SUPPLIER'] },
+      { title: '价格对比', path: '/srm/sourcing/price-compare', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER'] },
+      { title: '采购订单', path: '/srm/purchase/orders', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '订单确认', path: '/srm/purchase/confirms', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'SUPPLIER'] },
+      { title: '订单变更记录', path: '/srm/purchase/change-records', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '供应商送货单', path: '/srm/delivery/notices', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: 'WMS 同步记录', path: '/srm/delivery/wms-sync', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE'] },
+      { title: '收货结果', path: '/srm/receipt/results', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '收货异常', path: '/srm/receipt/exceptions', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '对账单', path: '/srm/settlement/reconciliations', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'SUPPLIER'] },
+      { title: '发票登记', path: '/srm/settlement/invoices', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'SUPPLIER'] },
+      { title: '供应商门户', path: '/srm/portal', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'SUPPLIER'] },
+      { title: 'SRM 设置', path: '/srm/settings', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN'] }
     ]
   },
   {

@@ -1,0 +1,21 @@
+export const srmRoutes = [
+  { path: '/srm/dashboard', title: 'SRM 工作台' },
+  { path: '/srm/supplier/profile', title: '供应商档案' },
+  { path: '/srm/supplier/admission', title: '供应商准入' },
+  { path: '/srm/supplier/qualification', title: '供应商资质' },
+  { path: '/srm/supplier/users', title: '供应商用户绑定' },
+  { path: '/srm/sourcing/inquiries', title: '询价单管理' },
+  { path: '/srm/sourcing/quotations', title: '报价单管理' },
+  { path: '/srm/sourcing/price-compare', title: '价格对比' },
+  { path: '/srm/purchase/orders', title: '采购订单' },
+  { path: '/srm/purchase/confirms', title: '订单确认' },
+  { path: '/srm/purchase/change-records', title: '订单变更记录' },
+  { path: '/srm/delivery/notices', title: '供应商送货单' },
+  { path: '/srm/delivery/wms-sync', title: 'WMS 同步记录' },
+  { path: '/srm/receipt/results', title: '收货结果' },
+  { path: '/srm/receipt/exceptions', title: '收货异常' },
+  { path: '/srm/settlement/reconciliations', title: '对账单' },
+  { path: '/srm/settlement/invoices', title: '发票登记' },
+  { path: '/srm/portal', title: '供应商门户' },
+  { path: '/srm/settings', title: 'SRM 设置' }
+];

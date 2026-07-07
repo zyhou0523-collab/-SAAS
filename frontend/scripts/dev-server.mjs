@@ -35,7 +35,8 @@ const server = http.createServer((request, response) => {
   }
 
   response.writeHead(200, {
-    'Content-Type': mimeTypes[path.extname(filePath)] || 'application/octet-stream'
+    'Content-Type': mimeTypes[path.extname(filePath)] || 'application/octet-stream',
+    'Cache-Control': 'no-store'
   });
   createReadStream(filePath).pipe(response);
 });
@@ -43,4 +44,3 @@ const server = http.createServer((request, response) => {
 server.listen(port, () => {
   console.log(`Frontend dev server running at http://localhost:${port}`);
 });
-

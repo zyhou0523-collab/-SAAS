@@ -367,6 +367,20 @@ h3 {
   gap: 16px;
 }
 
+.srm-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.srm-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
 .module-card,
 .placeholder-step {
   min-height: 156px;
@@ -387,6 +401,15 @@ h3 {
 .placeholder-step p {
   color: var(--muted);
   line-height: 1.6;
+}
+
+.srm-metric-card {
+  min-height: 132px;
+}
+
+.srm-metric-card h3 {
+  margin-bottom: 8px;
+  font-size: 25px;
 }
 
 .placeholder-panel {
@@ -486,8 +509,85 @@ td {
   background: rgba(217, 120, 69, 0.12);
 }
 
+.badge.warn {
+  color: #8a650f;
+  background: rgba(201, 155, 39, 0.16);
+}
+
+.badge.info {
+  color: #315b70;
+  background: rgba(49, 91, 112, 0.12);
+}
+
+.status-list {
+  display: grid;
+  gap: 12px;
+}
+
+.status-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(120px, 2fr) 42px;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-row span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-row b {
+  text-align: right;
+}
+
+.status-meter {
+  overflow: hidden;
+  height: 10px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.status-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.alert-list {
+  display: grid;
+  gap: 10px;
+}
+
+.alert-item {
+  display: grid;
+  gap: 4px;
+  border-left: 4px solid var(--warning);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--surface-muted);
+}
+
+.alert-item.high {
+  border-left-color: var(--accent-2);
+}
+
+.alert-item.low {
+  border-left-color: var(--accent);
+}
+
+.alert-item span,
+.empty-state {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 @media (max-width: 1080px) {
   .overview-grid,
+  .srm-metric-grid,
+  .srm-dashboard-grid,
   .placeholder-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -548,7 +648,17 @@ td {
 
   .menu,
   .overview-grid,
+  .srm-metric-grid,
+  .srm-dashboard-grid,
   .placeholder-panel {
     grid-template-columns: 1fr;
+  }
+
+  .status-row {
+    grid-template-columns: 1fr;
+  }
+
+  .status-row b {
+    text-align: left;
   }
 }

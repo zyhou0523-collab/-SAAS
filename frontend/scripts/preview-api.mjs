@@ -28,6 +28,7 @@ import {
   users
 } from '../src/mock/foundation-data.js';
 import { menus } from '../src/config/menu.js';
+import { getSrmDashboardData, getSrmDashboardPart } from '../src/mock/srm/dashboard-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -211,6 +212,34 @@ async function route(request, requestUrl) {
     return ok(scopeRows(mdmSources[pathName], context, true));
   }
 
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {
+    return ok(getSrmDashboardPart('summary', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/order-status') {
+    return ok(getSrmDashboardPart('orderStatus', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/delivery-status') {
+    return ok(getSrmDashboardPart('deliveryStatus', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/recent-orders') {
+    return ok(getSrmDashboardPart('recentOrders', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/recent-deliveries') {
+    return ok(getSrmDashboardPart('recentDeliveries', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard/alerts') {
+    return ok(getSrmDashboardPart('alerts', srmContext(context)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/dashboard') {
+    return ok(getSrmDashboardData(srmContext(context)));
+  }
+
   return { status: 404, body: fail(404, `Preview API route not found: ${pathName}`) };
 }
 
@@ -321,4 +350,12 @@ function ensureTenantAccess(tenantId, context) {
 function stripPassword(user) {
   const { password, ...safeUser } = user;
   return safeUser;
+}
+
+function srmContext(context) {
+  const user = users.find((item) => item.username === context.username);
+  return {
+    ...context,
+    supplierOnly: Boolean(user?.roleCodes?.includes('SUPPLIER'))
+  };
 }

@@ -16,7 +16,7 @@ export const routes = [
       section: menu.title,
       badge: menu.badge,
       moduleCode: menu.moduleCode,
-      requiredRoles: menu.requiredRoles
+      requiredRoles: child.requiredRoles || menu.requiredRoles
     }))
   )
 ];
@@ -24,4 +24,3 @@ export const routes = [
 export function findRoute(path) {
   return routes.find((route) => route.path === path) || routes[0];
 }
-
