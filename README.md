@@ -124,6 +124,11 @@ Schema and demo data are split under `backend/sql`:
 - `rollback/R202607071300__platform_permission_relations_rollback.sql`
 - `platform-mdm-schema.sql`
 - `platform-mdm-demo-data.sql`
+- `mysql/001_schema.sql` RuoYi-compatible `sys_*` and tenant-scoped `mdm_*` baseline
+- `mysql/002_init_data.sql` RuoYi-compatible platform initialization data
+- `mysql/003_demo_data.sql` RuoYi-compatible demo tenants, users, roles, and MDM data
+
+The current backend skeleton still uses the existing `platform_*` baseline. Do not switch runtime initialization to `backend/sql/mysql` until mapper/service naming is aligned and verified against MySQL.
 
 ## Docker Skeleton
 

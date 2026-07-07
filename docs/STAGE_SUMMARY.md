@@ -20,6 +20,7 @@
 - MDM 主数据页面：供应商、客户、物料/产品、工厂、仓库、库区、库位、单位、条码规则、SN 规则、批次规则。
 - Spring Boot 模块化单体后端骨架。
 - MySQL schema、seed、migration、rollback 基线。
+- 若依兼容 `sys_*` MySQL 基线：`backend/sql/mysql`。
 - Docker Compose、Nginx、MySQL init scripts 部署基线。
 - token 租户上下文雏形和 tenant_id 数据隔离设计。
 
@@ -95,6 +96,8 @@ mvn -pl platform-bootstrap -am spring-boot:run
 ## 当前数据库状态
 
 当前运行预览使用 `mock-memory`。MySQL schema 和 demo seed 已准备，但当前机器未完成 MySQL 运行态验证。
+
+阶段 4.7 已额外补齐 `backend/sql/mysql`，作为后续若依兼容正式库基线。当前 Docker 初始化仍使用既有 `platform_*` 链路，避免在 mapper/service 未适配前破坏现有后端骨架。
 
 ## 当前风险清单
 

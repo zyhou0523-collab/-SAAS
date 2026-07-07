@@ -60,6 +60,16 @@ SOURCE backend/sql/seed/001_platform_demo_data.sql;
 
 当前机器未识别 `mysql`，所以尚未完成真实数据库初始化验证。
 
+若选择若依兼容 `sys_*` 命名基线，使用：
+
+```sql
+SOURCE backend/sql/mysql/001_schema.sql;
+SOURCE backend/sql/mysql/002_init_data.sql;
+SOURCE backend/sql/mysql/003_demo_data.sql;
+```
+
+注意：当前 Spring Boot 骨架仍以既有 `platform_*` baseline 为主，切换到 `sys_*` 前必须完成 mapper/service 适配和 MySQL 联调。
+
 ## Docker Compose
 
 ```powershell
@@ -78,6 +88,9 @@ docker compose --env-file ..\.env up --build
 - `deploy/nginx.conf`
 - `deploy/mysql-init/01_schema.sql`
 - `deploy/mysql-init/02_demo_data.sql`
+- `backend/sql/mysql/001_schema.sql`
+- `backend/sql/mysql/002_init_data.sql`
+- `backend/sql/mysql/003_demo_data.sql`
 - `application-preview.yml`
 - `application-dev.yml`
 - `application-test.yml`
@@ -87,6 +100,7 @@ docker compose --env-file ..\.env up --build
 
 - Spring Boot 启动。
 - MySQL schema/seed 执行。
+- `platform_*` 与 `sys_*` 命名路线最终选择。
 - Docker 镜像构建。
 - Nginx 到后端代理。
 - Redis 连接。

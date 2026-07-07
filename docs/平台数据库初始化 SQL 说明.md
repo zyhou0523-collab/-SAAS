@@ -91,3 +91,37 @@ SOURCE backend/sql/rollback/R202607071300__platform_permission_relations_rollbac
 ```
 
 MDM 与 foundation baseline 属于初始建库脚本，生产环境不建议直接回滚删除。若需回滚，应在空库或测试库中重建，或通过备份恢复。
+
+## 阶段 4.7 新增：若依兼容 MySQL 基线
+
+本轮新增 `backend/sql/mysql`，用于补齐进入 SRM 前的正式数据库命名与租户隔离基线：
+
+```text
+backend/sql/mysql/
+  001_schema.sql
+  002_init_data.sql
+  003_demo_data.sql
+  migration/
+    V202607071400__ruoyi_compatible_baseline_marker.sql
+  rollback/
+    R202607071400__drop_ruoyi_compatible_baseline.sql
+  README.md
+```
+
+覆盖表包括：
+
+- 若依风格平台表：`sys_tenant`、`sys_tenant_package`、`sys_tenant_module`、`sys_user`、`sys_dept`、`sys_role`、`sys_menu`、`sys_user_role`、`sys_role_menu`、`sys_dict_type`、`sys_dict_data`、`sys_code_rule`、`sys_file`、`sys_message`、`sys_oper_log`、`sys_api_log`、`sys_login_log`、`sys_config`。
+- 主数据表：`mdm_supplier`、`mdm_customer`、`mdm_material`、`mdm_factory`、`mdm_warehouse`、`mdm_zone`、`mdm_location`、`mdm_unit`、`mdm_barcode_rule`、`mdm_sn_rule`、`mdm_batch_rule`、`mdm_bom`、`mdm_work_center`、`mdm_production_line`、`mdm_equipment`。
+
+执行顺序：
+
+```sql
+SOURCE backend/sql/mysql/001_schema.sql;
+SOURCE backend/sql/mysql/002_init_data.sql;
+SOURCE backend/sql/mysql/003_demo_data.sql;
+```
+
+当前正式后端骨架仍按已有 `platform_*` SQL 基线准备，`sys_*` 基线暂不直接接入 Docker 初始化，避免破坏已完成的预览与现有后端表命名。进入正式 MySQL 运行态前，需要二选一确认：
+
+- 继续使用当前 `platform_*` 命名，并将若依兼容能力通过代码层适配；
+- 或迁移后端 mapper/service 到 `sys_*` 命名，再将 Docker 初始化切换到 `backend/sql/mysql`。

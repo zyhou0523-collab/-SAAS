@@ -24,6 +24,7 @@
 - 安装并验证 JDK 17、Maven、MySQL、Docker。
 - 启动 Spring Boot `dev` profile。
 - 执行 MySQL schema/seed。
+- 确认正式库命名路线：继续 `platform_*` 或切换到若依兼容 `sys_*`。
 - 将预览 Store 查询替换为正式 Service/Mapper 查询。
 - 接入正式认证框架。
 - 实现 tenant_id SQL 层强制过滤。
@@ -35,6 +36,7 @@
 - MDM 编码唯一性按 `(tenant_id, code)` 设计。
 - SRM 后续业务表必须包含 tenant_id。
 - 当前 mock-memory 预览可演示租户隔离，但不能作为安全边界。
+- `backend/sql/mysql` 已补齐若依兼容 `sys_*` 与 tenant-scoped `mdm_*` SQL 基线，但尚未运行态验证。
 
 ## MyBatis tenant 强隔离要求
 

@@ -41,6 +41,13 @@ Docker/Nginx 同源部署会在镜像中覆盖为：
 window.__PLATFORM_API_BASE_URL__ = '/api/platform';
 ```
 
+阶段 4.7 已补充无密钥环境文件：
+
+- `.env.development`：本地预览 API 地址和 mock-memory 标记。
+- `.env.production`：Nginx 同源 `/api/platform` 地址。
+
+当前原生预览仍以 `env.js` 为准，`.env.*` 主要用于后续 Vue/Vite 化或部署脚本对齐。
+
 ## 结构
 
 ```text

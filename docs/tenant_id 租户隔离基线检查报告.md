@@ -47,3 +47,18 @@ SRM 表必须遵守：
 ## 是否需要调整 tenant_id 方案
 
 不需要调整主方案。进入 SRM 前需要补强运行态机制：token claims、MyBatis tenant interceptor、数据权限拦截、接口日志审计。
+
+## 阶段 4.7 若依兼容 SQL 检查补充
+
+`backend/sql/mysql/001_schema.sql` 已按以下原则补齐：
+
+- 需要租户隔离的平台运行表均包含 `tenant_id`，包括 `sys_user`、`sys_dept`、`sys_role`、`sys_user_role`、`sys_role_menu`、`sys_code_rule`、`sys_file`、`sys_message`、`sys_oper_log`、`sys_api_log`、`sys_login_log`。
+- MDM 主数据表全部包含 `tenant_id`，并按 `(tenant_id, code, del_flag)` 建立唯一约束或索引，支持不同租户使用相同供应商编码、物料编码、仓库编码、库位编码。
+- `sys_menu` 支持平台级菜单和租户级菜单，保留 `tenant_id`、`module_code`、`menu_scope`，菜单展示应同时受模块授权和角色菜单权限控制。
+- `sys_tenant_package` 是平台级套餐目录，不按租户隔离；租户与套餐关系通过 `sys_tenant.package_id` 体现。
+
+仍需在运行态补齐：
+
+- MyBatis tenant 拦截器或统一数据权限插件。
+- 禁止生产环境通过请求头直接覆盖 `tenant_id`。
+- 平台超级管理员跨租户查询必须显式授权并写入 `sys_oper_log`。
