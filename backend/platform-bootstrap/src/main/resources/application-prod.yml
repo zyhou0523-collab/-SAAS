@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${PLATFORM_DB_URL}
+    username: ${PLATFORM_DB_USER}
+    password: ${PLATFORM_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${PLATFORM_REDIS_HOST}
+      port: ${PLATFORM_REDIS_PORT:6379}
+      password: ${PLATFORM_REDIS_PASSWORD}
+      database: ${PLATFORM_REDIS_DATABASE:0}
+
+platform:
+  datasource:
+    mode: mysql-prod
+  redis:
+    enabled: ${PLATFORM_REDIS_ENABLED:true}
+  cors:
+    allowed-origins: ${PLATFORM_CORS_ALLOWED_ORIGINS}
+  file:
+    upload-dir: ${PLATFORM_FILE_UPLOAD_DIR:/opt/supply-chain-saas/uploads}
+  logging:
+    dir: ${PLATFORM_LOG_DIR:/opt/supply-chain-saas/logs}
+  security:
+    token-secret: ${PLATFORM_TOKEN_SECRET}
+    token-ttl-seconds: ${PLATFORM_TOKEN_TTL_SECONDS:7200}
+    require-strong-password: true
+    disable-demo-accounts: true

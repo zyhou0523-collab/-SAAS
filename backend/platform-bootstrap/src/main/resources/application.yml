@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: supply-chain-saas-platform
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:preview}
+
+platform:
+  architecture: modular-monolith
+  tenant-mode: reserved
+  cors:
+    allowed-origins: ${PLATFORM_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5188,http://127.0.0.1:5188}
+  api:
+    base-path: /api/platform
+    response-contract: code-message-data
+  security:
+    token-mode: todo
+    tenant-source: todo-token-claims
+    token-secret: ${PLATFORM_TOKEN_SECRET:change-me-before-production}
+    token-ttl-seconds: ${PLATFORM_TOKEN_TTL_SECONDS:7200}
+  datasource:
+    mode: ${PLATFORM_DATASOURCE_MODE:preview-memory}
+  modules:
+    - platform-common
+    - platform-auth
+    - platform-tenant
+    - platform-permission
+    - platform-mdm
+    - platform-file
+    - platform-message
+    - platform-integration
+    - platform-report
+    - module-srm
+    - module-wms
+    - module-mes
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+springdoc:
+  api-docs:
+    path: /api/platform/v3/api-docs
+  swagger-ui:
+    path: /api/platform/swagger-ui.html

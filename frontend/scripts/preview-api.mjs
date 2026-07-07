@@ -1,0 +1,324 @@
+import http from 'node:http';
+import {
+  authenticate,
+  codingRules,
+  demoLogins,
+  dictionaryTypes,
+  files,
+  getVisibleMenusForSession,
+  integrationLogs,
+  isSuperAdmin,
+  mdmCustomers,
+  mdmLocations,
+  mdmMaterials,
+  mdmPlants,
+  mdmRules,
+  mdmSuppliers,
+  mdmUnits,
+  mdmWarehouses,
+  messages,
+  moduleCatalog,
+  moduleGrantsForTenant,
+  operationLogs,
+  organizations,
+  packagePlans,
+  roles,
+  tenantModuleGrants,
+  tenants,
+  users
+} from '../src/mock/foundation-data.js';
+import { menus } from '../src/config/menu.js';
+
+const port = Number(process.env.API_PORT || 8080);
+const host = process.env.API_HOST || '127.0.0.1';
+const previewSessions = new Map();
+
+const mdmSources = {
+  '/api/platform/mdm/suppliers': mdmSuppliers,
+  '/api/platform/mdm/customers': mdmCustomers,
+  '/api/platform/mdm/materials': mdmMaterials,
+  '/api/platform/mdm/plants': mdmPlants,
+  '/api/platform/mdm/warehouses': mdmWarehouses,
+  '/api/platform/mdm/locations': mdmLocations,
+  '/api/platform/mdm/units': mdmUnits,
+  '/api/platform/mdm/rules': mdmRules,
+  '/api/platform/mdm/barcode-rules': mdmRules.filter((rule) => rule.ruleType === 'BARCODE'),
+  '/api/platform/mdm/sn-rules': mdmRules.filter((rule) => rule.ruleType === 'SN'),
+  '/api/platform/mdm/batch-rules': mdmRules.filter((rule) => rule.ruleType === 'BATCH'),
+  '/api/platform/mdm/bom': [],
+  '/api/platform/mdm/mes-master-data': []
+};
+
+const server = http.createServer(async (request, response) => {
+  const requestUrl = new URL(request.url || '/', `http://${request.headers.host}`);
+
+  if (request.method === 'OPTIONS') {
+    sendJson(response, 204, null);
+    return;
+  }
+
+  try {
+    const result = await route(request, requestUrl);
+    sendJson(response, result.status || 200, result.body);
+  } catch (error) {
+    sendJson(response, error.status || 500, fail(error.status || 500, error.message || 'Preview API error'));
+  }
+});
+
+server.listen(port, host, () => {
+  console.log(`Preview API server running at http://${host}:${port}/api/platform/health`);
+});
+
+async function route(request, requestUrl) {
+  const pathName = requestUrl.pathname.replace(/\/$/, '') || '/';
+  const context = requestContext(request, requestUrl);
+
+  if (request.method === 'GET' && pathName === '/api/platform/health') {
+    return ok({
+      status: 'UP',
+      application: 'supply-chain-saas-platform',
+      mode: 'preview-api',
+      database: 'mock-memory',
+      apiBase: '/api/platform',
+      checkedAt: new Date().toISOString()
+    }, { status: 'UP' });
+  }
+
+  if (request.method === 'POST' && pathName === '/api/platform/auth/login') {
+    const body = await readJson(request);
+    const session = authenticate(body.username, body.password);
+    if (!session) {
+      return { status: 401, body: fail(401, 'Invalid username or password') };
+    }
+    previewSessions.set(session.token, contextFromUser(session.user));
+    return ok({
+      ...session,
+      menus: getVisibleMenusForSession(session, menus)
+    });
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/foundation/demo-logins') {
+    return ok(demoLogins());
+  }
+
+  if (request.method === 'GET' && pathName.startsWith('/api/platform/foundation/isolation-preview/')) {
+    const username = decodeURIComponent(pathName.split('/').pop() || '');
+    const user = users.find((item) => item.username === username);
+    if (!user) {
+      return { status: 404, body: fail(404, 'User not found') };
+    }
+    const session = authenticate(user.username, user.password);
+    return ok({
+      username,
+      tenantId: user.tenantId || 'PLATFORM',
+      menus: getVisibleMenusForSession(session, menus).map((menu) => menu.id),
+      materials: scopeRows(mdmMaterials, contextFromUser(user), true),
+      suppliers: scopeRows(mdmSuppliers, contextFromUser(user), true)
+    });
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/tenants') {
+    return ok(scopeRows(tenants, context, false));
+  }
+
+  if (request.method === 'GET' && pathName.startsWith('/api/platform/tenants/') && pathName.endsWith('/modules')) {
+    const tenantId = pathName.split('/')[4];
+    ensureTenantAccess(tenantId, context);
+    return ok(moduleGrantsForTenant(tenantId));
+  }
+
+  if (request.method === 'GET' && pathName.startsWith('/api/platform/tenants/')) {
+    const tenantId = pathName.split('/').pop();
+    ensureTenantAccess(tenantId, context);
+    const tenant = tenants.find((item) => item.tenantId === tenantId);
+    return tenant ? ok(tenant) : { status: 404, body: fail(404, 'Tenant not found') };
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/packages') {
+    return ok(packagePlans);
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/modules') {
+    return ok(moduleCatalog);
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/tenant-module-grants') {
+    return ok(scopeRows(tenantModuleGrants, context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/users') {
+    return ok(scopeRows(users.map(stripPassword), context, false));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/organizations') {
+    return ok(scopeRows(organizations, context, false));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/roles') {
+    return ok(scopeRows(roles, context, false));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/menus') {
+    const session = sessionFromContext(context);
+    return ok(getVisibleMenusForSession(session, menus));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/permissions/buttons') {
+    return ok([
+      { permissionCode: 'create', buttonName: '新增' },
+      { permissionCode: 'edit', buttonName: '编辑' },
+      { permissionCode: 'delete', buttonName: '删除' },
+      { permissionCode: 'enable', buttonName: '启用' },
+      { permissionCode: 'disable', buttonName: '停用' },
+      { permissionCode: 'import', buttonName: '导入' },
+      { permissionCode: 'export', buttonName: '导出' }
+    ]);
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/permissions/data-scopes') {
+    return ok(['ALL', 'TENANT', 'ORG_AND_CHILD', 'SELF']);
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/dict/types') {
+    return ok(scopeRows(dictionaryTypes, context, false));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/dict/items') {
+    return ok([]);
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/coding-rules') {
+    return ok(scopeRows(codingRules, context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/files') {
+    return ok(scopeRows(files, context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/messages') {
+    return ok(scopeRows(messages, context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/logs/operations') {
+    return ok(scopeRows(operationLogs, context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/platform/logs/integrations') {
+    return ok(scopeRows(integrationLogs, context, true));
+  }
+
+  if (request.method === 'GET' && Object.hasOwn(mdmSources, pathName)) {
+    return ok(scopeRows(mdmSources[pathName], context, true));
+  }
+
+  return { status: 404, body: fail(404, `Preview API route not found: ${pathName}`) };
+}
+
+function ok(data, extra = {}) {
+  return {
+    body: {
+      code: 0,
+      message: 'ok',
+      data,
+      timestamp: new Date().toISOString(),
+      source: 'preview-api',
+      ...extra
+    }
+  };
+}
+
+function fail(code, message) {
+  return {
+    code,
+    message,
+    data: null,
+    timestamp: new Date().toISOString(),
+    source: 'preview-api'
+  };
+}
+
+function sendJson(response, status, body) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Tenant-Id,X-Tenant-Code,X-User-Id,X-Username,X-Platform-Super-Admin,X-Trace-Id',
+    'Cache-Control': 'no-store'
+  });
+  response.end(body == null ? '' : JSON.stringify(body, null, 2));
+}
+
+function readJson(request) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    request.on('data', (chunk) => chunks.push(chunk));
+    request.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch (error) {
+        reject(Object.assign(new Error('Invalid JSON body'), { status: 400 }));
+      }
+    });
+    request.on('error', reject);
+  });
+}
+
+function requestContext(request, requestUrl) {
+  const authContext = contextFromAuthorization(request.headers.authorization);
+  if (authContext) {
+    return authContext;
+  }
+
+  return {
+    tenantId: request.headers['x-tenant-id'] || requestUrl.searchParams.get('tenantId') || '',
+    tenantCode: request.headers['x-tenant-code'] || '',
+    username: request.headers['x-username'] || requestUrl.searchParams.get('username') || 'superadmin',
+    platformSuperAdmin: String(request.headers['x-platform-super-admin']).toLowerCase() === 'true'
+  };
+}
+
+function contextFromAuthorization(authorization) {
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return null;
+  }
+  const token = authorization.slice('Bearer '.length).trim();
+  return previewSessions.get(token) || null;
+}
+
+function contextFromUser(user) {
+  return {
+    tenantId: user.tenantId || '',
+    tenantCode: user.tenantCode || '',
+    username: user.username,
+    platformSuperAdmin: isSuperAdmin(user)
+  };
+}
+
+function sessionFromContext(context) {
+  const user = users.find((item) => item.username === context.username) || users[0];
+  return authenticate(user.username, user.password);
+}
+
+function scopeRows(rows, context, tenantOnly) {
+  if (context.platformSuperAdmin || !context.tenantId) {
+    return rows;
+  }
+  return rows.filter((row) => row.tenantId === context.tenantId || (!tenantOnly && row.tenantId == null));
+}
+
+function ensureTenantAccess(tenantId, context) {
+  if (context.platformSuperAdmin || !context.tenantId || context.tenantId === tenantId) {
+    return;
+  }
+  throw Object.assign(new Error(`Cross-tenant access denied: ${tenantId}`), { status: 403 });
+}
+
+function stripPassword(user) {
+  const { password, ...safeUser } = user;
+  return safeUser;
+}
