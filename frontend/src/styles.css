@@ -514,8 +514,41 @@ h3 {
 .action-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.compact-title {
+  margin-top: 18px;
+}
+
+.compare-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.compare-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: #fff;
+}
+
+.compare-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.compare-head span {
+  color: var(--muted);
 }
 
 .table-actions {

@@ -27,13 +27,13 @@ export const cooperationStatusLabels = {
 
 export const srmSupplierProfiles = [
   profile('SP-A-001', 'T10001', '111001', 'ADMITTED', 'ACTIVE', '战略供应商', '电芯/储能物料', 'VALID', '月结 60 天', '银行转账', '储能电芯、Pack 组件', 'LOW', 'alpha_buyer', 'ENABLED'),
-  profile('SP-A-002', 'T10001', '111002', 'PENDING_REVIEW', 'POTENTIAL', '物流服务商', '干线运输/仓配', 'PENDING_REVIEW', '月结 30 天', '银行转账', '华东仓配与高价值运输', 'MEDIUM', 'alpha_buyer', 'ENABLED'),
+  profile('SP-A-002', 'T10001', '111002', 'ADMITTED', 'ACTIVE', '物流服务商', '干线运输/仓配', 'VALID', '月结 30 天', '银行转账', '华东仓配与高价值运输', 'MEDIUM', 'alpha_buyer', 'ENABLED'),
   profile('SP-A-003', 'T10001', '111003', 'REJECTED', 'POTENTIAL', '结构件供应商', '钣金/结构件', 'REJECTED', '预付款 30%', '银行承兑', '逆变器结构件', 'HIGH', 'alpha_manager', 'ENABLED'),
-  profile('SP-A-004', 'T10001', '111004', 'DRAFT', 'POTENTIAL', '物流服务商', '快递/高价值件', 'NOT_UPLOADED', '月结 45 天', '银行转账', '样机与备件运输', 'MEDIUM', 'alpha_buyer', 'ENABLED'),
+  profile('SP-A-004', 'T10001', '111004', 'ADMITTED', 'ACTIVE', '物流服务商', '快递/高价值件', 'VALID', '月结 45 天', '银行转账', '样机与备件运输', 'MEDIUM', 'alpha_buyer', 'ENABLED'),
   profile('SP-A-005', 'T10001', '111005', 'SUSPENDED', 'SUSPENDED', '核心供应商', '电控部件', 'EXPIRING', '月结 90 天', '银行转账', '电控板与散热器', 'MEDIUM', 'alpha_manager', 'DISABLED'),
   profile('SP-A-006', 'T10001', '111006', 'BLACKLIST', 'BLACKLIST', '服务供应商', '临时外协', 'EXPIRED', '货到付款', '银行转账', '临时返修外协', 'CRITICAL', 'alpha_admin', 'DISABLED'),
   profile('SP-B-001', 'T10002', '121001', 'ADMITTED', 'ACTIVE', '战略供应商', '电芯/储能物料', 'VALID', '月结 60 天', '银行转账', '华南储能电芯', 'LOW', 'beta_buyer', 'ENABLED'),
-  profile('SP-B-002', 'T10002', '121002', 'PENDING_REVIEW', 'POTENTIAL', '线束供应商', '高压线束', 'PENDING_REVIEW', '月结 45 天', '银行承兑', '线束和连接器', 'MEDIUM', 'beta_buyer', 'ENABLED'),
+  profile('SP-B-002', 'T10002', '121002', 'ADMITTED', 'ACTIVE', '线束供应商', '高压线束', 'VALID', '月结 45 天', '银行承兑', '线束和连接器', 'MEDIUM', 'beta_buyer', 'ENABLED'),
   profile('SP-B-003', 'T10002', '121003', 'ADMITTED', 'ACTIVE', '物流服务商', '区域仓配', 'VALID', '月结 30 天', '银行转账', '华南仓配', 'LOW', 'beta_manager', 'ENABLED'),
   profile('SP-B-004', 'T10002', '121004', 'REJECTED', 'POTENTIAL', '注塑件供应商', '塑胶件', 'REJECTED', '月结 30 天', '银行转账', '外壳注塑件', 'HIGH', 'beta_manager', 'ENABLED'),
   profile('SP-B-005', 'T10002', '121005', 'BLACKLIST', 'BLACKLIST', '服务供应商', '临时外包', 'EXPIRED', '货到付款', '现金/转账', '现场临时服务', 'CRITICAL', 'beta_admin', 'DISABLED'),

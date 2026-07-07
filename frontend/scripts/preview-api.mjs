@@ -45,6 +45,23 @@ import {
   saveSupplierProfile,
   submitAdmission
 } from '../src/mock/srm/supplier-data.js';
+import {
+  cancelInquiry,
+  closeInquiry,
+  createInquiry,
+  getInquiryDetail,
+  getPriceCompare,
+  getQuotationDetail,
+  listInquiries,
+  listInquirySuppliers,
+  listQuotations,
+  publishInquiry,
+  recommendPrice,
+  saveQuotation,
+  submitQuotation,
+  updateInquiry,
+  withdrawQuotation
+} from '../src/mock/srm/sourcing-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -286,6 +303,87 @@ async function route(request, requestUrl) {
     }
   }
 
+  if (pathName === '/api/srm/inquiries') {
+    if (request.method === 'GET') {
+      return ok(listInquiries(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createInquiry(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const inquiryMatch = pathName.match(/^\/api\/srm\/inquiries\/([^/]+)(?:\/([^/]+))?$/);
+  if (inquiryMatch) {
+    const inquiryId = decodeURIComponent(inquiryMatch[1]);
+    const action = inquiryMatch[2] || '';
+    const inquiryContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getInquiryDetail(inquiryContext, inquiryId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Inquiry not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(updateInquiry(inquiryContext, inquiryId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'publish') {
+      return ok(publishInquiry(inquiryContext, inquiryId));
+    }
+    if (request.method === 'POST' && action === 'close') {
+      return ok(closeInquiry(inquiryContext, inquiryId));
+    }
+    if (request.method === 'POST' && action === 'cancel') {
+      return ok(cancelInquiry(inquiryContext, inquiryId));
+    }
+    if (request.method === 'GET' && action === 'suppliers') {
+      return ok(listInquirySuppliers(inquiryContext, inquiryId));
+    }
+  }
+
+  if (pathName === '/api/srm/quotations') {
+    if (request.method === 'GET') {
+      return ok(listQuotations(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(saveQuotation(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const quotationMatch = pathName.match(/^\/api\/srm\/quotations\/([^/]+)(?:\/([^/]+))?$/);
+  if (quotationMatch) {
+    const quotationId = decodeURIComponent(quotationMatch[1]);
+    const action = quotationMatch[2] || '';
+    const quotationContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getQuotationDetail(quotationContext, quotationId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Quotation not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(saveQuotation(quotationContext, await readJson(request), quotationId));
+    }
+    if (request.method === 'POST' && action === 'submit') {
+      return ok(submitQuotation(quotationContext, quotationId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'withdraw') {
+      return ok(withdrawQuotation(quotationContext, quotationId));
+    }
+  }
+
+  const priceCompareMatch = pathName.match(/^\/api\/srm\/price-compare\/([^/]+)(?:\/([^/]+))?$/);
+  if (priceCompareMatch) {
+    const inquiryId = decodeURIComponent(priceCompareMatch[1]);
+    const action = priceCompareMatch[2] || '';
+    const compareContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getPriceCompare(compareContext, inquiryId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Price comparison not found') };
+    }
+    if (request.method === 'POST' && action === 'recommend') {
+      return ok(recommendPrice(compareContext, inquiryId, await readJson(request)));
+    }
+  }
+
   if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {
     return ok(getSrmDashboardPart('summary', srmContext(context)));
   }
@@ -345,7 +443,7 @@ function sendJson(response, status, body) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Tenant-Id,X-Tenant-Code,X-User-Id,X-Username,X-Platform-Super-Admin,X-Trace-Id',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Tenant-Id,X-Tenant-Code,X-User-Id,X-Username,X-Platform-Super-Admin,X-Trace-Id,X-Data-Scope',
     'Cache-Control': 'no-store'
   });
   response.end(body == null ? '' : JSON.stringify(body, null, 2));

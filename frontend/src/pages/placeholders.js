@@ -32,6 +32,11 @@ import {
   renderSupplierQualificationPage,
   renderSupplierUserBindingPage
 } from '../views/srm/suppliers.js';
+import {
+  renderInquiryListPage,
+  renderPriceComparePage,
+  renderQuotationListPage
+} from '../views/srm/sourcing.js';
 
 const moduleDescriptions = {
   PLATFORM: '平台底座能力，包含租户、权限、日志、配置和运行治理。',
@@ -136,6 +141,15 @@ export function renderPage(route, session) {
   }
   if (route.path === '/srm/supplier/users') {
     return renderSupplierUserBindingPage(session);
+  }
+  if (route.path === '/srm/sourcing/inquiries') {
+    return renderInquiryListPage(session);
+  }
+  if (route.path === '/srm/sourcing/quotations') {
+    return renderQuotationListPage(session);
+  }
+  if (route.path === '/srm/sourcing/price-compare') {
+    return renderPriceComparePage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);
