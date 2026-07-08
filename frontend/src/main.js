@@ -297,9 +297,24 @@ function resolveSrmActionRoute(event, currentPath) {
     const supplierId = supplierButton.dataset.supplierId || 'DEMO-001';
     const action = supplierButton.dataset.srmSupplierAction;
     if (action === 'view') {
+      if (currentPath.includes('/supplier-admission')) {
+        return `/srm/supplier-admission/detail/${supplierId}`;
+      }
+      if (currentPath.includes('/supplier-qualifications')) {
+        return `/srm/supplier-qualifications/detail/${supplierId}`;
+      }
+      if (currentPath.includes('/supplier-users')) {
+        return `/srm/supplier-users/detail/${supplierId}`;
+      }
       return `/srm/suppliers/detail/${supplierId}`;
     }
     if (action === 'update-profile') {
+      if (currentPath.includes('/supplier-qualifications')) {
+        return `/srm/supplier-qualifications/edit/${supplierId}`;
+      }
+      if (currentPath.includes('/supplier-users')) {
+        return `/srm/supplier-users/edit/${supplierId}`;
+      }
       return `/srm/suppliers/edit/${supplierId}`;
     }
     if (['approve', 'reject'].includes(action)) {
@@ -389,7 +404,7 @@ function resolveSrmActionRoute(event, currentPath) {
     if (action === 'select-invoice') {
       return `/srm/invoices/detail/${invoiceId}`;
     }
-    if (['supplier-confirm', 'reject-reconciliation'].includes(action)) {
+    if (['supplier-confirm', 'submit-reconciliation', 'reject-reconciliation'].includes(action)) {
       return `/srm/reconciliations/confirm/${reconciliationId}`;
     }
   }

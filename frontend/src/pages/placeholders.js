@@ -27,29 +27,45 @@ import {
 } from '../mock/foundation-data.js';
 import { renderSrmDashboard } from '../views/srm/dashboard.js';
 import {
+  renderDeliveryIntegrationDetailPage,
   renderDeliveryIntegrationPage,
+  renderDeliveryNoticeDetailPage,
   renderDeliveryNoticePage
 } from '../views/srm/delivery-notices.js';
 import {
+  renderFulfillmentExceptionDetailPage,
   renderFulfillmentExceptionPage,
+  renderFulfillmentResultDetailPage,
   renderFulfillmentResultPage,
+  renderInvoiceDetailPage,
   renderInvoicePage,
+  renderReconciliationDetailPage,
   renderReconciliationPage
 } from '../views/srm/fulfillment-settlement.js';
 import {
+  renderOrderChangeRecordDetailPage,
   renderOrderChangeRecordPage,
+  renderOrderConfirmDetailPage,
   renderOrderConfirmPage,
+  renderPurchaseOrderDetailPage,
   renderPurchaseOrderPage
 } from '../views/srm/purchase-orders.js';
 import {
+  renderSupplierAdmissionDetailPage,
   renderSupplierAdmissionPage,
+  renderSupplierProfileDetailPage,
   renderSupplierProfilePage,
+  renderSupplierQualificationDetailPage,
   renderSupplierQualificationPage,
+  renderSupplierUserBindingDetailPage,
   renderSupplierUserBindingPage
 } from '../views/srm/suppliers.js';
 import {
+  renderInquiryDetailPage,
   renderInquiryListPage,
+  renderPriceCompareDetailPage,
   renderPriceComparePage,
+  renderQuotationDetailPage,
   renderQuotationListPage
 } from '../views/srm/sourcing.js';
 
@@ -143,6 +159,11 @@ export function renderDashboard(session, visibleMenus) {
 
 export function renderPage(route, session) {
   const path = route.canonicalPath || route.path;
+
+  const specializedSrmPage = renderSpecializedSrmPage(route, session);
+  if (specializedSrmPage) {
+    return specializedSrmPage;
+  }
 
   const splitPage = renderSrmSplitPage(route, session);
   if (splitPage) {
@@ -246,6 +267,44 @@ export function renderPage(route, session) {
     return renderMdmRules(session);
   }
   return renderPlaceholder(route, session);
+}
+
+function renderSpecializedSrmPage(route, session) {
+  const pattern = route.pattern || route.path;
+  const id = route.params?.id || route.params?.inquiryId;
+  if (!id || !route.path.startsWith('/srm/')) {
+    return null;
+  }
+
+  const detailRoutes = {
+    '/srm/suppliers/detail/:id': () => renderSupplierProfileDetailPage(session, id),
+    '/srm/suppliers/edit/:id': () => renderSupplierProfileDetailPage(session, id),
+    '/srm/supplier-admission/detail/:id': () => renderSupplierAdmissionDetailPage(session, id),
+    '/srm/supplier-admission/audit/:id': () => renderSupplierAdmissionDetailPage(session, id),
+    '/srm/supplier-qualifications/detail/:id': () => renderSupplierQualificationDetailPage(session, id),
+    '/srm/supplier-qualifications/edit/:id': () => renderSupplierQualificationDetailPage(session, id),
+    '/srm/supplier-users/detail/:id': () => renderSupplierUserBindingDetailPage(session, id),
+    '/srm/supplier-users/edit/:id': () => renderSupplierUserBindingDetailPage(session, id),
+    '/srm/inquiries/detail/:id': () => renderInquiryDetailPage(session, id),
+    '/srm/quotations/detail/:id': () => renderQuotationDetailPage(session, id),
+    '/srm/quotations/submit/:id': () => renderQuotationDetailPage(session, id),
+    '/srm/price-compare/detail/:id': () => renderPriceCompareDetailPage(session, id),
+    '/srm/purchase-orders/detail/:id': () => renderPurchaseOrderDetailPage(session, id),
+    '/srm/purchase-orders/confirm/:id': () => renderPurchaseOrderDetailPage(session, id),
+    '/srm/order-confirms/detail/:id': () => renderOrderConfirmDetailPage(session, id),
+    '/srm/order-change-records/detail/:id': () => renderOrderChangeRecordDetailPage(session, id),
+    '/srm/delivery-notices/detail/:id': () => renderDeliveryNoticeDetailPage(session, id),
+    '/srm/delivery-notices/edit/:id': () => renderDeliveryNoticeDetailPage(session, id),
+    '/srm/delivery-integration-records/detail/:id': () => renderDeliveryIntegrationDetailPage(session, id),
+    '/srm/fulfillment-results/detail/:id': () => renderFulfillmentResultDetailPage(session, id),
+    '/srm/fulfillment-exceptions/detail/:id': () => renderFulfillmentExceptionDetailPage(session, id),
+    '/srm/reconciliations/detail/:id': () => renderReconciliationDetailPage(session, id),
+    '/srm/reconciliations/confirm/:id': () => renderReconciliationDetailPage(session, id),
+    '/srm/invoices/detail/:id': () => renderInvoiceDetailPage(session, id),
+    '/srm/invoices/edit/:id': () => renderInvoiceDetailPage(session, id)
+  };
+
+  return detailRoutes[pattern]?.() || null;
 }
 
 function renderSrmSplitPage(route, session) {

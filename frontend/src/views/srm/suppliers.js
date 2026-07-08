@@ -18,7 +18,6 @@ const selectedSuppliers = new Map();
 
 export function renderSupplierProfilePage(session) {
   const rows = getSrmSuppliersForSession(session);
-  const detail = selectedDetail(session, rows);
   const stats = supplierStats(rows);
 
   return `
@@ -32,14 +31,12 @@ export function renderSupplierProfilePage(session) {
       ${toolbar(['供应商编码/名称', '准入状态', '风险等级'])}
       ${supplierTable(rows, { showActions: true })}
     </section>
-    ${detail ? renderSupplierDetail(detail, session) : emptyBlock('供应商详情', '当前账号暂无可见供应商。')}
   `;
 }
 
 export function renderSupplierAdmissionPage(session) {
   const rows = getSrmSuppliersForSession(session);
   const pendingRows = rows.filter((item) => item.admissionStatus === 'PENDING_REVIEW');
-  const detail = selectedDetail(session, pendingRows.length ? pendingRows : rows);
 
   return `
     ${supplierPageHead('供应商准入', '采购员提交准入申请，采购经理或租户管理员审核；Preview Mode 中可直接演示提交、通过和驳回。', session)}
@@ -56,12 +53,21 @@ export function renderSupplierAdmissionPage(session) {
       </div>
       ${supplierTable(rows, { admissionActions: true })}
     </section>
-    ${detail ? renderAdmissionRecords(detail) : ''}
   `;
 }
 
 export function renderSupplierQualificationPage(session) {
   const rows = getSrmSuppliersForSession(session);
+  return `
+    ${supplierPageHead('供应商资质', '资质附件与联系人在详情页维护，列表页仅展示供应商资质状态。', session)}
+    <section class="section-block">
+      <div class="section-title">
+        <h3>供应商资质列表</h3>
+        <span>${rows.length} 家</span>
+      </div>
+      ${supplierTable(rows, {})}
+    </section>
+  `;
   const detail = selectedDetail(session, rows);
 
   return `
@@ -107,6 +113,16 @@ export function renderSupplierQualificationPage(session) {
 
 export function renderSupplierUserBindingPage(session) {
   const rows = getSrmSuppliersForSession(session);
+  return `
+    ${supplierPageHead('供应商用户绑定', '供应商用户绑定关系在详情页维护，列表页仅展示供应商范围。', session)}
+    <section class="section-block">
+      <div class="section-title">
+        <h3>供应商绑定列表</h3>
+        <span>${rows.length} 家</span>
+      </div>
+      ${supplierTable(rows, {})}
+    </section>
+  `;
   const detail = selectedDetail(session, rows);
 
   return `
@@ -141,6 +157,43 @@ export function renderSupplierUserBindingPage(session) {
       </section>
     ` : emptyBlock('供应商用户绑定', '当前账号暂无可见供应商。')}
   `;
+}
+
+export function renderSupplierProfileDetailPage(session, supplierId) {
+  const detail = getSrmSupplierDetailForSession(session, supplierId) || selectedDetail(session, getSrmSuppliersForSession(session));
+  return detail ? `
+    ${supplierPageHead('供应商档案详情', '供应商档案详情独立页面，列表页不再平铺供应商详情。', session)}
+    ${backAction('/srm/suppliers/list')}
+    ${renderSupplierDetail(detail)}
+  ` : emptyBlock('供应商档案详情', '当前账号暂无可见供应商。');
+}
+
+export function renderSupplierAdmissionDetailPage(session, supplierId) {
+  const detail = getSrmSupplierDetailForSession(session, supplierId) || selectedDetail(session, getSrmSuppliersForSession(session));
+  return detail ? `
+    ${supplierPageHead('供应商准入详情', '准入记录独立页面，列表页不再平铺审核记录。', session)}
+    ${backAction('/srm/supplier-admission/list')}
+    ${renderSupplierDetail(detail)}
+    ${renderAdmissionRecords(detail)}
+  ` : emptyBlock('供应商准入详情', '当前账号暂无可见供应商。');
+}
+
+export function renderSupplierQualificationDetailPage(session, supplierId) {
+  const detail = getSrmSupplierDetailForSession(session, supplierId) || selectedDetail(session, getSrmSuppliersForSession(session));
+  return detail ? `
+    ${supplierPageHead('供应商资质详情', '资质附件与联系人独立页面，列表页不再平铺明细。', session)}
+    ${backAction('/srm/supplier-qualifications/list')}
+    ${renderQualificationDetail(detail)}
+  ` : emptyBlock('供应商资质详情', '当前账号暂无可见供应商。');
+}
+
+export function renderSupplierUserBindingDetailPage(session, supplierId) {
+  const detail = getSrmSupplierDetailForSession(session, supplierId) || selectedDetail(session, getSrmSuppliersForSession(session));
+  return detail ? `
+    ${supplierPageHead('供应商用户绑定详情', '供应商用户绑定独立页面，展示 supplier_id 数据隔离关系。', session)}
+    ${backAction('/srm/supplier-users/list')}
+    ${renderSupplierUserBindingDetail(detail)}
+  ` : emptyBlock('供应商用户绑定详情', '当前账号暂无可见供应商。');
 }
 
 export function handleSrmSupplierAction(event, session) {
@@ -285,6 +338,81 @@ function renderAdmissionRecords(detail) {
       ]))}
     </section>
   `;
+}
+
+function renderQualificationDetail(detail) {
+  return `
+    <section class="section-block">
+      <div class="section-title">
+        <h3>${detail.supplierName} · 资质管理</h3>
+        <span>${detail.qualificationStatusName}</span>
+      </div>
+      <div class="action-row">
+        <button class="ghost-button" data-srm-supplier-action="add-qualification" data-supplier-id="${detail.supplierId}">上传资质附件</button>
+      </div>
+      ${table(['资质名称', '状态', '附件', '有效期', '审核人', '备注'], detail.qualifications.map((item) => [
+        item.qualificationName,
+        statusBadge(item.qualificationStatus, qualificationStatusLabels[item.qualificationStatus]),
+        item.fileName,
+        item.expireDate,
+        item.reviewer || '-',
+        item.remark || '-'
+      ]))}
+    </section>
+    <section class="section-block">
+      <div class="section-title">
+        <h3>供应商联系人</h3>
+        <span>${detail.contacts.length} 人</span>
+      </div>
+      <div class="action-row">
+        <button class="ghost-button" data-srm-supplier-action="add-contact" data-supplier-id="${detail.supplierId}">新增联系人</button>
+      </div>
+      ${table(['姓名', '职位', '电话', '邮箱', '主联系人', '状态'], detail.contacts.map((item) => [
+        item.contactName,
+        item.position,
+        item.contactPhone,
+        item.contactEmail,
+        item.primaryFlag ? '是' : '否',
+        statusBadge(item.status, item.status === 'ENABLED' ? '启用' : '停用')
+      ]))}
+    </section>
+  `;
+}
+
+function renderSupplierUserBindingDetail(detail) {
+  return `
+    <section class="section-block">
+      <div class="section-title">
+        <h3>${detail.supplierName} · 已绑定用户</h3>
+        <span>${detail.users.length} 个账号</span>
+      </div>
+      <div class="action-row">
+        <button class="ghost-button" data-srm-supplier-action="bind-user" data-supplier-id="${detail.supplierId}">绑定供应商用户</button>
+      </div>
+      ${table(['用户账号', '姓名', '绑定状态', '绑定时间', '说明'], detail.users.map((item) => [
+        item.username,
+        item.displayName,
+        statusBadge(item.status, item.status === 'ENABLED' ? '启用' : '停用'),
+        item.bindTime,
+        item.remark || '-'
+      ]))}
+    </section>
+    <section class="section-block">
+      <div class="section-title">
+        <h3>供应商可见范围预留</h3>
+        <span>tenant_id + supplier_id</span>
+      </div>
+      ${table(['隔离对象', '当前值', '后续真实后端要求'], [
+        ['tenant_id', detail.tenantId, '从 token/租户上下文解析，不允许前端自传覆盖'],
+        ['supplier_id', detail.supplierId, '从 srm_supplier_user 绑定关系解析'],
+        ['可见数据', detail.supplierName, '所有 SRM 业务表追加 tenant_id 和 supplier_id 条件']
+      ])}
+    </section>
+  `;
+}
+
+function backAction(path) {
+  return `<div class="action-row"><button class="ghost-button" data-route="${path}">返回列表</button></div>`;
 }
 
 function supplierTable(rows, options = {}) {

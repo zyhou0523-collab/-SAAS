@@ -27,7 +27,6 @@ const selectedInvoices = new Map();
 
 export function renderFulfillmentResultPage(session) {
   const rows = listFulfillmentResults(session);
-  const detail = selectedFulfillmentResult(session, rows);
   const stats = fulfillmentStats(rows);
 
   return `
@@ -67,13 +66,11 @@ export function renderFulfillmentResultPage(session) {
         actionButtons([['详情', 'select-result', item.fulfillmentResultId]])
       ]))}
     </section>
-    ${detail ? renderFulfillmentDetail(detail) : emptyBlock('履约结果详情', '当前账号暂无可见履约结果。')}
   `;
 }
 
 export function renderFulfillmentExceptionPage(session) {
   const rows = listFulfillmentExceptions(session);
-  const detail = selectedFulfillmentResult(session, rows);
 
   return `
     ${pageHead('履约异常', '集中查看履约数量差异、质量待复核、外部回写异常等 SRM 履约侧异常，不进入仓储作业。', session)}
@@ -100,13 +97,11 @@ export function renderFulfillmentExceptionPage(session) {
         actionButtons([['详情', 'select-result', item.fulfillmentResultId]])
       ]))}
     </section>
-    ${detail ? renderFulfillmentDetail(detail) : emptyBlock('履约异常详情', '当前账号暂无异常履约结果。')}
   `;
 }
 
 export function renderReconciliationPage(session) {
   const rows = listReconciliations(session);
-  const detail = selectedReconciliation(session, rows);
   const stats = reconciliationStats(rows);
 
   return `
@@ -149,13 +144,11 @@ export function renderReconciliationPage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderReconciliationDetail(detail) : emptyBlock('对账单详情', '当前账号暂无可见对账单。')}
   `;
 }
 
 export function renderInvoicePage(session) {
   const rows = listInvoices(session);
-  const detail = selectedInvoice(session, rows);
   const stats = invoiceStats(rows);
 
   return `
@@ -195,8 +188,43 @@ export function renderInvoicePage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderInvoiceDetail(detail) : emptyBlock('发票详情', '当前账号暂无可见发票登记。')}
   `;
+}
+
+export function renderFulfillmentResultDetailPage(session, fulfillmentResultId) {
+  const detail = getFulfillmentResultDetail(session, fulfillmentResultId) || selectedFulfillmentResult(session, listFulfillmentResults(session));
+  return detail ? `
+    ${pageHead('履约结果详情', '履约结果详情独立页面，列表页不再平铺履约明细。', session)}
+    ${backAction('/srm/fulfillment-results/list')}
+    ${renderFulfillmentDetail(detail)}
+  ` : emptyBlock('履约结果详情', '当前账号暂无可见履约结果。');
+}
+
+export function renderFulfillmentExceptionDetailPage(session, fulfillmentResultId) {
+  const detail = getFulfillmentResultDetail(session, fulfillmentResultId) || selectedFulfillmentResult(session, listFulfillmentExceptions(session));
+  return detail ? `
+    ${pageHead('履约异常详情', '履约异常详情独立页面，列表页不再平铺异常明细。', session)}
+    ${backAction('/srm/fulfillment-exceptions/list')}
+    ${renderFulfillmentDetail(detail)}
+  ` : emptyBlock('履约异常详情', '当前账号暂无异常履约结果。');
+}
+
+export function renderReconciliationDetailPage(session, reconciliationId) {
+  const detail = getReconciliationDetail(session, reconciliationId) || selectedReconciliation(session, listReconciliations(session));
+  return detail ? `
+    ${pageHead('对账单详情', '对账详情独立页面，列表页不再平铺对账明细。', session)}
+    ${backAction('/srm/reconciliations/list')}
+    ${renderReconciliationDetail(detail)}
+  ` : emptyBlock('对账单详情', '当前账号暂无可见对账单。');
+}
+
+export function renderInvoiceDetailPage(session, invoiceId) {
+  const detail = getInvoiceDetail(session, invoiceId) || selectedInvoice(session, listInvoices(session));
+  return detail ? `
+    ${pageHead('发票登记详情', '发票详情独立页面，列表页不再平铺发票详情。', session)}
+    ${backAction('/srm/invoices/list')}
+    ${renderInvoiceDetail(detail)}
+  ` : emptyBlock('发票详情', '当前账号暂无可见发票登记。');
 }
 
 export function handleSrmFulfillmentSettlementAction(event, session) {
@@ -489,6 +517,10 @@ function actionButtons(actions) {
         : 'fulfillment-result-id';
     return `<button class="table-action" data-srm-fulfillment-action="${action}" data-${idName}="${id}">${label}</button>`;
   }).join('')}</div>`;
+}
+
+function backAction(path) {
+  return `<div class="action-row"><button class="ghost-button" data-route="${path}">返回列表</button></div>`;
 }
 
 function field(label, value) {

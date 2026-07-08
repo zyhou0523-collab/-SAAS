@@ -20,7 +20,6 @@ const selectedConfirms = new Map();
 
 export function renderPurchaseOrderPage(session) {
   const rows = listPurchaseOrders(session);
-  const detail = selectedOrder(session, rows);
   const stats = purchaseOrderStats(rows);
 
   return `
@@ -65,13 +64,11 @@ export function renderPurchaseOrderPage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderPurchaseOrderDetail(detail) : emptyBlock('采购订单详情', '当前账号暂无可见采购订单。')}
   `;
 }
 
 export function renderOrderConfirmPage(session) {
   const rows = listOrderConfirms(session);
-  const detail = selectedConfirm(session, rows);
   const stats = confirmStats(rows);
 
   return `
@@ -103,7 +100,6 @@ export function renderOrderConfirmPage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderConfirmDetail(detail) : emptyBlock('供应商确认详情', '当前账号暂无可见确认记录。')}
   `;
 }
 
@@ -141,8 +137,50 @@ export function renderOrderChangeRecordPage(session) {
         item.remark || '-'
       ]))}
     </section>
-    ${detail ? renderIntegrationSection(detail) : ''}
   `;
+}
+
+export function renderPurchaseOrderDetailPage(session, purchaseOrderId) {
+  const detail = getPurchaseOrderDetail(session, purchaseOrderId) || selectedOrder(session, listPurchaseOrders(session));
+  return detail ? `
+    ${pageHead('采购订单详情', '采购订单详情独立页面，列表页不再平铺订单明细。', session)}
+    ${backAction('/srm/purchase-orders/list')}
+    ${renderPurchaseOrderDetail(detail)}
+  ` : emptyBlock('采购订单详情', '当前账号暂无可见采购订单。');
+}
+
+export function renderOrderConfirmDetailPage(session, confirmId) {
+  const rows = listOrderConfirms(session);
+  const confirm = rows.find((item) => item.confirmId === confirmId) || selectedConfirm(session, rows);
+  return confirm ? `
+    ${pageHead('订单确认详情', '供应商确认详情独立页面，列表页不再平铺确认详情。', session)}
+    ${backAction('/srm/order-confirms/list')}
+    ${renderConfirmDetail(confirm)}
+  ` : emptyBlock('订单确认详情', '当前账号暂无可见确认记录。');
+}
+
+export function renderOrderChangeRecordDetailPage(session, purchaseOrderId) {
+  const detail = getPurchaseOrderDetail(session, purchaseOrderId) || selectedOrder(session, listPurchaseOrders(session));
+  const rows = detail ? listOrderChangeRecords(session, detail.purchaseOrderId) : [];
+  return detail ? `
+    ${pageHead('订单变更记录详情', '订单变更记录独立页面，展示操作记录与对外交互记录。', session)}
+    ${backAction('/srm/order-change-records/list')}
+    <section class="section-block">
+      <div class="section-title">
+        <h3>${detail.poNo} · 变更记录</h3>
+        <span>${rows.length} 条</span>
+      </div>
+      ${table(['动作', '变更前', '变更后', '操作人', '时间', '说明'], rows.map((item) => [
+        item.changeType,
+        item.beforeValue || '-',
+        item.afterValue || '-',
+        item.operator,
+        item.operateTime,
+        item.remark || '-'
+      ]))}
+    </section>
+    ${renderIntegrationSection(detail)}
+  ` : emptyBlock('订单变更记录详情', '当前账号暂无可见采购订单。');
 }
 
 export function handleSrmPurchaseOrderAction(event, session) {
@@ -423,6 +461,10 @@ function actionButtons(actions) {
     const key = action === 'select-confirm' ? 'confirm-id' : 'purchase-order-id';
     return `<button class="table-action" data-srm-po-action="${action}" data-${key}="${id}">${label}</button>`;
   }).join('')}</div>`;
+}
+
+function backAction(path) {
+  return `<div class="action-row"><button class="ghost-button" data-route="${path}">返回列表</button></div>`;
 }
 
 function field(label, value) {

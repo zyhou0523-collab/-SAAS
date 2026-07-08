@@ -20,7 +20,6 @@ const selectedQuotationByUser = new Map();
 
 export function renderInquiryListPage(session) {
   const rows = listInquiries(session);
-  const detail = selectedInquiry(session, rows);
   const stats = inquiryStats(rows);
 
   return `
@@ -63,13 +62,11 @@ export function renderInquiryListPage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderInquiryDetail(detail) : emptyBlock('询价单详情', '当前账号暂无可见询价单。')}
   `;
 }
 
 export function renderQuotationListPage(session) {
   const rows = listQuotations(session);
-  const detail = selectedQuotation(session, rows);
   const stats = quotationStats(rows);
 
   return `
@@ -99,14 +96,11 @@ export function renderQuotationListPage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderQuotationDetail(detail, session) : emptyBlock('报价单详情', '当前账号暂无可见报价单。')}
   `;
 }
 
 export function renderPriceComparePage(session) {
   const rows = listInquiries(session).filter((item) => !['DRAFT', 'CANCELLED'].includes(item.inquiryStatus));
-  const selected = selectedInquiryForCompare(session, rows);
-  const compare = selected ? getPriceCompare(session, selected.inquiryId) : null;
 
   return `
     ${pageHead('价格对比', '采购员横向对比多个供应商报价，标记推荐供应商、推荐价格和推荐备注。', session)}
@@ -124,8 +118,36 @@ export function renderPriceComparePage(session) {
         actionButtons([['比价', 'select-inquiry', item.inquiryId]])
       ]))}
     </section>
-    ${compare ? renderCompareMatrix(compare) : emptyBlock('价格对比', '当前账号暂无可比价询价单。')}
   `;
+}
+
+export function renderInquiryDetailPage(session, inquiryId) {
+  const detail = getInquiryDetail(session, inquiryId) || selectedInquiry(session, listInquiries(session));
+  return detail ? `
+    ${pageHead('询价单详情', '询价单详情独立页面，列表页不再平铺询价明细。', session)}
+    ${backAction('/srm/inquiries/list')}
+    ${renderInquiryDetail(detail)}
+  ` : emptyBlock('询价单详情', '当前账号暂无可见询价单。');
+}
+
+export function renderQuotationDetailPage(session, quotationId) {
+  const detail = getQuotationDetail(session, quotationId) || selectedQuotation(session, listQuotations(session));
+  return detail ? `
+    ${pageHead('报价单详情', '报价单详情独立页面，供应商提交报价也通过独立路由承载。', session)}
+    ${backAction('/srm/quotations/list')}
+    ${renderQuotationDetail(detail, session)}
+  ` : emptyBlock('报价单详情', '当前账号暂无可见报价单。');
+}
+
+export function renderPriceCompareDetailPage(session, inquiryId) {
+  const rows = listInquiries(session).filter((item) => !['DRAFT', 'CANCELLED'].includes(item.inquiryStatus));
+  const selected = rows.find((item) => item.inquiryId === inquiryId) || selectedInquiryForCompare(session, rows);
+  const compare = selected ? getPriceCompare(session, selected.inquiryId) : null;
+  return compare ? `
+    ${pageHead('价格对比详情', '价格对比详情独立页面，推荐供应商操作在详情页完成。', session)}
+    ${backAction('/srm/price-compare/list')}
+    ${renderCompareMatrix(compare)}
+  ` : emptyBlock('价格对比详情', '当前账号暂无可比价询价单。');
 }
 
 export function handleSrmSourcingAction(event, session) {
@@ -413,6 +435,10 @@ function actionButtons(actions) {
     const key = action.includes('quotation') ? 'quotation-id' : 'inquiry-id';
     return `<button class="table-action" data-srm-sourcing-action="${action}" data-${key}="${id}">${label}</button>`;
   }).join('')}</div>`;
+}
+
+function backAction(path) {
+  return `<div class="action-row"><button class="ghost-button" data-route="${path}">返回列表</button></div>`;
 }
 
 function field(label, value) {

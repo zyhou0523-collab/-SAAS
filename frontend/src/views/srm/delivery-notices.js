@@ -19,7 +19,6 @@ const selectedNotices = new Map();
 
 export function renderDeliveryNoticePage(session) {
   const rows = listDeliveryNotices(session);
-  const detail = selectedNotice(session, rows);
   const deliverableOrders = listDeliverableOrders(session);
   const stats = deliveryStats(rows);
 
@@ -67,14 +66,11 @@ export function renderDeliveryNoticePage(session) {
         ])
       ]))}
     </section>
-    ${detail ? renderDeliveryNoticeDetail(detail, session) : emptyBlock('送货通知详情', '当前账号暂无可见送货通知。')}
   `;
 }
 
 export function renderDeliveryIntegrationPage(session) {
   const rows = listDeliveryNotices(session);
-  const detail = selectedNotice(session, rows);
-  const records = detail ? listDeliveryIntegrationRecords(session, detail.deliveryNoticeId) : [];
 
   return `
     ${pageHead('对外交互记录', '记录 SRM 送货通知标准事件的模拟发送、失败和重试结果；目标系统由集成中心或客户授权模块决定，不在 SRM 内写死。', session)}
@@ -96,14 +92,32 @@ export function renderDeliveryIntegrationPage(session) {
         ])
       ]))}
     </section>
+  `;
+}
+
+export function renderDeliveryNoticeDetailPage(session, deliveryNoticeId) {
+  const detail = getDeliveryNoticeDetail(session, deliveryNoticeId) || selectedNotice(session, listDeliveryNotices(session));
+  return detail ? `
+    ${pageHead('送货通知详情', '送货通知详情独立页面，列表页不再平铺送货明细。', session)}
+    ${backAction('/srm/delivery-notices/list')}
+    ${renderDeliveryNoticeDetail(detail, session)}
+  ` : emptyBlock('送货通知详情', '当前账号暂无可见送货通知。');
+}
+
+export function renderDeliveryIntegrationDetailPage(session, deliveryNoticeId) {
+  const detail = getDeliveryNoticeDetail(session, deliveryNoticeId) || selectedNotice(session, listDeliveryNotices(session));
+  const records = detail ? listDeliveryIntegrationRecords(session, detail.deliveryNoticeId) : [];
+  return detail ? `
+    ${pageHead('对外交互记录详情', '对外交互记录独立页面，列表页不再平铺接口明细。', session)}
+    ${backAction('/srm/delivery-integration-records/list')}
     <section class="section-block">
       <div class="section-title">
-        <h3>${detail ? `${detail.deliveryNoticeNo} · 标准交互记录` : '标准交互记录'}</h3>
+        <h3>${detail.deliveryNoticeNo} · 标准交互记录</h3>
         <span>${records.length} 条</span>
       </div>
       ${renderIntegrationRecords(records)}
     </section>
-  `;
+  ` : emptyBlock('对外交互记录详情', '当前账号暂无可见送货通知。');
 }
 
 export function handleSrmDeliveryNoticeAction(event, session) {
@@ -337,6 +351,10 @@ function actionButtons(actions) {
   return `<div class="table-actions">${actions.map(([label, action, id]) =>
     `<button class="table-action" data-srm-delivery-action="${action}" data-delivery-notice-id="${id}">${label}</button>`
   ).join('')}</div>`;
+}
+
+function backAction(path) {
+  return `<div class="action-row"><button class="ghost-button" data-route="${path}">返回列表</button></div>`;
 }
 
 function field(label, value) {
