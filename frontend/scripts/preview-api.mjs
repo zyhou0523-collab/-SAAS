@@ -95,6 +95,26 @@ import {
   submitDeliveryNotice,
   updateDeliveryNotice
 } from '../src/mock/srm/delivery-notice-data.js';
+import {
+  closeReconciliation,
+  createFulfillmentResult,
+  createInvoice,
+  createReconciliation,
+  externalFulfillmentCallback,
+  getFulfillmentResultDetail,
+  getInvoiceDetail,
+  getReconciliationDetail,
+  listFulfillmentExceptions,
+  listFulfillmentResults,
+  listInvoices,
+  listReconciliations,
+  mockExternalFulfillmentCallback,
+  rejectReconciliation,
+  submitReconciliation,
+  supplierConfirmReconciliation,
+  updateInvoice,
+  voidInvoice
+} from '../src/mock/srm/fulfillment-settlement-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -546,6 +566,93 @@ async function route(request, requestUrl) {
   const deliveryIntegrationMatch = pathName.match(/^\/api\/srm\/delivery-integration\/([^/]+)\/records$/);
   if (deliveryIntegrationMatch && request.method === 'GET') {
     return ok(listDeliveryIntegrationRecords(srmContext(context), decodeURIComponent(deliveryIntegrationMatch[1])));
+  }
+
+  if (pathName === '/api/srm/fulfillment-results') {
+    if (request.method === 'GET') {
+      return ok(listFulfillmentResults(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createFulfillmentResult(srmContext(context), await readJson(request)));
+    }
+  }
+
+  if (request.method === 'POST' && pathName === '/api/srm/fulfillment-results/mock-external-callback') {
+    return ok(mockExternalFulfillmentCallback(srmContext(context), await readJson(request)));
+  }
+
+  if (request.method === 'POST' && pathName === '/api/srm/fulfillment-results/external-callback') {
+    return ok(externalFulfillmentCallback(srmContext(context), await readJson(request)));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/fulfillment-results/exceptions') {
+    return ok(listFulfillmentExceptions(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+  }
+
+  const fulfillmentResultMatch = pathName.match(/^\/api\/srm\/fulfillment-results\/([^/]+)$/);
+  if (fulfillmentResultMatch && request.method === 'GET') {
+    const detail = getFulfillmentResultDetail(srmContext(context), decodeURIComponent(fulfillmentResultMatch[1]));
+    return detail ? ok(detail) : { status: 404, body: fail(404, 'Fulfillment result not found') };
+  }
+
+  if (pathName === '/api/srm/reconciliations') {
+    if (request.method === 'GET') {
+      return ok(listReconciliations(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createReconciliation(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const reconciliationMatch = pathName.match(/^\/api\/srm\/reconciliations\/([^/]+)(?:\/([^/]+))?$/);
+  if (reconciliationMatch) {
+    const reconciliationId = decodeURIComponent(reconciliationMatch[1]);
+    const action = reconciliationMatch[2] || '';
+    const reconciliationContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getReconciliationDetail(reconciliationContext, reconciliationId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Reconciliation not found') };
+    }
+    if (request.method === 'POST' && action === 'submit') {
+      return ok(submitReconciliation(reconciliationContext, reconciliationId));
+    }
+    if (request.method === 'POST' && action === 'supplier-confirm') {
+      return ok(supplierConfirmReconciliation(reconciliationContext, reconciliationId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'reject') {
+      return ok(rejectReconciliation(reconciliationContext, reconciliationId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'close') {
+      return ok(closeReconciliation(reconciliationContext, reconciliationId));
+    }
+  }
+
+  if (pathName === '/api/srm/invoices') {
+    if (request.method === 'GET') {
+      return ok(listInvoices(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createInvoice(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const invoiceMatch = pathName.match(/^\/api\/srm\/invoices\/([^/]+)(?:\/([^/]+))?$/);
+  if (invoiceMatch) {
+    const invoiceId = decodeURIComponent(invoiceMatch[1]);
+    const action = invoiceMatch[2] || '';
+    const invoiceContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getInvoiceDetail(invoiceContext, invoiceId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Invoice not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(updateInvoice(invoiceContext, invoiceId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'void') {
+      return ok(voidInvoice(invoiceContext, invoiceId));
+    }
   }
 
   if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {

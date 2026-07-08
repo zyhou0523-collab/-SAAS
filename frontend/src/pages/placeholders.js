@@ -31,6 +31,12 @@ import {
   renderDeliveryNoticePage
 } from '../views/srm/delivery-notices.js';
 import {
+  renderFulfillmentExceptionPage,
+  renderFulfillmentResultPage,
+  renderInvoicePage,
+  renderReconciliationPage
+} from '../views/srm/fulfillment-settlement.js';
+import {
   renderOrderChangeRecordPage,
   renderOrderConfirmPage,
   renderPurchaseOrderPage
@@ -174,6 +180,18 @@ export function renderPage(route, session) {
   }
   if (route.path === '/srm/delivery/integration-records' || route.path === '/srm/delivery/wms-sync') {
     return renderDeliveryIntegrationPage(session);
+  }
+  if (route.path === '/srm/fulfillment/results' || route.path === '/srm/receipt/results') {
+    return renderFulfillmentResultPage(session);
+  }
+  if (route.path === '/srm/fulfillment/exceptions' || route.path === '/srm/receipt/exceptions') {
+    return renderFulfillmentExceptionPage(session);
+  }
+  if (route.path === '/srm/settlement/reconciliations') {
+    return renderReconciliationPage(session);
+  }
+  if (route.path === '/srm/settlement/invoices') {
+    return renderInvoicePage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);

@@ -56,10 +56,10 @@ export const menus = [
       { title: '订单变更记录', path: '/srm/purchase/change-records', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
       { title: '供应商送货通知 / ASN', path: '/srm/delivery/notices', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
       { title: '对外交互记录', path: '/srm/delivery/integration-records', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE'] },
-      { title: '收货结果', path: '/srm/receipt/results', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
-      { title: '收货异常', path: '/srm/receipt/exceptions', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '履约结果', path: '/srm/fulfillment/results', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
+      { title: '履约异常', path: '/srm/fulfillment/exceptions', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'WAREHOUSE', 'SUPPLIER'] },
       { title: '对账单', path: '/srm/settlement/reconciliations', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'SUPPLIER'] },
-      { title: '发票登记', path: '/srm/settlement/invoices', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'SUPPLIER'] },
+      { title: '发票登记', path: '/srm/settlement/invoices', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'BUYER', 'PURCHASE_MANAGER', 'SUPPLIER'] },
       { title: '供应商门户', path: '/srm/portal', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN', 'SUPPLIER'] },
       { title: 'SRM 设置', path: '/srm/settings', module: 'module-srm', permissions: ['srm:view'], requiredRoles: ['TENANT_ADMIN'] }
     ]
