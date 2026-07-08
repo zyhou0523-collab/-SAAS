@@ -322,11 +322,13 @@ export function isSuperAdmin(user) {
 }
 
 export function headersForSession(session) {
+  const isSupplier = session.user.roleCodes?.includes('SUPPLIER') || session.user.userType === 'SUPPLIER_USER';
   return {
     'X-Tenant-Id': session.user.tenantId || '',
     'X-Tenant-Code': session.user.tenantCode || '',
     'X-User-Id': session.user.userId,
     'X-Username': session.user.username,
+    'X-Data-Scope': isSupplier ? 'SUPPLIER' : session.user.dataScope,
     'X-Platform-Super-Admin': String(isSuperAdmin(session.user))
   };
 }

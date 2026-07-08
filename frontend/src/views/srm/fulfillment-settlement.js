@@ -19,7 +19,8 @@ import {
   submitReconciliation,
   supplierConfirmReconciliation,
   voidInvoice
-} from '../../mock/srm/fulfillment-settlement-data.js';
+} from '../../adapters/srm/fulfillment-settlement-data.js';
+import { paginateRows, renderPagination } from '../../utils/pagination.js';
 
 const selectedResults = new Map();
 const selectedReconciliations = new Map();
@@ -27,6 +28,7 @@ const selectedInvoices = new Map();
 
 export function renderFulfillmentResultPage(session) {
   const rows = listFulfillmentResults(session);
+  const page = paginateRows('srm.fulfillmentResults', rows);
   const stats = fulfillmentStats(rows);
 
   return `
@@ -54,7 +56,7 @@ export function renderFulfillmentResultPage(session) {
         <span>${rows.length} 条</span>
       </div>
       ${toolbar(['结果单号', '采购订单', '送货通知', '供应商', '来源', '状态'])}
-      ${table(['结果单号', '来源', '采购订单', '送货通知', '供应商', '交付/确认/异常', '状态', '履约时间', '操作'], rows.map((item) => [
+      ${table(['结果单号', '来源', '采购订单', '送货通知', '供应商', '交付/确认/异常', '状态', '履约时间', '操作'], page.rows.map((item) => [
         item.fulfillmentResultNo,
         item.fulfillmentSourceName,
         item.purchaseOrderNo,
@@ -65,12 +67,14 @@ export function renderFulfillmentResultPage(session) {
         item.fulfillmentTime,
         actionButtons([['详情', 'select-result', item.fulfillmentResultId]])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderFulfillmentExceptionPage(session) {
   const rows = listFulfillmentExceptions(session);
+  const page = paginateRows('srm.fulfillmentExceptions', rows);
 
   return `
     ${pageHead('履约异常', '集中查看履约数量差异、质量待复核、外部回写异常等 SRM 履约侧异常，不进入仓储作业。', session)}
@@ -85,7 +89,7 @@ export function renderFulfillmentExceptionPage(session) {
         <h3>履约异常列表</h3>
         <span>${rows.length} 条</span>
       </div>
-      ${table(['结果单号', '来源', '采购订单', '送货通知', '供应商', '异常数量', '异常原因', '状态', '操作'], rows.map((item) => [
+      ${table(['结果单号', '来源', '采购订单', '送货通知', '供应商', '异常数量', '异常原因', '状态', '操作'], page.rows.map((item) => [
         item.fulfillmentResultNo,
         item.fulfillmentSourceName,
         item.purchaseOrderNo,
@@ -96,12 +100,14 @@ export function renderFulfillmentExceptionPage(session) {
         statusBadge(item.fulfillmentStatus, item.fulfillmentStatusName),
         actionButtons([['详情', 'select-result', item.fulfillmentResultId]])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderReconciliationPage(session) {
   const rows = listReconciliations(session);
+  const page = paginateRows('srm.reconciliations', rows);
   const stats = reconciliationStats(rows);
 
   return `
@@ -127,7 +133,7 @@ export function renderReconciliationPage(session) {
         <h3>对账单列表</h3>
         <span>${rows.length} 张</span>
       </div>
-      ${table(['对账单号', '供应商', '采购订单', '送货通知', '确认数量', '含税金额', '状态', '操作'], rows.map((item) => [
+      ${table(['对账单号', '供应商', '采购订单', '送货通知', '确认数量', '含税金额', '状态', '操作'], page.rows.map((item) => [
         item.reconciliationNo,
         item.supplierName,
         item.purchaseOrderNos,
@@ -143,12 +149,14 @@ export function renderReconciliationPage(session) {
           ['关闭', 'close-reconciliation', item.reconciliationId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderInvoicePage(session) {
   const rows = listInvoices(session);
+  const page = paginateRows('srm.invoices', rows);
   const stats = invoiceStats(rows);
 
   return `
@@ -174,7 +182,7 @@ export function renderInvoicePage(session) {
         <h3>发票列表</h3>
         <span>${rows.length} 张</span>
       </div>
-      ${table(['发票号', '对账单', '供应商', '开票日期', '发票金额', '附件', '状态', '操作'], rows.map((item) => [
+      ${table(['发票号', '对账单', '供应商', '开票日期', '发票金额', '附件', '状态', '操作'], page.rows.map((item) => [
         item.invoiceNo,
         item.reconciliationNo,
         item.supplierName,
@@ -187,6 +195,7 @@ export function renderInvoicePage(session) {
           ['作废', 'void-invoice', item.invoiceId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }

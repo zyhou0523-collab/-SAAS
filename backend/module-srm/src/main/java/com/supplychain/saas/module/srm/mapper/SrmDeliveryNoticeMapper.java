@@ -13,6 +13,10 @@ public interface SrmDeliveryNoticeMapper {
 
     List<DeliveryNoticeVO> selectList(@Param("query") DeliveryNoticeQueryDTO query);
 
+    List<DeliveryNoticeVO> selectPage(@Param("query") DeliveryNoticeQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") DeliveryNoticeQueryDTO query);
+
     DeliveryNoticeVO selectDetail(@Param("query") DeliveryNoticeQueryDTO query);
 
     int insertDeliveryNotice(@Param("tenantId") String tenantId, @Param("operator") String operator, @Param("request") DeliveryNoticeSaveDTO request);

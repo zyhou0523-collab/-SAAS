@@ -7,6 +7,7 @@ import com.supplychain.saas.module.srm.mapper.SrmOrderConfirmMapper;
 import com.supplychain.saas.module.srm.mapper.SrmPurchaseOrderMapper;
 import com.supplychain.saas.module.srm.vo.OrderConfirmVO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,17 @@ public class SrmOrderConfirmServiceImpl implements SrmOrderConfirmService {
     @Override
     public List<OrderConfirmVO> list(PurchaseOrderQueryDTO query) {
         return confirmMapper.selectList(query);
+    }
+
+    @Override
+    public PageResult<OrderConfirmVO> page(PurchaseOrderQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            confirmMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            confirmMapper.countList(query),
+            pageNum,
+            pageSize
+        );
     }
 
     @Override

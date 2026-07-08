@@ -8,6 +8,7 @@ import com.supplychain.saas.module.srm.mapper.SrmInquiryMapper;
 import com.supplychain.saas.module.srm.mapper.SrmInquirySupplierMapper;
 import com.supplychain.saas.module.srm.vo.InquiryVO;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -30,9 +31,42 @@ public class SrmInquiryServiceImpl implements SrmInquiryService {
     }
 
     @Override
+    public PageResult<InquiryVO> page(InquiryQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            inquiryMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            inquiryMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public InquiryVO detail(InquiryQueryDTO query) {
         guardSupplierScope(query);
-        return inquiryMapper.selectDetail(query);
+        InquiryVO detail = inquiryMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new InquiryVO(
+            detail.tenantId(),
+            detail.inquiryId(),
+            detail.inquiryNo(),
+            detail.inquiryTitle(),
+            detail.inquiryStatus(),
+            detail.quoteDeadline(),
+            detail.currency(),
+            detail.targetPlantId(),
+            detail.targetPlantCode(),
+            detail.targetWarehouseId(),
+            detail.targetWarehouseCode(),
+            detail.lineCount(),
+            detail.supplierCount(),
+            detail.quotedSupplierCount(),
+            detail.poGenerationStatus(),
+            lineMapper.selectByInquiry(query.tenantId(), query.inquiryId()),
+            supplierMapper.selectByInquiry(query.tenantId(), query.inquiryId(), query.userId(), query.supplierScoped())
+        );
     }
 
     @Override

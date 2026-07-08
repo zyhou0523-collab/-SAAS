@@ -1,4 +1,4 @@
-const apiBase = window.__SRM_API_BASE_URL__ || 'http://127.0.0.1:8080/api/srm';
+import { request as srmRequest } from './client.js';
 
 export function listFulfillmentResults(params = {}, options = {}) {
   return request('/fulfillment-results', { params, ...options });
@@ -73,23 +73,5 @@ export function voidInvoice(id, data = {}, options = {}) {
 }
 
 async function request(path, options = {}) {
-  const url = new URL(`${apiBase}${path}`);
-  Object.entries(options.params || {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      url.searchParams.set(key, value);
-    }
-  });
-
-  const response = await fetch(url, {
-    method: options.method || 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
-    body: options.data ? JSON.stringify(options.data) : undefined
-  });
-  if (!response.ok) {
-    throw new Error(`SRM fulfillment API failed: HTTP ${response.status}`);
-  }
-  return response.json();
+  return srmRequest(path, options);
 }

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmDeliveryNoticeMapper">
+  <sql id="BaseColumns">
+    dn.delivery_notice_id as deliveryNoticeId, dn.tenant_id as tenantId, dn.delivery_notice_no as deliveryNoticeNo,
+    dn.supplier_id as supplierId, dn.supplier_code as supplierCode, dn.supplier_name as supplierName,
+    dn.purchase_order_id as purchaseOrderId, dn.purchase_order_no as purchaseOrderNo,
+    dn.factory_id as factoryId, dn.factory_code as factoryCode, dn.receiving_location_id as receivingLocationId,
+    dn.receiving_location_code as receivingLocationCode, dn.expected_arrival_date as expectedArrivalDate,
+    dn.contact_name as contactName, dn.contact_phone as contactPhone, dn.vehicle_no as vehicleNo,
+    dn.logistics_no as logisticsNo, dn.delivery_status as deliveryStatus, dn.delivery_status as deliveryStatusName,
+    dn.integration_status as integrationStatus, dn.integration_status as integrationStatusName,
+    dn.external_system_code as externalSystemCode, dn.external_business_id as externalBusinessId,
+    (select coalesce(sum(l.current_delivery_qty), 0) from srm_delivery_notice_line l where l.tenant_id = dn.tenant_id and l.delivery_notice_id = dn.delivery_notice_id and l.del_flag = '0') as totalCurrentDeliveryQty,
+    dn.create_time as createTime, dn.remark
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.DeliveryNoticeVO">
+    select <include refid="BaseColumns"/>
+    from srm_delivery_notice dn
+    where dn.del_flag = '0'
+      and (#{query.tenantId} is null or dn.tenant_id = #{query.tenantId})
+      and (#{query.deliveryNoticeId} is null or dn.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.deliveryStatus} is null or dn.delivery_status = #{query.deliveryStatus})
+      and (#{query.purchaseOrderId} is null or dn.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.supplierId} is null or dn.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = dn.tenant_id and su.supplier_id = dn.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or dn.delivery_notice_no like concat('%', #{query.keyword}, '%') or dn.purchase_order_no like concat('%', #{query.keyword}, '%') or dn.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by dn.update_time desc, dn.delivery_notice_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.DeliveryNoticeVO">
+    select <include refid="BaseColumns"/>
+    from srm_delivery_notice dn
+    where dn.del_flag = '0'
+      and (#{query.tenantId} is null or dn.tenant_id = #{query.tenantId})
+      and (#{query.deliveryNoticeId} is null or dn.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.deliveryStatus} is null or dn.delivery_status = #{query.deliveryStatus})
+      and (#{query.purchaseOrderId} is null or dn.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.supplierId} is null or dn.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = dn.tenant_id and su.supplier_id = dn.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or dn.delivery_notice_no like concat('%', #{query.keyword}, '%') or dn.purchase_order_no like concat('%', #{query.keyword}, '%') or dn.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by dn.update_time desc, dn.delivery_notice_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_delivery_notice dn
+    where dn.del_flag = '0'
+      and (#{query.tenantId} is null or dn.tenant_id = #{query.tenantId})
+      and (#{query.deliveryNoticeId} is null or dn.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.deliveryStatus} is null or dn.delivery_status = #{query.deliveryStatus})
+      and (#{query.purchaseOrderId} is null or dn.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.supplierId} is null or dn.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = dn.tenant_id and su.supplier_id = dn.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or dn.delivery_notice_no like concat('%', #{query.keyword}, '%') or dn.purchase_order_no like concat('%', #{query.keyword}, '%') or dn.supplier_name like concat('%', #{query.keyword}, '%'))
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.DeliveryNoticeVO">
+    select <include refid="BaseColumns"/>
+    from srm_delivery_notice dn
+    where dn.del_flag = '0'
+      and (#{query.tenantId} is null or dn.tenant_id = #{query.tenantId})
+      and dn.delivery_notice_id = #{query.deliveryNoticeId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = dn.tenant_id and su.supplier_id = dn.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    limit 1
+  </select>
+
+  <select id="selectDeliverableOrders" resultType="com.supplychain.saas.module.srm.vo.DeliverableOrderVO">
+    select po.purchase_order_id as purchaseOrderId, po.tenant_id as tenantId, po.po_no as poNo,
+           po.supplier_id as supplierId, m.supplier_code as supplierCode, m.supplier_name as supplierName,
+           po.po_status as poStatus, po.po_status as poStatusName,
+           po.target_plant_id as targetPlantId, po.target_plant_id as targetPlantCode,
+           po.target_warehouse_id as targetWarehouseId, po.target_warehouse_id as targetWarehouseCode,
+           po.required_delivery_date as requiredDeliveryDate,
+           count(l.purchase_order_line_id) as deliverableLineCount,
+           coalesce(sum(l.confirmed_qty - l.planned_delivery_qty), 0) as totalAvailableDeliveryQty
+    from srm_purchase_order po
+    join srm_purchase_order_line l on l.tenant_id = po.tenant_id and l.purchase_order_id = po.purchase_order_id and l.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = po.tenant_id and m.supplier_id = po.supplier_id and m.del_flag = '0'
+    where po.del_flag = '0'
+      and (#{query.tenantId} is null or po.tenant_id = #{query.tenantId})
+      and (#{query.supplierId} is null or po.supplier_id = #{query.supplierId})
+      and po.po_status in ('CONFIRMED','PARTIAL_CONFIRMED','PENDING_DELIVERY','PARTIAL_DELIVERED')
+    group by po.purchase_order_id, po.tenant_id, po.po_no, po.supplier_id, m.supplier_code, m.supplier_name,
+             po.po_status, po.target_plant_id, po.target_warehouse_id, po.required_delivery_date
+    having totalAvailableDeliveryQty &gt; 0
+    order by po.required_delivery_date asc, po.po_no asc
+  </select>
+</mapper>

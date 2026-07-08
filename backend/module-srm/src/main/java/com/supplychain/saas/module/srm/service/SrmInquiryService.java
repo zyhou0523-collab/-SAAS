@@ -5,11 +5,14 @@ import com.supplychain.saas.module.srm.dto.InquiryQueryDTO;
 import com.supplychain.saas.module.srm.dto.InquirySaveDTO;
 import com.supplychain.saas.module.srm.vo.InquiryVO;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 
 public interface SrmInquiryService {
 
     List<InquiryVO> list(InquiryQueryDTO query);
+
+    PageResult<InquiryVO> page(InquiryQueryDTO query, Integer pageNum, Integer pageSize);
 
     InquiryVO detail(InquiryQueryDTO query);
 

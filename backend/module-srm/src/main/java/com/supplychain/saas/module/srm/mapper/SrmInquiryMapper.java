@@ -12,6 +12,10 @@ public interface SrmInquiryMapper {
 
     List<InquiryVO> selectList(@Param("query") InquiryQueryDTO query);
 
+    List<InquiryVO> selectPage(@Param("query") InquiryQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") InquiryQueryDTO query);
+
     InquiryVO selectDetail(@Param("query") InquiryQueryDTO query);
 
     int insertInquiry(@Param("tenantId") String tenantId, @Param("operator") String operator, @Param("request") InquirySaveDTO request);

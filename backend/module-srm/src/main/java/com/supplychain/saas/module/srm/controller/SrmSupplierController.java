@@ -10,6 +10,7 @@ import com.supplychain.saas.module.srm.dto.SupplierUserBindDTO;
 import com.supplychain.saas.module.srm.service.SrmSupplierService;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +34,7 @@ public class SrmSupplierController {
     }
 
     @GetMapping
-    public ApiResult<List<SupplierVO>> list(
+    public ApiResult<PageResult<SupplierVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
@@ -41,9 +42,11 @@ public class SrmSupplierController {
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String admissionStatus,
         @RequestParam(required = false) String qualificationStatus,
-        @RequestParam(required = false) String riskLevel
+        @RequestParam(required = false) String riskLevel,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(supplierService.list(new SupplierQueryDTO(tenantId, userId, username, null, keyword, admissionStatus, qualificationStatus, riskLevel, supplierScoped(dataScope))));
+        return ApiResult.ok(supplierService.page(new SupplierQueryDTO(tenantId, userId, username, null, keyword, admissionStatus, qualificationStatus, riskLevel, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/{supplierId}")

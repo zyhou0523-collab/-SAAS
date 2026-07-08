@@ -12,12 +12,14 @@ import {
   rejectAdmission,
   saveSupplierProfile,
   submitAdmission
-} from '../../mock/srm/supplier-data.js';
+} from '../../adapters/srm/supplier-data.js';
+import { paginateRows, renderPagination } from '../../utils/pagination.js';
 
 const selectedSuppliers = new Map();
 
 export function renderSupplierProfilePage(session) {
   const rows = getSrmSuppliersForSession(session);
+  const page = paginateRows('srm.suppliers', rows);
   const stats = supplierStats(rows);
 
   return `
@@ -29,13 +31,15 @@ export function renderSupplierProfilePage(session) {
         <span>${rows.length} 家</span>
       </div>
       ${toolbar(['供应商编码/名称', '准入状态', '风险等级'])}
-      ${supplierTable(rows, { showActions: true })}
+      ${supplierTable(page.rows, { showActions: true })}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderSupplierAdmissionPage(session) {
   const rows = getSrmSuppliersForSession(session);
+  const page = paginateRows('srm.supplierAdmission', rows);
   const pendingRows = rows.filter((item) => item.admissionStatus === 'PENDING_REVIEW');
 
   return `
@@ -51,13 +55,15 @@ export function renderSupplierAdmissionPage(session) {
         <h3>准入申请与审核</h3>
         <span>状态流：草稿 -> 待审核 -> 已准入/已驳回</span>
       </div>
-      ${supplierTable(rows, { admissionActions: true })}
+      ${supplierTable(page.rows, { admissionActions: true })}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderSupplierQualificationPage(session) {
   const rows = getSrmSuppliersForSession(session);
+  const page = paginateRows('srm.supplierQualifications', rows);
   return `
     ${supplierPageHead('供应商资质', '资质附件与联系人在详情页维护，列表页仅展示供应商资质状态。', session)}
     <section class="section-block">
@@ -65,7 +71,8 @@ export function renderSupplierQualificationPage(session) {
         <h3>供应商资质列表</h3>
         <span>${rows.length} 家</span>
       </div>
-      ${supplierTable(rows, {})}
+      ${supplierTable(page.rows, {})}
+      ${renderPagination(page)}
     </section>
   `;
   const detail = selectedDetail(session, rows);
@@ -113,6 +120,7 @@ export function renderSupplierQualificationPage(session) {
 
 export function renderSupplierUserBindingPage(session) {
   const rows = getSrmSuppliersForSession(session);
+  const page = paginateRows('srm.supplierUsers', rows);
   return `
     ${supplierPageHead('供应商用户绑定', '供应商用户绑定关系在详情页维护，列表页仅展示供应商范围。', session)}
     <section class="section-block">
@@ -120,7 +128,8 @@ export function renderSupplierUserBindingPage(session) {
         <h3>供应商绑定列表</h3>
         <span>${rows.length} 家</span>
       </div>
-      ${supplierTable(rows, {})}
+      ${supplierTable(page.rows, {})}
+      ${renderPagination(page)}
     </section>
   `;
   const detail = selectedDetail(session, rows);

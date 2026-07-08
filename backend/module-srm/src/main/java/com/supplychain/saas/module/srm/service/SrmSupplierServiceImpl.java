@@ -9,6 +9,7 @@ import com.supplychain.saas.module.srm.dto.SupplierSaveDTO;
 import com.supplychain.saas.module.srm.dto.SupplierUserBindDTO;
 import com.supplychain.saas.module.srm.mapper.SrmSupplierMapper;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -27,8 +28,44 @@ public class SrmSupplierServiceImpl implements SrmSupplierService {
     }
 
     @Override
+    public PageResult<SupplierVO> page(SupplierQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            supplierMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            supplierMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public SupplierVO detail(SupplierQueryDTO query) {
-        return supplierMapper.selectDetail(query);
+        SupplierVO detail = supplierMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new SupplierVO(
+            detail.tenantId(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.supplierType(),
+            detail.admissionStatus(),
+            detail.cooperationStatus(),
+            detail.supplierCategory(),
+            detail.purchaseCategory(),
+            detail.qualificationStatus(),
+            detail.paymentTerm(),
+            detail.paymentMethod(),
+            detail.cooperationScope(),
+            detail.riskLevel(),
+            detail.status(),
+            detail.remark(),
+            supplierMapper.selectContacts(query.tenantId(), query.supplierId()),
+            supplierMapper.selectQualifications(query.tenantId(), query.supplierId()),
+            supplierMapper.selectUsers(query.tenantId(), query.supplierId()),
+            supplierMapper.selectAdmissionRecords(query.tenantId(), query.supplierId())
+        );
     }
 
     @Override

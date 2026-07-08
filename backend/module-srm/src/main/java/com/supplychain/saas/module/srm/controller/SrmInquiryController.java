@@ -7,6 +7,7 @@ import com.supplychain.saas.module.srm.service.SrmInquiryService;
 import com.supplychain.saas.module.srm.vo.InquiryVO;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,15 +30,17 @@ public class SrmInquiryController {
     }
 
     @GetMapping
-    public ApiResult<List<InquiryVO>> list(
+    public ApiResult<PageResult<InquiryVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String keyword,
-        @RequestParam(required = false) String inquiryStatus
+        @RequestParam(required = false) String inquiryStatus,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(inquiryService.list(new InquiryQueryDTO(tenantId, userId, username, null, keyword, inquiryStatus, supplierScoped(dataScope))));
+        return ApiResult.ok(inquiryService.page(new InquiryQueryDTO(tenantId, userId, username, null, keyword, inquiryStatus, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/{inquiryId}")

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmPriceCompareMapper">
+  <select id="selectCompare" resultType="com.supplychain.saas.module.srm.vo.PriceCompareVO">
+    select i.tenant_id as tenantId, i.inquiry_id as inquiryId, i.inquiry_no as inquiryNo,
+           i.inquiry_title as inquiryTitle
+    from srm_inquiry i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.inquiryId} is null or i.inquiry_id = #{query.inquiryId})
+    order by i.update_time desc
+    limit 1
+  </select>
+
+  <select id="selectInquiryLines" resultType="com.supplychain.saas.module.srm.dto.InquiryLineVO">
+    select inquiry_line_id as inquiryLineId, line_no as lineNo, material_id as materialId,
+           material_code as materialCode, material_name as materialName, unit_id as unitId,
+           unit_code as unitCode, inquiry_qty as inquiryQty, demand_date as demandDate,
+           target_plant_id as targetPlantId, target_warehouse_id as targetWarehouseId,
+           target_price as targetPrice, remark
+    from srm_inquiry_line
+    where del_flag = '0'
+      and (#{tenantId} is null or tenant_id = #{tenantId})
+      and inquiry_id = #{inquiryId}
+    order by line_no asc
+  </select>
+
+  <select id="selectQuotations" resultType="com.supplychain.saas.module.srm.vo.QuotationVO">
+    select q.tenant_id as tenantId, q.quotation_id as quotationId, q.quotation_no as quotationNo,
+           q.inquiry_id as inquiryId, q.inquiry_no as inquiryNo, q.supplier_id as supplierId,
+           m.supplier_code as supplierCode, m.supplier_name as supplierName,
+           q.quotation_status as quotationStatus, q.currency,
+           q.total_untaxed_amount as totalUntaxedAmount, q.total_tax_amount as totalTaxAmount,
+           q.total_tax_included_amount as totalTaxIncludedAmount, q.submit_time as submitTime,
+           q.accepted_flag as acceptedFlag
+    from srm_quotation q
+    left join mdm_supplier m on m.tenant_id = q.tenant_id and m.supplier_id = q.supplier_id and m.del_flag = '0'
+    where q.del_flag = '0'
+      and (#{tenantId} is null or q.tenant_id = #{tenantId})
+      and q.inquiry_id = #{inquiryId}
+    order by q.total_tax_included_amount asc, q.quotation_id asc
+  </select>
+
+  <select id="selectRecommendations" resultType="com.supplychain.saas.module.srm.vo.PriceCompareVO$RecommendLine">
+    select r.inquiry_line_id as inquiryLineId, r.recommended_supplier_id as supplierId, m.supplier_name as supplierName,
+           r.recommended_quotation_id as quotationId, r.recommended_quotation_line_id as quotationLineId,
+           r.recommended_price as recommendedPrice, r.recommended_tax_included_price as recommendedTaxIncludedPrice,
+           r.currency, r.recommend_by as recommendBy, r.recommend_time as recommendTime,
+           r.recommend_remark as recommendRemark
+    from srm_price_compare r
+    left join mdm_supplier m on m.tenant_id = r.tenant_id and m.supplier_id = r.recommended_supplier_id and m.del_flag = '0'
+    where r.del_flag = '0'
+      and (#{tenantId} is null or r.tenant_id = #{tenantId})
+      and r.inquiry_id = #{inquiryId}
+    order by r.inquiry_line_id asc, r.recommend_time desc
+  </select>
+
+  <insert id="upsertRecommendation">
+    insert into srm_price_compare
+      (tenant_id, inquiry_id, inquiry_line_id, recommended_supplier_id, recommended_quotation_id,
+       recommended_quotation_line_id, recommended_price, recommended_tax_included_price, currency,
+       recommend_by, recommend_time, recommend_remark, compare_status, po_source_flag, create_by, update_by, del_flag)
+    values
+      (#{tenantId}, #{request.inquiryId}, #{request.inquiryLineId}, #{request.supplierId}, #{request.quotationId},
+       #{request.quotationLineId}, #{request.recommendedPrice}, #{request.recommendedTaxIncludedPrice}, 'CNY',
+       #{operator}, now(), #{request.recommendRemark}, 'RECOMMENDED', 0, #{operator}, #{operator}, '0')
+    on duplicate key update
+      recommended_supplier_id = values(recommended_supplier_id),
+      recommended_quotation_id = values(recommended_quotation_id),
+      recommended_quotation_line_id = values(recommended_quotation_line_id),
+      recommended_price = values(recommended_price),
+      recommended_tax_included_price = values(recommended_tax_included_price),
+      currency = values(currency),
+      recommend_by = values(recommend_by),
+      recommend_time = values(recommend_time),
+      recommend_remark = values(recommend_remark),
+      compare_status = values(compare_status),
+      update_by = values(update_by),
+      update_time = now()
+  </insert>
+</mapper>

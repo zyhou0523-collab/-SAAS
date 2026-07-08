@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmOrderConfirmMapper">
+  <sql id="BaseColumns">
+    oc.confirm_id as confirmId, oc.tenant_id as tenantId, oc.purchase_order_id as purchaseOrderId,
+    po.po_no as poNo, oc.supplier_id as supplierId, m.supplier_code as supplierCode, m.supplier_name as supplierName,
+    oc.confirm_status as confirmStatus, oc.confirm_status as confirmStatusName, oc.confirmed_qty as confirmedQty,
+    oc.expected_delivery_date as expectedDeliveryDate, oc.confirm_remark as confirmRemark,
+    oc.confirm_by as confirmBy, oc.confirm_time as confirmTime, oc.remark
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.OrderConfirmVO">
+    select <include refid="BaseColumns"/>
+    from srm_order_confirm oc
+    left join srm_purchase_order po on po.tenant_id = oc.tenant_id and po.purchase_order_id = oc.purchase_order_id and po.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = oc.tenant_id and m.supplier_id = oc.supplier_id and m.del_flag = '0'
+    where oc.del_flag = '0'
+      and (#{query.tenantId} is null or oc.tenant_id = #{query.tenantId})
+      and (#{query.purchaseOrderId} is null or oc.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.poStatus} is null or po.po_status = #{query.poStatus})
+      and (#{query.supplierId} is null or oc.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = oc.tenant_id and su.supplier_id = oc.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or po.po_no like concat('%', #{query.keyword}, '%') or m.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by oc.update_time desc, oc.confirm_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.OrderConfirmVO">
+    select <include refid="BaseColumns"/>
+    from srm_order_confirm oc
+    left join srm_purchase_order po on po.tenant_id = oc.tenant_id and po.purchase_order_id = oc.purchase_order_id and po.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = oc.tenant_id and m.supplier_id = oc.supplier_id and m.del_flag = '0'
+    where oc.del_flag = '0'
+      and (#{query.tenantId} is null or oc.tenant_id = #{query.tenantId})
+      and (#{query.purchaseOrderId} is null or oc.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.poStatus} is null or po.po_status = #{query.poStatus})
+      and (#{query.supplierId} is null or oc.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = oc.tenant_id and su.supplier_id = oc.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or po.po_no like concat('%', #{query.keyword}, '%') or m.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by oc.update_time desc, oc.confirm_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_order_confirm oc
+    left join srm_purchase_order po on po.tenant_id = oc.tenant_id and po.purchase_order_id = oc.purchase_order_id and po.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = oc.tenant_id and m.supplier_id = oc.supplier_id and m.del_flag = '0'
+    where oc.del_flag = '0'
+      and (#{query.tenantId} is null or oc.tenant_id = #{query.tenantId})
+      and (#{query.purchaseOrderId} is null or oc.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.poStatus} is null or po.po_status = #{query.poStatus})
+      and (#{query.supplierId} is null or oc.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = oc.tenant_id and su.supplier_id = oc.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or po.po_no like concat('%', #{query.keyword}, '%') or m.supplier_name like concat('%', #{query.keyword}, '%'))
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.OrderConfirmVO">
+    select <include refid="BaseColumns"/>
+    from srm_order_confirm oc
+    left join srm_purchase_order po on po.tenant_id = oc.tenant_id and po.purchase_order_id = oc.purchase_order_id and po.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = oc.tenant_id and m.supplier_id = oc.supplier_id and m.del_flag = '0'
+    where oc.del_flag = '0'
+      and (#{query.tenantId} is null or oc.tenant_id = #{query.tenantId})
+      and oc.confirm_id = #{confirmId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = oc.tenant_id and su.supplier_id = oc.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    limit 1
+  </select>
+
+  <select id="selectByOrder" resultType="com.supplychain.saas.module.srm.vo.OrderConfirmVO">
+    select <include refid="BaseColumns"/>
+    from srm_order_confirm oc
+    left join srm_purchase_order po on po.tenant_id = oc.tenant_id and po.purchase_order_id = oc.purchase_order_id and po.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = oc.tenant_id and m.supplier_id = oc.supplier_id and m.del_flag = '0'
+    where oc.del_flag = '0'
+      and (#{tenantId} is null or oc.tenant_id = #{tenantId})
+      and oc.purchase_order_id = #{purchaseOrderId}
+    order by oc.confirm_time desc, oc.confirm_id desc
+  </select>
+</mapper>

@@ -6,6 +6,7 @@ import com.supplychain.saas.module.srm.dto.QuotationSubmitDTO;
 import com.supplychain.saas.module.srm.mapper.SrmQuotationLineMapper;
 import com.supplychain.saas.module.srm.mapper.SrmQuotationMapper;
 import com.supplychain.saas.module.srm.vo.QuotationVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -26,9 +27,41 @@ public class SrmQuotationServiceImpl implements SrmQuotationService {
     }
 
     @Override
+    public PageResult<QuotationVO> page(QuotationQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            quotationMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            quotationMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public QuotationVO detail(QuotationQueryDTO query) {
         guardSupplierScope(query);
-        return quotationMapper.selectDetail(query);
+        QuotationVO detail = quotationMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new QuotationVO(
+            detail.tenantId(),
+            detail.quotationId(),
+            detail.quotationNo(),
+            detail.inquiryId(),
+            detail.inquiryNo(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.quotationStatus(),
+            detail.currency(),
+            detail.totalUntaxedAmount(),
+            detail.totalTaxAmount(),
+            detail.totalTaxIncludedAmount(),
+            detail.submitTime(),
+            detail.acceptedFlag(),
+            lineMapper.selectByQuotation(query.tenantId(), query.quotationId())
+        );
     }
 
     @Override

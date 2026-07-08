@@ -1,4 +1,4 @@
-import { menus } from './config/menu.js';
+﻿import { menus } from './config/menu.js';
 import { findRoute } from './config/routes.js';
 import {
   authenticate,
@@ -7,17 +7,19 @@ import {
   headersForSession,
   messages,
   organizations
-} from './mock/foundation-data.js';
-import { renderDashboard, renderLogin, renderPage } from './pages/placeholders.js';
-import { handleSrmDeliveryNoticeAction } from './views/srm/delivery-notices.js';
-import { handleSrmFulfillmentSettlementAction } from './views/srm/fulfillment-settlement.js';
-import { handleSrmPurchaseOrderAction } from './views/srm/purchase-orders.js';
-import { handleSrmSupplierAction } from './views/srm/suppliers.js';
-import { handleSrmSourcingAction } from './views/srm/sourcing.js';
+} from './mock/foundation-data.js?v=5613c';
+import { renderDashboard, renderLogin, renderPage } from './pages/placeholders.js?v=5613';
+import { handleSrmDeliveryNoticeAction } from './views/srm/delivery-notices.js?v=5613';
+import { handleSrmFulfillmentSettlementAction } from './views/srm/fulfillment-settlement.js?v=5613';
+import { handleSrmPurchaseOrderAction } from './views/srm/purchase-orders.js?v=5613';
+import { handleSrmSupplierAction } from './views/srm/suppliers.js?v=5613';
+import { handleSrmSourcingAction } from './views/srm/sourcing.js?v=5613';
+import { handlePaginationChange, handlePaginationClick } from './utils/pagination.js';
 
 const app = document.querySelector('#app');
 const sessionKey = 'supply-chain-saas-platform.session';
 const menuExpandKey = 'supply-chain-saas-platform.menu-expanded';
+const menuCollapseKey = 'supply-chain-saas-platform.menu-collapsed';
 const visitedTagsKey = 'supply-chain-saas-platform.visited-tags';
 const platformApiBaseUrl = window.__PLATFORM_API_BASE_URL__ || 'http://127.0.0.1:8080/api/platform';
 
@@ -63,7 +65,7 @@ function navigate(path) {
 
 function getExpandedMenuKeys() {
   try {
-    return new Set(JSON.parse(localStorage.getItem(menuExpandKey) || '[]'));
+    return normalizeMenuKeys(JSON.parse(localStorage.getItem(menuExpandKey) || '[]'));
   } catch {
     localStorage.removeItem(menuExpandKey);
     return new Set();
@@ -74,14 +76,63 @@ function setExpandedMenuKeys(keys) {
   localStorage.setItem(menuExpandKey, JSON.stringify([...keys]));
 }
 
-function toggleExpandedMenuKey(key) {
+function getCollapsedMenuKeys() {
+  try {
+    return normalizeMenuKeys(JSON.parse(localStorage.getItem(menuCollapseKey) || '[]'));
+  } catch {
+    localStorage.removeItem(menuCollapseKey);
+    return new Set();
+  }
+}
+
+function setCollapsedMenuKeys(keys) {
+  localStorage.setItem(menuCollapseKey, JSON.stringify([...keys]));
+}
+
+function normalizeMenuKeys(keys) {
+  const normalized = [];
+  (Array.isArray(keys) ? keys : []).forEach((key) => {
+    const value = String(key);
+    const sameLevelIndex = normalized.findIndex((item) => isSameMenuLevel(item, value));
+    if (sameLevelIndex >= 0) {
+      normalized.splice(sameLevelIndex, 1);
+    }
+    normalized.push(value);
+  });
+  return new Set(normalized);
+}
+
+function toggleExpandedMenuKey(key, isOpen) {
   const expandedKeys = getExpandedMenuKeys();
-  if (expandedKeys.has(key)) {
+  const collapsedKeys = getCollapsedMenuKeys();
+  if (isOpen) {
     expandedKeys.delete(key);
+    collapsedKeys.add(key);
   } else {
+    [...expandedKeys].forEach((expandedKey) => {
+      if (isSameMenuLevel(expandedKey, key)) {
+        expandedKeys.delete(expandedKey);
+      }
+    });
+    [...collapsedKeys].forEach((collapsedKey) => {
+      if (isSameMenuLevel(collapsedKey, key)) {
+        collapsedKeys.delete(collapsedKey);
+      }
+    });
     expandedKeys.add(key);
+    collapsedKeys.delete(key);
   }
   setExpandedMenuKeys(expandedKeys);
+  setCollapsedMenuKeys(collapsedKeys);
+}
+
+function isSameMenuLevel(left, right) {
+  const leftParts = String(left).split('/');
+  const rightParts = String(right).split('/');
+  if (leftParts.length !== rightParts.length) {
+    return false;
+  }
+  return leftParts.slice(0, -1).join('/') === rightParts.slice(0, -1).join('/');
 }
 
 function getVisitedTags() {
@@ -99,7 +150,7 @@ function setVisitedTags(tags) {
 
 function rememberVisitedTag(route) {
   const path = route.path || route.actualPath || '/dashboard';
-  const title = route.title || '页面';
+  const title = route.title || '椤甸潰';
   const tags = getVisitedTags().filter((tag) => tag.path !== path);
   tags.push({ path, title });
   setVisitedTags(tags);
@@ -107,22 +158,28 @@ function rememberVisitedTag(route) {
 
 function renderSidebar(activePath, visibleMenus) {
   const expandedKeys = getExpandedMenuKeys();
+  const collapsedKeys = getCollapsedMenuKeys();
   const activeKeys = getActiveMenuKeys(visibleMenus, activePath);
-  const openKeys = new Set([...expandedKeys, ...activeKeys]);
+  const openKeys = new Set([...expandedKeys]);
+  activeKeys.forEach((key) => {
+    if (!collapsedKeys.has(key)) {
+      openKeys.add(key);
+    }
+  });
 
   return `
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-mark">SC</span>
         <div>
-          <strong>供应链 SaaS</strong>
+          <strong>渚涘簲閾?SaaS</strong>
           <small>Platform Foundation</small>
         </div>
       </div>
       <nav class="menu">
         <button class="menu-link ${activePath === '/dashboard' ? 'active' : ''}" data-route="/dashboard">
           <span class="menu-badge">HO</span>
-          <span>平台首页</span>
+          <span>骞冲彴棣栭〉</span>
         </button>
         ${visibleMenus.map((menu, index) => renderMenuSection(menu, activePath, openKeys, menu.id || `module-${index}`)).join('')}
       </nav>
@@ -134,10 +191,10 @@ function renderMenuSection(menu, activePath, openKeys, menuKey) {
   const opened = openKeys.has(menuKey);
   return `
     <section class="menu-group ${opened ? 'open' : ''}">
-      <button class="menu-title" type="button" data-menu-toggle="${menuKey}" aria-expanded="${opened}">
+      <button class="menu-title" type="button" data-menu-toggle="${menuKey}" data-menu-open="${opened}" aria-expanded="${opened}">
         <span class="menu-badge">${menu.badge}</span>
         <span>${menu.title}</span>
-        <span class="menu-caret">${opened ? '▾' : '▸'}</span>
+        <span class="menu-caret">${opened ? 'v' : '>'}</span>
       </button>
       <div class="submenu-list depth-1 ${opened ? 'expanded' : 'collapsed'}">
         ${opened ? menu.children.map((child, index) => renderMenuNode(child, activePath, openKeys, 2, `${menuKey}/${index}`)).join('') : ''}
@@ -151,9 +208,9 @@ function renderMenuNode(node, activePath, openKeys, depth, nodeKey) {
     const opened = openKeys.has(nodeKey);
     return `
       <div class="submenu-group depth-${depth} ${opened ? 'open' : ''}">
-        <button class="submenu-group-title" type="button" data-menu-toggle="${nodeKey}" aria-expanded="${opened}">
+        <button class="submenu-group-title" type="button" data-menu-toggle="${nodeKey}" data-menu-open="${opened}" aria-expanded="${opened}">
           <span>${node.title}</span>
-          <span class="menu-caret">${opened ? '▾' : '▸'}</span>
+          <span class="menu-caret">${opened ? 'v' : '>'}</span>
         </button>
         <div class="submenu-list depth-${depth + 1} ${opened ? 'expanded' : 'collapsed'}">
           ${opened ? node.children.map((child, index) => renderMenuNode(child, activePath, openKeys, depth + 1, `${nodeKey}/${index}`)).join('') : ''}
@@ -215,9 +272,9 @@ function renderShell(session) {
         <header class="topbar">
           <div>
             <strong>${route.title}</strong>
-            <span>${session.user.displayName} · ${session.user.tenantCode || 'PLATFORM'} · ${session.user.roleCodes.join(', ')}</span>
+            <span>${session.user.displayName} 路 ${session.user.tenantCode || 'PLATFORM'} 路 ${session.user.roleCodes.join(', ')}</span>
           </div>
-          <button class="ghost-button" data-logout>退出</button>
+          <button class="ghost-button" type="button" data-logout>退出</button>
         </header>
         <div class="content">
           ${content}
@@ -298,7 +355,7 @@ function renderNoticeDropdown(session) {
               <strong>${item.title}</strong>
               <small>${item.readStatus === 'UNREAD' ? '未读' : '已读'}</small>
             </button>
-          `).join('') : '<p class="empty-state">当前暂无可见消息。</p>'}
+          `).join('') : '<p class="empty-state">暂无可见消息。</p>'}
         </div>
         <button class="dropdown-link" type="button" data-route="/settings/messages">查看全部消息</button>
       </div>
@@ -340,11 +397,11 @@ function renderTagsView(route) {
   }
 
   return `
-    <nav class="tags-view" aria-label="已访问页面">
+    <nav class="tags-view" aria-label="宸茶闂〉闈?>
       ${tags.map((tag) => `
         <span class="tag-view ${tag.path === route.path ? 'active' : ''}">
           <button type="button" data-route="${tag.path}">${tag.title}</button>
-          ${tag.path === '/dashboard' ? '' : `<button class="tag-close" type="button" title="关闭页签" data-close-tag="${tag.path}">×</button>`}
+          ${tag.path === '/dashboard' ? '' : `<button class="tag-close" type="button" title="鍏抽棴椤电" data-close-tag="${tag.path}">脳</button>`}
         </span>
       `).join('')}
     </nav>
@@ -364,18 +421,18 @@ function renderUiModal(session) {
     profile: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>个人中心</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+          <strong>涓汉涓績</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
         </div>
         <div class="profile-panel">
           <span class="avatar profile-avatar">${userInitial}</span>
           <div class="detail-grid">
-            ${modalField('姓名', user.displayName)}
-            ${modalField('账号', user.username)}
+            ${modalField('濮撳悕', user.displayName)}
+            ${modalField('璐﹀彿', user.username)}
             ${modalField('所属租户', tenantName)}
             ${modalField('所属组织', orgName)}
-            ${modalField('当前角色', user.roleCodes.join(', '))}
-            ${modalField('数据范围', user.dataScope)}
+            ${modalField('褰撳墠瑙掕壊', user.roleCodes.join(', '))}
+            ${modalField('鏁版嵁鑼冨洿', user.dataScope)}
             ${modalField('手机号', 'Preview Mode 未接入')}
             ${modalField('邮箱', 'Preview Mode 未接入')}
             ${modalField('最近登录', '当前预览会话')}
@@ -386,18 +443,18 @@ function renderUiModal(session) {
     password: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>修改密码</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+          <strong>淇敼瀵嗙爜</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
         </div>
         <form class="password-form" data-password-form>
-          <label>原密码<input name="oldPassword" type="password" autocomplete="current-password"></label>
-          <label>新密码<input name="newPassword" type="password" autocomplete="new-password"></label>
-          <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password"></label>
+          <label>鍘熷瘑鐮?input name="oldPassword" type="password" autocomplete="current-password"></label>
+          <label>鏂板瘑鐮?input name="newPassword" type="password" autocomplete="new-password"></label>
+          <label>纭瀵嗙爜<input name="confirmPassword" type="password" autocomplete="new-password"></label>
           <p class="muted-text">当前为 Preview Mode，真实修改密码需接入正式认证服务。</p>
           <div class="form-error" data-password-message hidden></div>
           <div class="form-footer">
-            <button class="ghost-button" type="button" data-ui-modal-close>取消</button>
-            <button class="ghost-button button-primary" type="submit">保存</button>
+            <button class="ghost-button" type="button" data-ui-modal-close>鍙栨秷</button>
+            <button class="ghost-button button-primary" type="submit">淇濆瓨</button>
           </div>
         </form>
       </div>
@@ -405,14 +462,14 @@ function renderUiModal(session) {
     settings: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>布局设置</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+          <strong>甯冨眬璁剧疆</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
         </div>
         <div class="settings-list">
-          <label><input type="checkbox" checked disabled> 固定侧边栏</label>
-          <label><input type="checkbox" checked disabled> 显示 TagsView</label>
-          <label><input type="checkbox" checked disabled> 显示面包屑</label>
-          <p class="muted-text">当前为轻量预览设置面板，后续可接入用户偏好保存。</p>
+          <label><input type="checkbox" checked disabled> 鍥哄畾渚ц竟鏍?/label>
+          <label><input type="checkbox" checked disabled> 鏄剧ず TagsView</label>
+          <label><input type="checkbox" checked disabled> 鏄剧ず闈㈠寘灞?/label>
+          <p class="muted-text">褰撳墠涓鸿交閲忛瑙堣缃潰鏉匡紝鍚庣画鍙帴鍏ョ敤鎴峰亸濂戒繚瀛樸€?/p>
         </div>
       </div>
     `
@@ -448,9 +505,9 @@ function getVisibleMessages(session) {
 
 function messageTypeLabel(type) {
   const labels = {
-    TODO: '待办',
-    NOTICE: '通知',
-    WARNING: '预警'
+    TODO: '寰呭姙',
+    NOTICE: '閫氱煡',
+    WARNING: '棰勮'
   };
   return labels[type] || type;
 }
@@ -482,7 +539,7 @@ async function updateHealthStatus(session) {
       throw new Error(`HTTP ${response.status}`);
     }
     const payload = await response.json();
-    target.textContent = payload.status === 'UP' ? 'UP' : '异常';
+    target.textContent = payload.status === 'UP' ? 'UP' : '寮傚父';
     target.classList.toggle('is-up', payload.status === 'UP');
   } catch {
     target.textContent = '未连接';
@@ -492,6 +549,11 @@ async function updateHealthStatus(session) {
 
 document.addEventListener('click', (event) => {
   const activeSession = getSession();
+  if (handlePaginationClick(event)) {
+    render();
+    return;
+  }
+
   const actionRoute = resolveSrmActionRoute(event, getCurrentPath());
   if (actionRoute) {
     navigate(actionRoute);
@@ -521,7 +583,7 @@ document.addEventListener('click', (event) => {
 
   const menuToggle = event.target.closest('[data-menu-toggle]');
   if (menuToggle) {
-    toggleExpandedMenuKey(menuToggle.dataset.menuToggle);
+    toggleExpandedMenuKey(menuToggle.dataset.menuToggle, menuToggle.dataset.menuOpen === 'true');
     render();
     return;
   }
@@ -583,6 +645,12 @@ document.addEventListener('click', (event) => {
     activeModal = '';
     clearSession();
     navigate('/login');
+    render();
+  }
+});
+
+document.addEventListener('change', (event) => {
+  if (handlePaginationChange(event)) {
     render();
   }
 });
@@ -649,7 +717,7 @@ function resolveSrmActionRoute(event, currentPath) {
     }
     if (action === 'select-order') {
       return currentPath.includes('/order-change-records')
-        ? `/srm/order-change-records/detail/${orderId}`
+        ? `/srm/purchase-orders/detail/${orderId}`
         : `/srm/purchase-orders/detail/${orderId}`;
     }
     if (action === 'select-confirm') {
@@ -758,4 +826,5 @@ document.addEventListener('submit', (event) => {
 });
 
 window.addEventListener('hashchange', render);
+window.addEventListener('srm:data-ready', render);
 render();

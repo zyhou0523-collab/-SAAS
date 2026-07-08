@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmQuotationLineMapper">
+  <select id="selectByQuotation" resultType="com.supplychain.saas.module.srm.dto.QuotationLineVO">
+    select quotation_line_id as quotationLineId, inquiry_line_id as inquiryLineId, material_id as materialId,
+           material_code as materialCode, material_name as materialName, quote_qty as quoteQty,
+           unit_code as unitCode, unit_price as unitPrice, tax_rate as taxRate,
+           untaxed_amount as untaxedAmount, tax_amount as taxAmount, tax_included_amount as taxIncludedAmount,
+           delivery_date as deliveryDate, currency, remark
+    from srm_quotation_line
+    where del_flag = '0'
+      and (#{tenantId} is null or tenant_id = #{tenantId})
+      and quotation_id = #{quotationId}
+    order by quotation_line_id asc
+  </select>
+</mapper>

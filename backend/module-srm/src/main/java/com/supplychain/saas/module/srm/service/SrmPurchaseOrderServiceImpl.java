@@ -4,11 +4,13 @@ import com.supplychain.saas.module.srm.dto.PurchaseOrderPublishDTO;
 import com.supplychain.saas.module.srm.dto.PurchaseOrderQueryDTO;
 import com.supplychain.saas.module.srm.dto.PurchaseOrderSaveDTO;
 import com.supplychain.saas.module.srm.mapper.SrmOrderChangeRecordMapper;
+import com.supplychain.saas.module.srm.mapper.SrmOrderConfirmMapper;
 import com.supplychain.saas.module.srm.mapper.SrmPurchaseOrderEventMapper;
 import com.supplychain.saas.module.srm.mapper.SrmPurchaseOrderLineMapper;
 import com.supplychain.saas.module.srm.mapper.SrmPurchaseOrderMapper;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderEventVO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -18,17 +20,20 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
 
     private final SrmPurchaseOrderMapper purchaseOrderMapper;
     private final SrmPurchaseOrderLineMapper lineMapper;
+    private final SrmOrderConfirmMapper confirmMapper;
     private final SrmOrderChangeRecordMapper changeRecordMapper;
     private final SrmPurchaseOrderEventMapper eventMapper;
 
     public SrmPurchaseOrderServiceImpl(
         SrmPurchaseOrderMapper purchaseOrderMapper,
         SrmPurchaseOrderLineMapper lineMapper,
+        SrmOrderConfirmMapper confirmMapper,
         SrmOrderChangeRecordMapper changeRecordMapper,
         SrmPurchaseOrderEventMapper eventMapper
     ) {
         this.purchaseOrderMapper = purchaseOrderMapper;
         this.lineMapper = lineMapper;
+        this.confirmMapper = confirmMapper;
         this.changeRecordMapper = changeRecordMapper;
         this.eventMapper = eventMapper;
     }
@@ -39,8 +44,63 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
     }
 
     @Override
+    public PageResult<PurchaseOrderVO> page(PurchaseOrderQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            purchaseOrderMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            purchaseOrderMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public PurchaseOrderVO detail(PurchaseOrderQueryDTO query) {
-        return purchaseOrderMapper.selectDetail(query);
+        PurchaseOrderVO detail = purchaseOrderMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new PurchaseOrderVO(
+            detail.purchaseOrderId(),
+            detail.tenantId(),
+            detail.poNo(),
+            detail.sourceType(),
+            detail.sourceInquiryId(),
+            detail.sourceQuotationId(),
+            detail.sourcePriceCompareId(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.poStatus(),
+            detail.poStatusName(),
+            detail.confirmStatus(),
+            detail.confirmStatusName(),
+            detail.integrationStatus(),
+            detail.integrationStatusName(),
+            detail.orderDate(),
+            detail.requiredDeliveryDate(),
+            detail.currency(),
+            detail.targetPlantId(),
+            detail.targetPlantCode(),
+            detail.targetPlantName(),
+            detail.targetWarehouseId(),
+            detail.targetWarehouseCode(),
+            detail.targetWarehouseName(),
+            detail.receiveAddress(),
+            detail.owner(),
+            detail.totalUntaxedAmount(),
+            detail.totalTaxAmount(),
+            detail.totalTaxIncludedAmount(),
+            detail.createBy(),
+            detail.createTime(),
+            detail.updateBy(),
+            detail.updateTime(),
+            detail.remark(),
+            lineMapper.selectByOrder(query.tenantId(), query.purchaseOrderId()),
+            confirmMapper.selectByOrder(query.tenantId(), query.purchaseOrderId()),
+            changeRecordMapper.selectByOrder(query.tenantId(), query.purchaseOrderId()),
+            eventMapper.selectByOrder(query.tenantId(), query.purchaseOrderId())
+        );
     }
 
     @Override

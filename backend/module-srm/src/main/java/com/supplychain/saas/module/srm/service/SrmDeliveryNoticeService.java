@@ -6,11 +6,14 @@ import com.supplychain.saas.module.srm.dto.DeliveryNoticeSubmitDTO;
 import com.supplychain.saas.module.srm.vo.DeliverableOrderLineVO;
 import com.supplychain.saas.module.srm.vo.DeliverableOrderVO;
 import com.supplychain.saas.module.srm.vo.DeliveryNoticeVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 
 public interface SrmDeliveryNoticeService {
 
     List<DeliveryNoticeVO> list(DeliveryNoticeQueryDTO query);
+
+    PageResult<DeliveryNoticeVO> page(DeliveryNoticeQueryDTO query, Integer pageNum, Integer pageSize);
 
     DeliveryNoticeVO detail(DeliveryNoticeQueryDTO query);
 

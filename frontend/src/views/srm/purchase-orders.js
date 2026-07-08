@@ -13,13 +13,15 @@ import {
   publishPurchaseOrder,
   purchaseOrderStatusLabels,
   rejectPurchaseOrder
-} from '../../mock/srm/purchase-order-data.js';
+} from '../../adapters/srm/purchase-order-data.js';
+import { paginateRows, renderPagination } from '../../utils/pagination.js';
 
 const selectedOrders = new Map();
 const selectedConfirms = new Map();
 
 export function renderPurchaseOrderPage(session) {
   const rows = listPurchaseOrders(session);
+  const page = paginateRows('srm.purchaseOrders', rows);
   const stats = purchaseOrderStats(rows);
 
   return `
@@ -46,7 +48,7 @@ export function renderPurchaseOrderPage(session) {
         <span>${rows.length} 单</span>
       </div>
       ${toolbar(['订单号', '供应商', '订单状态', '交期', '创建时间', '订单来源'])}
-      ${table(['订单号', '供应商', '来源', '状态', '确认', '交期', '含税金额', '交互', '操作'], rows.map((item) => [
+      ${table(['订单号', '供应商', '来源', '状态', '确认', '交期', '含税金额', '交互', '操作'], page.rows.map((item) => [
         item.poNo,
         item.supplierName,
         sourceLabel(item.sourceType),
@@ -63,12 +65,14 @@ export function renderPurchaseOrderPage(session) {
           ['发事件', 'emit-event', item.purchaseOrderId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderOrderConfirmPage(session) {
   const rows = listOrderConfirms(session);
+  const page = paginateRows('srm.orderConfirms', rows);
   const stats = confirmStats(rows);
 
   return `
@@ -84,7 +88,7 @@ export function renderOrderConfirmPage(session) {
         <h3>订单确认列表</h3>
         <span>${rows.length} 条</span>
       </div>
-      ${table(['采购订单', '供应商', '订单状态', '确认状态', '确认数量', '预计交货', '确认人', '操作'], rows.map((item) => [
+      ${table(['采购订单', '供应商', '订单状态', '确认状态', '确认数量', '预计交货', '确认人', '操作'], page.rows.map((item) => [
         item.poNo,
         item.supplierName,
         statusBadge(item.poStatus, item.poStatusName),
@@ -99,43 +103,42 @@ export function renderOrderConfirmPage(session) {
           ['拒绝', 'reject-order', item.purchaseOrderId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderOrderChangeRecordPage(session) {
   const orders = listPurchaseOrders(session);
-  const detail = selectedOrder(session, orders);
-  const rows = listOrderChangeRecords(session, detail?.purchaseOrderId || '');
+  const rows = orders.flatMap((order) => listOrderChangeRecords(session, order.purchaseOrderId).map((record) => ({
+    ...record,
+    purchaseOrderId: order.purchaseOrderId,
+    poNo: order.poNo,
+    supplierName: order.supplierName,
+    poStatusName: order.poStatusName
+  })));
+  const page = paginateRows('srm.orderChangeRecords', rows);
 
   return `
     ${pageHead('订单变更记录', '记录 SRM 采购订单创建、发布、确认、取消、关闭等关键动作，按 tenant_id 与 supplier_id 隔离。', session)}
     <section class="section-block">
       <div class="section-title">
-        <h3>采购订单选择</h3>
-        <span>${orders.length} 单</span>
-      </div>
-      ${table(['订单号', '供应商', '状态', '确认', '操作'], orders.map((item) => [
-        item.poNo,
-        item.supplierName,
-        statusBadge(item.poStatus, item.poStatusName),
-        statusBadge(item.confirmStatus, item.confirmStatusName),
-        actionButtons([['查看记录', 'select-order', item.purchaseOrderId]])
-      ]))}
-    </section>
-    <section class="section-block">
-      <div class="section-title">
-        <h3>${detail ? `${detail.poNo} · 变更记录` : '变更记录'}</h3>
+        <h3>订单变更记录列表</h3>
         <span>${rows.length} 条</span>
       </div>
-      ${table(['动作', '变更前', '变更后', '操作人', '时间', '说明'], rows.map((item) => [
+      ${table(['采购订单', '供应商', '订单状态', '动作', '变更前', '变更后', '操作人', '时间', '说明', '操作'], page.rows.map((item) => [
+        item.poNo,
+        item.supplierName,
+        item.poStatusName,
         item.changeType,
         item.beforeValue || '-',
         item.afterValue || '-',
         item.operator,
         item.operateTime,
-        item.remark || '-'
+        item.remark || '-',
+        actionButtons([['查看记录', 'select-order', item.purchaseOrderId]])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
@@ -307,7 +310,27 @@ function renderPurchaseOrderDetail(detail) {
     </section>
     ${renderSourceSection(detail)}
     ${renderConfirmRecords(detail)}
+    ${renderChangeRecords(detail)}
     ${renderIntegrationSection(detail)}
+  `;
+}
+
+function renderChangeRecords(detail) {
+  return `
+    <section class="section-block" id="change-records">
+      <div class="section-title">
+        <h3>变更记录</h3>
+        <span>${detail.changeRecords.length} 条</span>
+      </div>
+      ${table(['动作', '变更前', '变更后', '操作人', '时间', '说明'], detail.changeRecords.map((item) => [
+        item.changeType,
+        item.beforeValue || '-',
+        item.afterValue || '-',
+        item.operator,
+        item.operateTime,
+        item.remark || '-'
+      ]))}
+    </section>
   `;
 }
 

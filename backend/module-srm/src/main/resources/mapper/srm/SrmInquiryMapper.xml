@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmInquiryMapper">
+  <sql id="BaseColumns">
+    i.tenant_id as tenantId,
+    i.inquiry_id as inquiryId,
+    i.inquiry_no as inquiryNo,
+    i.inquiry_title as inquiryTitle,
+    i.inquiry_status as inquiryStatus,
+    i.quote_deadline as quoteDeadline,
+    i.currency,
+    i.target_plant_id as targetPlantId,
+    i.target_plant_code as targetPlantCode,
+    i.target_warehouse_id as targetWarehouseId,
+    i.target_warehouse_code as targetWarehouseCode,
+    (select count(1) from srm_inquiry_line l where l.tenant_id = i.tenant_id and l.inquiry_id = i.inquiry_id and l.del_flag = '0') as lineCount,
+    (select count(1) from srm_inquiry_supplier s where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id and s.del_flag = '0') as supplierCount,
+    (select count(1) from srm_inquiry_supplier s where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id and s.quote_status in ('QUOTED','SUBMITTED') and s.del_flag = '0') as quotedSupplierCount,
+    i.po_generation_status as poGenerationStatus
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.InquiryVO">
+    select <include refid="BaseColumns"/>
+    from srm_inquiry i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.inquiryStatus} is null or i.inquiry_status = #{query.inquiryStatus})
+      and (#{query.inquiryId} is null or i.inquiry_id = #{query.inquiryId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1
+          from srm_inquiry_supplier s
+          join srm_supplier_user su on su.tenant_id = s.tenant_id and su.supplier_id = s.supplier_id
+          where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id
+            and s.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+            and su.user_id = #{query.userId}
+        )
+      )
+      and (#{query.keyword} is null or i.inquiry_no like concat('%', #{query.keyword}, '%') or i.inquiry_title like concat('%', #{query.keyword}, '%'))
+    order by i.update_time desc, i.inquiry_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.InquiryVO">
+    select <include refid="BaseColumns"/>
+    from srm_inquiry i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.inquiryStatus} is null or i.inquiry_status = #{query.inquiryStatus})
+      and (#{query.inquiryId} is null or i.inquiry_id = #{query.inquiryId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1
+          from srm_inquiry_supplier s
+          join srm_supplier_user su on su.tenant_id = s.tenant_id and su.supplier_id = s.supplier_id
+          where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id
+            and s.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+            and su.user_id = #{query.userId}
+        )
+      )
+      and (#{query.keyword} is null or i.inquiry_no like concat('%', #{query.keyword}, '%') or i.inquiry_title like concat('%', #{query.keyword}, '%'))
+    order by i.update_time desc, i.inquiry_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_inquiry i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.inquiryStatus} is null or i.inquiry_status = #{query.inquiryStatus})
+      and (#{query.inquiryId} is null or i.inquiry_id = #{query.inquiryId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1
+          from srm_inquiry_supplier s
+          join srm_supplier_user su on su.tenant_id = s.tenant_id and su.supplier_id = s.supplier_id
+          where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id
+            and s.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+            and su.user_id = #{query.userId}
+        )
+      )
+      and (#{query.keyword} is null or i.inquiry_no like concat('%', #{query.keyword}, '%') or i.inquiry_title like concat('%', #{query.keyword}, '%'))
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.InquiryVO">
+    select <include refid="BaseColumns"/>
+    from srm_inquiry i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and i.inquiry_id = #{query.inquiryId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1
+          from srm_inquiry_supplier s
+          join srm_supplier_user su on su.tenant_id = s.tenant_id and su.supplier_id = s.supplier_id
+          where s.tenant_id = i.tenant_id and s.inquiry_id = i.inquiry_id
+            and s.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+            and su.user_id = #{query.userId}
+        )
+      )
+    limit 1
+  </select>
+</mapper>

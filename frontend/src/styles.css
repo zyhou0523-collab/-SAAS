@@ -1058,6 +1058,62 @@ h3 {
   overflow-x: auto;
 }
 
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.pagination-total {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.page-size-select,
+.page-button {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--deep);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.page-size-select {
+  padding: 0 8px;
+}
+
+.page-button {
+  min-width: 34px;
+  padding: 0 10px;
+}
+
+.page-button.active {
+  border-color: transparent;
+  color: #fff;
+  background: var(--accent);
+}
+
+.page-button:disabled {
+  cursor: not-allowed;
+  color: #a8afaa;
+  background: var(--surface-muted);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

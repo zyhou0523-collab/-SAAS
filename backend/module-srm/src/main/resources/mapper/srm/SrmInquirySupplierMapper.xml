@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmInquirySupplierMapper">
+  <select id="selectByInquiry" resultType="com.supplychain.saas.module.srm.vo.SupplierVO">
+    select p.tenant_id as tenantId, p.supplier_id as supplierId, m.supplier_code as supplierCode,
+           m.supplier_name as supplierName, m.supplier_type as supplierType, p.admission_status as admissionStatus,
+           p.cooperation_status as cooperationStatus, p.supplier_category as supplierCategory,
+           p.purchase_category as purchaseCategory, p.qualification_status as qualificationStatus,
+           p.payment_term as paymentTerm, p.payment_method as paymentMethod,
+           p.cooperation_scope as cooperationScope, p.risk_level as riskLevel, p.status, p.remark
+    from srm_inquiry_supplier isup
+    join srm_supplier_profile p on p.tenant_id = isup.tenant_id and p.supplier_id = isup.supplier_id and p.del_flag = '0'
+    left join mdm_supplier m on m.tenant_id = p.tenant_id and m.supplier_id = p.supplier_id and m.del_flag = '0'
+    where isup.del_flag = '0'
+      and (#{tenantId} is null or isup.tenant_id = #{tenantId})
+      and isup.inquiry_id = #{inquiryId}
+      and (coalesce(#{supplierScoped}, false) = false or exists (
+        select 1 from srm_supplier_user su
+        where su.tenant_id = isup.tenant_id and su.supplier_id = isup.supplier_id
+          and su.user_id = #{userId} and su.status = 'ENABLED' and su.del_flag = '0'
+      ))
+    order by m.supplier_code asc
+  </select>
+
+  <select id="countSupplierAccess" resultType="int">
+    select count(1)
+    from srm_inquiry_supplier isup
+    join srm_supplier_user su on su.tenant_id = isup.tenant_id and su.supplier_id = isup.supplier_id
+    where isup.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+      and (#{tenantId} is null or isup.tenant_id = #{tenantId})
+      and isup.inquiry_id = #{inquiryId}
+      and su.user_id = #{userId}
+  </select>
+</mapper>

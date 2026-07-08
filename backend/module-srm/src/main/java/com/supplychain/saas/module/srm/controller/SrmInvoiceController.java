@@ -5,6 +5,7 @@ import com.supplychain.saas.module.srm.dto.InvoiceSaveDTO;
 import com.supplychain.saas.module.srm.service.SrmInvoiceService;
 import com.supplychain.saas.module.srm.vo.InvoiceVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,16 +28,18 @@ public class SrmInvoiceController {
     }
 
     @GetMapping
-    public ApiResult<List<InvoiceVO>> list(
+    public ApiResult<PageResult<InvoiceVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String invoiceStatus,
-        @RequestParam(required = false) String supplierId
+        @RequestParam(required = false) String supplierId,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(invoiceService.list(query(tenantId, userId, username, dataScope, null, keyword, invoiceStatus, supplierId)));
+        return ApiResult.ok(invoiceService.page(query(tenantId, userId, username, dataScope, null, keyword, invoiceStatus, supplierId), pageNum, pageSize));
     }
 
     @GetMapping("/{invoiceId}")

@@ -13,12 +13,14 @@ import {
   listDeliveryNotices,
   retryDeliveryIntegration,
   submitDeliveryNotice
-} from '../../mock/srm/delivery-notice-data.js';
+} from '../../adapters/srm/delivery-notice-data.js';
+import { paginateRows, renderPagination } from '../../utils/pagination.js';
 
 const selectedNotices = new Map();
 
 export function renderDeliveryNoticePage(session) {
   const rows = listDeliveryNotices(session);
+  const page = paginateRows('srm.deliveryNotices', rows);
   const deliverableOrders = listDeliverableOrders(session);
   const stats = deliveryStats(rows);
 
@@ -47,7 +49,7 @@ export function renderDeliveryNoticePage(session) {
         <span>${rows.length} 单</span>
       </div>
       ${toolbar(['通知单号', '采购订单', '供应商', '状态', '对外交互'])}
-      ${table(['通知单号', '采购订单', '供应商', '预计到货', '数量', '状态', '对外交互', '操作'], rows.map((item) => [
+      ${table(['通知单号', '采购订单', '供应商', '预计到货', '数量', '状态', '对外交互', '操作'], page.rows.map((item) => [
         item.deliveryNoticeNo,
         item.purchaseOrderNo,
         item.supplierName,
@@ -65,12 +67,14 @@ export function renderDeliveryNoticePage(session) {
           ['关闭', 'close-notice', item.deliveryNoticeId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderDeliveryIntegrationPage(session) {
   const rows = listDeliveryNotices(session);
+  const page = paginateRows('srm.deliveryIntegrationRecords', rows);
 
   return `
     ${pageHead('对外交互记录', '记录 SRM 送货通知标准事件的模拟发送、失败和重试结果；目标系统由集成中心或客户授权模块决定，不在 SRM 内写死。', session)}
@@ -79,7 +83,7 @@ export function renderDeliveryIntegrationPage(session) {
         <h3>送货通知选择</h3>
         <span>${rows.length} 单</span>
       </div>
-      ${table(['通知单号', '采购订单', '供应商', '状态', '交互状态', '操作'], rows.map((item) => [
+      ${table(['通知单号', '采购订单', '供应商', '状态', '交互状态', '操作'], page.rows.map((item) => [
         item.deliveryNoticeNo,
         item.purchaseOrderNo,
         item.supplierName,
@@ -91,6 +95,7 @@ export function renderDeliveryIntegrationPage(session) {
           ['重试', 'retry-integration', item.deliveryNoticeId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }

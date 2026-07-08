@@ -23,6 +23,16 @@ public class SrmPriceCompareController {
         this.priceCompareService = priceCompareService;
     }
 
+    @GetMapping
+    public ApiResult<PriceCompareVO> latestCompare(
+        @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
+        @RequestHeader(value = "X-User-Id", required = false) String userId,
+        @RequestHeader(value = "X-Username", required = false) String username,
+        @RequestHeader(value = "X-Data-Scope", required = false) String dataScope
+    ) {
+        return ApiResult.ok(priceCompareService.compare(new PriceCompareQueryDTO(tenantId, userId, username, null, supplierScoped(dataScope))));
+    }
+
     @GetMapping("/{inquiryId}")
     public ApiResult<PriceCompareVO> compare(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,

@@ -13,13 +13,15 @@ import {
   recommendPrice,
   submitQuotation,
   withdrawQuotation
-} from '../../mock/srm/sourcing-data.js';
+} from '../../adapters/srm/sourcing-data.js';
+import { paginateRows, renderPagination } from '../../utils/pagination.js';
 
 const selectedInquiryByUser = new Map();
 const selectedQuotationByUser = new Map();
 
 export function renderInquiryListPage(session) {
   const rows = listInquiries(session);
+  const page = paginateRows('srm.inquiries', rows);
   const stats = inquiryStats(rows);
 
   return `
@@ -46,7 +48,7 @@ export function renderInquiryListPage(session) {
         <span>${rows.length} 单</span>
       </div>
       ${toolbar(['询价单号/标题', '状态', '截止日期'])}
-      ${table(['询价单号', '标题', '状态', '行数', '供应商', '已报价', '截止日期', '操作'], rows.map((item) => [
+      ${table(['询价单号', '标题', '状态', '行数', '供应商', '已报价', '截止日期', '操作'], page.rows.map((item) => [
         item.inquiryNo,
         item.inquiryTitle,
         statusBadge(item.inquiryStatus, item.inquiryStatusName),
@@ -61,12 +63,14 @@ export function renderInquiryListPage(session) {
           ['取消', 'cancel-inquiry', item.inquiryId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderQuotationListPage(session) {
   const rows = listQuotations(session);
+  const page = paginateRows('srm.quotations', rows);
   const stats = quotationStats(rows);
 
   return `
@@ -82,7 +86,7 @@ export function renderQuotationListPage(session) {
         <h3>报价单列表</h3>
         <span>${rows.length} 单</span>
       </div>
-      ${table(['报价单号', '询价单号', '供应商', '状态', '含税金额', '提交时间', '操作'], rows.map((item) => [
+      ${table(['报价单号', '询价单号', '供应商', '状态', '含税金额', '提交时间', '操作'], page.rows.map((item) => [
         item.quotationNo,
         item.inquiryNo,
         item.supplierName,
@@ -95,12 +99,14 @@ export function renderQuotationListPage(session) {
           ['撤回', 'withdraw-quotation', item.quotationId]
         ])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }
 
 export function renderPriceComparePage(session) {
   const rows = listInquiries(session).filter((item) => !['DRAFT', 'CANCELLED'].includes(item.inquiryStatus));
+  const page = paginateRows('srm.priceCompare', rows);
 
   return `
     ${pageHead('价格对比', '采购员横向对比多个供应商报价，标记推荐供应商、推荐价格和推荐备注。', session)}
@@ -109,7 +115,7 @@ export function renderPriceComparePage(session) {
         <h3>可比价询价单</h3>
         <span>${rows.length} 单</span>
       </div>
-      ${table(['询价单号', '标题', '状态', '供应商', '已报价', '操作'], rows.map((item) => [
+      ${table(['询价单号', '标题', '状态', '供应商', '已报价', '操作'], page.rows.map((item) => [
         item.inquiryNo,
         item.inquiryTitle,
         statusBadge(item.inquiryStatus, item.inquiryStatusName),
@@ -117,6 +123,7 @@ export function renderPriceComparePage(session) {
         item.quotedSupplierCount,
         actionButtons([['比价', 'select-inquiry', item.inquiryId]])
       ]))}
+      ${renderPagination(page)}
     </section>
   `;
 }

@@ -5,6 +5,7 @@ import com.supplychain.saas.module.srm.dto.ReconciliationSaveDTO;
 import com.supplychain.saas.module.srm.service.SrmReconciliationService;
 import com.supplychain.saas.module.srm.vo.ReconciliationVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,16 +28,18 @@ public class SrmReconciliationController {
     }
 
     @GetMapping
-    public ApiResult<List<ReconciliationVO>> list(
+    public ApiResult<PageResult<ReconciliationVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String reconciliationStatus,
-        @RequestParam(required = false) String supplierId
+        @RequestParam(required = false) String supplierId,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(reconciliationService.list(query(tenantId, userId, username, dataScope, null, keyword, reconciliationStatus, supplierId)));
+        return ApiResult.ok(reconciliationService.page(query(tenantId, userId, username, dataScope, null, keyword, reconciliationStatus, supplierId), pageNum, pageSize));
     }
 
     @GetMapping("/{reconciliationId}")

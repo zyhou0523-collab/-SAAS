@@ -20,12 +20,24 @@ public class SrmPriceCompareServiceImpl implements SrmPriceCompareService {
         if (Boolean.TRUE.equals(query.supplierScoped())) {
             throw new IllegalArgumentException("Supplier user cannot access price comparison");
         }
-        return priceCompareMapper.selectCompare(query);
+        PriceCompareVO compare = priceCompareMapper.selectCompare(query);
+        if (compare == null) {
+            return null;
+        }
+        return new PriceCompareVO(
+            compare.tenantId(),
+            compare.inquiryId(),
+            compare.inquiryNo(),
+            compare.inquiryTitle(),
+            priceCompareMapper.selectInquiryLines(query.tenantId(), compare.inquiryId()),
+            priceCompareMapper.selectQuotations(query.tenantId(), compare.inquiryId()),
+            priceCompareMapper.selectRecommendations(query.tenantId(), compare.inquiryId())
+        );
     }
 
     @Override
     public PriceCompareVO recommend(String tenantId, String operator, PriceRecommendDTO request) {
         priceCompareMapper.upsertRecommendation(tenantId, operator, request);
-        return priceCompareMapper.selectCompare(new PriceCompareQueryDTO(tenantId, null, operator, request.inquiryId(), false));
+        return compare(new PriceCompareQueryDTO(tenantId, null, operator, request.inquiryId(), false));
     }
 }

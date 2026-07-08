@@ -8,6 +8,7 @@ import com.supplychain.saas.module.srm.vo.DeliverableOrderLineVO;
 import com.supplychain.saas.module.srm.vo.DeliverableOrderVO;
 import com.supplychain.saas.module.srm.vo.DeliveryNoticeVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,16 +31,18 @@ public class SrmDeliveryNoticeController {
     }
 
     @GetMapping("/delivery-notices")
-    public ApiResult<List<DeliveryNoticeVO>> list(
+    public ApiResult<PageResult<DeliveryNoticeVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String deliveryStatus,
-        @RequestParam(required = false) String supplierId
+        @RequestParam(required = false) String supplierId,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(deliveryNoticeService.list(new DeliveryNoticeQueryDTO(tenantId, userId, username, null, keyword, deliveryStatus, null, supplierId, supplierScoped(dataScope))));
+        return ApiResult.ok(deliveryNoticeService.page(new DeliveryNoticeQueryDTO(tenantId, userId, username, null, keyword, deliveryStatus, null, supplierId, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/delivery-notices/{deliveryNoticeId}")

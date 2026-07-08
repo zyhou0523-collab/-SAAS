@@ -6,6 +6,7 @@ import com.supplychain.saas.module.srm.dto.FulfillmentResultSaveDTO;
 import com.supplychain.saas.module.srm.service.SrmFulfillmentResultService;
 import com.supplychain.saas.module.srm.vo.FulfillmentResultVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +28,7 @@ public class SrmFulfillmentResultController {
     }
 
     @GetMapping
-    public ApiResult<List<FulfillmentResultVO>> list(
+    public ApiResult<PageResult<FulfillmentResultVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
@@ -35,9 +36,11 @@ public class SrmFulfillmentResultController {
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String fulfillmentStatus,
         @RequestParam(required = false) String fulfillmentSource,
-        @RequestParam(required = false) String supplierId
+        @RequestParam(required = false) String supplierId,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(fulfillmentResultService.list(query(tenantId, userId, username, dataScope, null, keyword, fulfillmentStatus, fulfillmentSource, supplierId, null, null)));
+        return ApiResult.ok(fulfillmentResultService.page(query(tenantId, userId, username, dataScope, null, keyword, fulfillmentStatus, fulfillmentSource, supplierId, null, null), pageNum, pageSize));
     }
 
     @GetMapping("/{fulfillmentResultId}")

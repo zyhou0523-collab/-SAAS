@@ -7,6 +7,7 @@ import com.supplychain.saas.module.srm.service.SrmPurchaseOrderService;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderEventVO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,16 +31,18 @@ public class SrmPurchaseOrderController {
     }
 
     @GetMapping
-    public ApiResult<List<PurchaseOrderVO>> list(
+    public ApiResult<PageResult<PurchaseOrderVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String poStatus,
-        @RequestParam(required = false) String supplierId
+        @RequestParam(required = false) String supplierId,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(purchaseOrderService.list(new PurchaseOrderQueryDTO(tenantId, userId, username, null, keyword, poStatus, supplierId, supplierScoped(dataScope))));
+        return ApiResult.ok(purchaseOrderService.page(new PurchaseOrderQueryDTO(tenantId, userId, username, null, keyword, poStatus, supplierId, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/{purchaseOrderId}")

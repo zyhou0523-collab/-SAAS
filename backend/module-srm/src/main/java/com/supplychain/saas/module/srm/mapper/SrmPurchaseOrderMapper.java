@@ -13,6 +13,10 @@ public interface SrmPurchaseOrderMapper {
 
     List<PurchaseOrderVO> selectList(@Param("query") PurchaseOrderQueryDTO query);
 
+    List<PurchaseOrderVO> selectPage(@Param("query") PurchaseOrderQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") PurchaseOrderQueryDTO query);
+
     PurchaseOrderVO selectDetail(@Param("query") PurchaseOrderQueryDTO query);
 
     int insertPurchaseOrder(@Param("tenantId") String tenantId, @Param("operator") String operator, @Param("request") PurchaseOrderSaveDTO request);

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmInquiryLineMapper">
+  <select id="selectByInquiry" resultType="com.supplychain.saas.module.srm.dto.InquiryLineVO">
+    select inquiry_line_id as inquiryLineId, line_no as lineNo, material_id as materialId,
+           material_code as materialCode, material_name as materialName, unit_id as unitId,
+           unit_code as unitCode, inquiry_qty as inquiryQty, demand_date as demandDate,
+           target_plant_id as targetPlantId, target_warehouse_id as targetWarehouseId,
+           target_price as targetPrice, remark
+    from srm_inquiry_line
+    where del_flag = '0'
+      and (#{tenantId} is null or tenant_id = #{tenantId})
+      and inquiry_id = #{inquiryId}
+    order by line_no asc
+  </select>
+</mapper>

@@ -6,6 +6,7 @@ import com.supplychain.saas.module.srm.service.SrmOrderConfirmService;
 import com.supplychain.saas.module.srm.vo.OrderConfirmVO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,14 +28,16 @@ public class SrmOrderConfirmController {
     }
 
     @GetMapping("/order-confirms")
-    public ApiResult<List<OrderConfirmVO>> list(
+    public ApiResult<PageResult<OrderConfirmVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
-        @RequestParam(required = false) String confirmStatus
+        @RequestParam(required = false) String confirmStatus,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(confirmService.list(new PurchaseOrderQueryDTO(tenantId, userId, username, null, null, confirmStatus, null, supplierScoped(dataScope))));
+        return ApiResult.ok(confirmService.page(new PurchaseOrderQueryDTO(tenantId, userId, username, null, null, confirmStatus, null, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/order-confirms/{confirmId}")

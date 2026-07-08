@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmQuotationMapper">
+  <sql id="BaseColumns">
+    q.tenant_id as tenantId, q.quotation_id as quotationId, q.quotation_no as quotationNo,
+    q.inquiry_id as inquiryId, q.inquiry_no as inquiryNo, q.supplier_id as supplierId,
+    m.supplier_code as supplierCode, m.supplier_name as supplierName, q.quotation_status as quotationStatus,
+    q.currency, q.total_untaxed_amount as totalUntaxedAmount, q.total_tax_amount as totalTaxAmount,
+    q.total_tax_included_amount as totalTaxIncludedAmount, q.submit_time as submitTime,
+    q.accepted_flag as acceptedFlag
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.QuotationVO">
+    select <include refid="BaseColumns"/>
+    from srm_quotation q
+    left join mdm_supplier m on m.tenant_id = q.tenant_id and m.supplier_id = q.supplier_id and m.del_flag = '0'
+    where q.del_flag = '0'
+      and (#{query.tenantId} is null or q.tenant_id = #{query.tenantId})
+      and (#{query.quotationId} is null or q.quotation_id = #{query.quotationId})
+      and (#{query.inquiryId} is null or q.inquiry_id = #{query.inquiryId})
+      and (#{query.supplierId} is null or q.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = q.tenant_id and su.supplier_id = q.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.quotationStatus} is null or q.quotation_status = #{query.quotationStatus})
+    order by q.update_time desc, q.quotation_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.QuotationVO">
+    select <include refid="BaseColumns"/>
+    from srm_quotation q
+    left join mdm_supplier m on m.tenant_id = q.tenant_id and m.supplier_id = q.supplier_id and m.del_flag = '0'
+    where q.del_flag = '0'
+      and (#{query.tenantId} is null or q.tenant_id = #{query.tenantId})
+      and (#{query.quotationId} is null or q.quotation_id = #{query.quotationId})
+      and (#{query.inquiryId} is null or q.inquiry_id = #{query.inquiryId})
+      and (#{query.supplierId} is null or q.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = q.tenant_id and su.supplier_id = q.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.quotationStatus} is null or q.quotation_status = #{query.quotationStatus})
+    order by q.update_time desc, q.quotation_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_quotation q
+    left join mdm_supplier m on m.tenant_id = q.tenant_id and m.supplier_id = q.supplier_id and m.del_flag = '0'
+    where q.del_flag = '0'
+      and (#{query.tenantId} is null or q.tenant_id = #{query.tenantId})
+      and (#{query.quotationId} is null or q.quotation_id = #{query.quotationId})
+      and (#{query.inquiryId} is null or q.inquiry_id = #{query.inquiryId})
+      and (#{query.supplierId} is null or q.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = q.tenant_id and su.supplier_id = q.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.quotationStatus} is null or q.quotation_status = #{query.quotationStatus})
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.QuotationVO">
+    select <include refid="BaseColumns"/>
+    from srm_quotation q
+    left join mdm_supplier m on m.tenant_id = q.tenant_id and m.supplier_id = q.supplier_id and m.del_flag = '0'
+    where q.del_flag = '0'
+      and (#{query.tenantId} is null or q.tenant_id = #{query.tenantId})
+      and q.quotation_id = #{query.quotationId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = q.tenant_id and su.supplier_id = q.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    limit 1
+  </select>
+
+  <select id="countSupplierAccess" resultType="int">
+    select count(1)
+    from srm_quotation q
+    join srm_supplier_user su on su.tenant_id = q.tenant_id and su.supplier_id = q.supplier_id
+    where q.del_flag = '0' and su.del_flag = '0' and su.status = 'ENABLED'
+      and (#{tenantId} is null or q.tenant_id = #{tenantId})
+      and q.quotation_id = #{quotationId}
+      and su.user_id = #{userId}
+  </select>
+</mapper>

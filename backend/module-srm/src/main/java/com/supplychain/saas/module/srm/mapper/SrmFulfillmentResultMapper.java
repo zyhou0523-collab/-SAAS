@@ -13,6 +13,10 @@ public interface SrmFulfillmentResultMapper {
 
     List<FulfillmentResultVO> selectList(@Param("query") FulfillmentResultQueryDTO query);
 
+    List<FulfillmentResultVO> selectPage(@Param("query") FulfillmentResultQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") FulfillmentResultQueryDTO query);
+
     List<FulfillmentResultVO> selectExceptions(@Param("query") FulfillmentResultQueryDTO query);
 
     FulfillmentResultVO selectDetail(@Param("query") FulfillmentResultQueryDTO query);

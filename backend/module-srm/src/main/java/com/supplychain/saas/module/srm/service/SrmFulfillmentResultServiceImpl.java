@@ -6,6 +6,7 @@ import com.supplychain.saas.module.srm.dto.FulfillmentResultSaveDTO;
 import com.supplychain.saas.module.srm.mapper.SrmFulfillmentResultLineMapper;
 import com.supplychain.saas.module.srm.mapper.SrmFulfillmentResultMapper;
 import com.supplychain.saas.module.srm.vo.FulfillmentResultVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -29,13 +30,54 @@ public class SrmFulfillmentResultServiceImpl implements SrmFulfillmentResultServ
     }
 
     @Override
+    public PageResult<FulfillmentResultVO> page(FulfillmentResultQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            fulfillmentResultMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            fulfillmentResultMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public List<FulfillmentResultVO> exceptions(FulfillmentResultQueryDTO query) {
         return fulfillmentResultMapper.selectExceptions(query);
     }
 
     @Override
     public FulfillmentResultVO detail(FulfillmentResultQueryDTO query) {
-        return fulfillmentResultMapper.selectDetail(query);
+        FulfillmentResultVO detail = fulfillmentResultMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new FulfillmentResultVO(
+            detail.fulfillmentResultId(),
+            detail.tenantId(),
+            detail.fulfillmentResultNo(),
+            detail.fulfillmentSource(),
+            detail.fulfillmentSourceName(),
+            detail.sourceSystem(),
+            detail.sourceBusinessNo(),
+            detail.deliveryNoticeId(),
+            detail.deliveryNoticeNo(),
+            detail.purchaseOrderId(),
+            detail.purchaseOrderNo(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.fulfillmentStatus(),
+            detail.fulfillmentStatusName(),
+            detail.totalDeliveredQty(),
+            detail.totalConfirmedQty(),
+            detail.totalExceptionQty(),
+            detail.exceptionReason(),
+            detail.fulfillmentTime(),
+            detail.operator(),
+            fulfillmentResultLineMapper.selectByResult(query.tenantId(), query.fulfillmentResultId()),
+            detail.createTime(),
+            detail.remark()
+        );
     }
 
     @Override

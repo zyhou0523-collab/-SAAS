@@ -8,11 +8,14 @@ import com.supplychain.saas.module.srm.dto.SupplierQueryDTO;
 import com.supplychain.saas.module.srm.dto.SupplierSaveDTO;
 import com.supplychain.saas.module.srm.dto.SupplierUserBindDTO;
 import com.supplychain.saas.module.srm.vo.SupplierVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 
 public interface SrmSupplierService {
 
     List<SupplierVO> list(SupplierQueryDTO query);
+
+    PageResult<SupplierVO> page(SupplierQueryDTO query, Integer pageNum, Integer pageSize);
 
     SupplierVO detail(SupplierQueryDTO query);
 

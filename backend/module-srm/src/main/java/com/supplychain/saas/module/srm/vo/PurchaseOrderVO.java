@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.apache.ibatis.annotations.AutomapConstructor;
 
 public record PurchaseOrderVO(
     String purchaseOrderId,
@@ -46,4 +47,84 @@ public record PurchaseOrderVO(
     List<OrderChangeRecordVO> changeRecords,
     List<PurchaseOrderEventVO> events
 ) {
+    @AutomapConstructor
+    public PurchaseOrderVO(
+        String purchaseOrderId,
+        String tenantId,
+        String poNo,
+        String sourceType,
+        String sourceInquiryId,
+        String sourceQuotationId,
+        String sourcePriceCompareId,
+        String supplierId,
+        String supplierCode,
+        String supplierName,
+        String poStatus,
+        String poStatusName,
+        String confirmStatus,
+        String confirmStatusName,
+        String integrationStatus,
+        String integrationStatusName,
+        LocalDate orderDate,
+        LocalDate requiredDeliveryDate,
+        String currency,
+        String targetPlantId,
+        String targetPlantCode,
+        String targetPlantName,
+        String targetWarehouseId,
+        String targetWarehouseCode,
+        String targetWarehouseName,
+        String receiveAddress,
+        String owner,
+        BigDecimal totalUntaxedAmount,
+        BigDecimal totalTaxAmount,
+        BigDecimal totalTaxIncludedAmount,
+        String createBy,
+        LocalDateTime createTime,
+        String updateBy,
+        LocalDateTime updateTime,
+        String remark
+    ) {
+        this(
+            purchaseOrderId,
+            tenantId,
+            poNo,
+            sourceType,
+            sourceInquiryId,
+            sourceQuotationId,
+            sourcePriceCompareId,
+            supplierId,
+            supplierCode,
+            supplierName,
+            poStatus,
+            poStatusName,
+            confirmStatus,
+            confirmStatusName,
+            integrationStatus,
+            integrationStatusName,
+            orderDate,
+            requiredDeliveryDate,
+            currency,
+            targetPlantId,
+            targetPlantCode,
+            targetPlantName,
+            targetWarehouseId,
+            targetWarehouseCode,
+            targetWarehouseName,
+            receiveAddress,
+            owner,
+            totalUntaxedAmount,
+            totalTaxAmount,
+            totalTaxIncludedAmount,
+            createBy,
+            createTime,
+            updateBy,
+            updateTime,
+            remark,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of()
+        );
+    }
 }

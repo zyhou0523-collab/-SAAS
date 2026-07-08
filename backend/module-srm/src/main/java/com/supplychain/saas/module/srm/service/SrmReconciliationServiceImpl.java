@@ -5,6 +5,7 @@ import com.supplychain.saas.module.srm.dto.ReconciliationSaveDTO;
 import com.supplychain.saas.module.srm.mapper.SrmReconciliationLineMapper;
 import com.supplychain.saas.module.srm.mapper.SrmReconciliationMapper;
 import com.supplychain.saas.module.srm.vo.ReconciliationVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -28,8 +29,47 @@ public class SrmReconciliationServiceImpl implements SrmReconciliationService {
     }
 
     @Override
+    public PageResult<ReconciliationVO> page(ReconciliationQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            reconciliationMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            reconciliationMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public ReconciliationVO detail(ReconciliationQueryDTO query) {
-        return reconciliationMapper.selectDetail(query);
+        ReconciliationVO detail = reconciliationMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new ReconciliationVO(
+            detail.reconciliationId(),
+            detail.tenantId(),
+            detail.reconciliationNo(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.purchaseOrderNos(),
+            detail.deliveryNoticeNos(),
+            detail.reconciliationStatus(),
+            detail.reconciliationStatusName(),
+            detail.invoiceStatus(),
+            detail.totalConfirmedQty(),
+            detail.totalUntaxedAmount(),
+            detail.totalTaxAmount(),
+            detail.totalTaxIncludedAmount(),
+            detail.currency(),
+            detail.supplierConfirmBy(),
+            detail.supplierConfirmTime(),
+            detail.erpReconciliationNo(),
+            detail.sapReconciliationNo(),
+            reconciliationLineMapper.selectByReconciliation(query.tenantId(), query.reconciliationId()),
+            detail.createTime(),
+            detail.remark()
+        );
     }
 
     @Override

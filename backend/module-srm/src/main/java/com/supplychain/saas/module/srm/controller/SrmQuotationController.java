@@ -6,6 +6,7 @@ import com.supplychain.saas.module.srm.dto.QuotationSubmitDTO;
 import com.supplychain.saas.module.srm.service.SrmQuotationService;
 import com.supplychain.saas.module.srm.vo.QuotationVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,16 +29,18 @@ public class SrmQuotationController {
     }
 
     @GetMapping
-    public ApiResult<List<QuotationVO>> list(
+    public ApiResult<PageResult<QuotationVO>> list(
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-User-Id", required = false) String userId,
         @RequestHeader(value = "X-Username", required = false) String username,
         @RequestHeader(value = "X-Data-Scope", required = false) String dataScope,
         @RequestParam(required = false) String inquiryId,
         @RequestParam(required = false) String supplierId,
-        @RequestParam(required = false) String quotationStatus
+        @RequestParam(required = false) String quotationStatus,
+        @RequestParam(required = false) Integer pageNum,
+        @RequestParam(required = false) Integer pageSize
     ) {
-        return ApiResult.ok(quotationService.list(new QuotationQueryDTO(tenantId, userId, username, null, inquiryId, supplierId, quotationStatus, supplierScoped(dataScope))));
+        return ApiResult.ok(quotationService.page(new QuotationQueryDTO(tenantId, userId, username, null, inquiryId, supplierId, quotationStatus, supplierScoped(dataScope)), pageNum, pageSize));
     }
 
     @GetMapping("/{quotationId}")

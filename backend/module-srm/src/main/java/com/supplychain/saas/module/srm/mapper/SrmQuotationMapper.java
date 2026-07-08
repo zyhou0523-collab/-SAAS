@@ -12,6 +12,10 @@ public interface SrmQuotationMapper {
 
     List<QuotationVO> selectList(@Param("query") QuotationQueryDTO query);
 
+    List<QuotationVO> selectPage(@Param("query") QuotationQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") QuotationQueryDTO query);
+
     QuotationVO selectDetail(@Param("query") QuotationQueryDTO query);
 
     int insertQuotation(@Param("tenantId") String tenantId, @Param("operator") String operator, @Param("request") QuotationSaveDTO request);

@@ -8,7 +8,7 @@ INSERT INTO srm_purchase_order
 VALUES
 ('T10001', 610001, 'PO-A-202607-001', 'MANUAL', NULL, NULL, NULL, '111001', 'DRAFT', 'PENDING', 'NO_NEED', '2026-07-08', '2026-08-12', 'CNY', '114001', '115001', '杭州制造工厂一号收货门', 'alpha_buyer', 131560.00, 17102.80, 148662.80, 'alpha_buyer', 'alpha_buyer', '手工创建采购订单'),
 ('T10001', 610002, 'PO-A-202607-002', 'PRICE_COMPARE', 210002, 310002, 1, '111001', 'PENDING_CONFIRM', 'PENDING', 'PENDING_SYNC', '2026-07-09', '2026-08-13', 'CNY', '114001', '115001', '杭州制造工厂一号收货门', 'alpha_buyer', 139060.00, 18077.80, 157137.80, 'alpha_buyer', 'alpha_buyer', '由价格对比结果生成'),
-('T10001', 610003, 'PO-A-202607-003', 'PRICE_COMPARE', 210002, 310002, 1, '111001', 'CONFIRMED', 'ACCEPTED', 'SYNCED', '2026-07-10', '2026-08-14', 'CNY', '114001', '115001', '杭州制造工厂一号收货门', 'alpha_buyer', 'alpha_supplier', '供应商已接受'),
+('T10001', 610003, 'PO-A-202607-003', 'PRICE_COMPARE', 210002, 310002, 1, '111001', 'CONFIRMED', 'ACCEPTED', 'SYNCED', '2026-07-10', '2026-08-14', 'CNY', '114001', '115001', '杭州制造工厂一号收货门', 'alpha_buyer', 131672.00, 17117.36, 148789.36, 'alpha_buyer', 'alpha_supplier', '供应商已接受'),
 ('T10002', 620001, 'PO-B-202607-001', 'MANUAL', NULL, NULL, NULL, '121001', 'PENDING_CONFIRM', 'PENDING', 'PENDING_SYNC', '2026-07-08', '2026-08-12', 'CNY', '124001', '125001', '深圳制造工厂综合收货区', 'beta_buyer', 151900.00, 19747.00, 171647.00, 'beta_buyer', 'beta_buyer', '手工创建采购订单'),
 ('T10002', 620002, 'PO-B-202607-002', 'PRICE_COMPARE', 220002, 320002, 3, '121001', 'PARTIAL_CONFIRMED', 'PARTIAL_ACCEPTED', 'PENDING_SYNC', '2026-07-09', '2026-08-13', 'CNY', '124001', '125001', '深圳制造工厂综合收货区', 'beta_buyer', 160120.00, 20815.60, 180935.60, 'beta_buyer', 'beta_supplier', '供应商部分接受')
 ON DUPLICATE KEY UPDATE update_time = CURRENT_TIMESTAMP;

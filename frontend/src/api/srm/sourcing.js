@@ -1,4 +1,4 @@
-const apiBase = window.__SRM_API_BASE_URL__ || 'http://127.0.0.1:8080/api/srm';
+import { query, request } from './client.js';
 
 export function listInquiries(params = {}, headers = {}) {
   return request(`/inquiries${query(params)}`, { headers });
@@ -62,31 +62,4 @@ export function getPriceCompare(inquiryId, headers = {}) {
 
 export function recommendPrice(inquiryId, payload, headers = {}) {
   return request(`/price-compare/${encodeURIComponent(inquiryId)}/recommend`, { method: 'POST', headers, body: payload });
-}
-
-async function request(path, options = {}) {
-  const response = await fetch(`${apiBase}${path}`, {
-    method: options.method || 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined
-  });
-  const payload = await response.json();
-  if (!response.ok || payload.code) {
-    throw new Error(payload.message || `HTTP ${response.status}`);
-  }
-  return payload.data;
-}
-
-function query(params) {
-  const search = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      search.set(key, value);
-    }
-  });
-  const text = search.toString();
-  return text ? `?${text}` : '';
 }

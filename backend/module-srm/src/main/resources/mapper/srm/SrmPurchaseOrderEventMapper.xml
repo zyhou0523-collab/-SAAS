@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmPurchaseOrderEventMapper">
+  <sql id="BaseColumns">
+    e.event_id as eventId, e.tenant_id as tenantId, e.purchase_order_id as purchaseOrderId, po.po_no as poNo,
+    e.event_type as eventType, e.event_status as eventStatus, e.integration_status as integrationStatus,
+    e.integration_status as integrationStatusName, e.target_system as targetSystem,
+    e.event_payload_summary as eventPayloadSummary, e.emit_by as emitBy, e.emit_time as emitTime, e.remark
+  </sql>
+  <select id="selectByOrder" resultType="com.supplychain.saas.module.srm.vo.PurchaseOrderEventVO">
+    select <include refid="BaseColumns"/>
+    from srm_purchase_order_event e
+    left join srm_purchase_order po on po.tenant_id = e.tenant_id and po.purchase_order_id = e.purchase_order_id and po.del_flag = '0'
+    where e.del_flag = '0'
+      and (#{tenantId} is null or e.tenant_id = #{tenantId})
+      and e.purchase_order_id = #{purchaseOrderId}
+    order by e.emit_time desc, e.event_id desc
+  </select>
+  <select id="selectIntegrationRecords" resultType="com.supplychain.saas.module.srm.vo.PurchaseOrderEventVO">
+    select <include refid="BaseColumns"/>
+    from srm_purchase_order_event e
+    left join srm_purchase_order po on po.tenant_id = e.tenant_id and po.purchase_order_id = e.purchase_order_id and po.del_flag = '0'
+    where e.del_flag = '0'
+      and (#{tenantId} is null or e.tenant_id = #{tenantId})
+      and e.purchase_order_id = #{purchaseOrderId}
+    order by e.emit_time desc, e.event_id desc
+  </select>
+</mapper>

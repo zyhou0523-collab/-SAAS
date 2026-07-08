@@ -12,6 +12,10 @@ public interface SrmOrderConfirmMapper {
 
     List<OrderConfirmVO> selectList(@Param("query") PurchaseOrderQueryDTO query);
 
+    List<OrderConfirmVO> selectPage(@Param("query") PurchaseOrderQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") PurchaseOrderQueryDTO query);
+
     OrderConfirmVO selectDetail(@Param("query") PurchaseOrderQueryDTO query, @Param("confirmId") String confirmId);
 
     List<OrderConfirmVO> selectByOrder(@Param("tenantId") String tenantId, @Param("purchaseOrderId") String purchaseOrderId);

@@ -87,6 +87,86 @@ public interface SrmSupplierMapper {
         from srm_supplier_profile p
         left join mdm_supplier m on m.tenant_id = p.tenant_id and m.supplier_id = p.supplier_id and m.del_flag = '0'
         where p.tenant_id = #{query.tenantId}
+          and p.del_flag = '0'
+          and (
+            coalesce(#{query.supplierScoped}, false) = false
+            or exists (
+              select 1
+              from srm_supplier_user su
+              where su.tenant_id = p.tenant_id
+                and su.supplier_id = p.supplier_id
+                and su.user_id = #{query.userId}
+                and su.status = 'ENABLED'
+                and su.del_flag = '0'
+            )
+          )
+          and (#{query.supplierId} is null or p.supplier_id = #{query.supplierId})
+          and (#{query.admissionStatus} is null or p.admission_status = #{query.admissionStatus})
+          and (#{query.qualificationStatus} is null or p.qualification_status = #{query.qualificationStatus})
+          and (#{query.riskLevel} is null or p.risk_level = #{query.riskLevel})
+          and (
+            #{query.keyword} is null
+            or m.supplier_code like concat('%', #{query.keyword}, '%')
+            or m.supplier_name like concat('%', #{query.keyword}, '%')
+            or p.purchase_category like concat('%', #{query.keyword}, '%')
+          )
+        order by p.update_time desc, p.profile_id desc
+        limit #{limit} offset #{offset}
+        """)
+    List<SupplierVO> selectPage(@Param("query") SupplierQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    @Select("""
+        select count(1)
+        from srm_supplier_profile p
+        left join mdm_supplier m on m.tenant_id = p.tenant_id and m.supplier_id = p.supplier_id and m.del_flag = '0'
+        where p.tenant_id = #{query.tenantId}
+          and p.del_flag = '0'
+          and (
+            coalesce(#{query.supplierScoped}, false) = false
+            or exists (
+              select 1
+              from srm_supplier_user su
+              where su.tenant_id = p.tenant_id
+                and su.supplier_id = p.supplier_id
+                and su.user_id = #{query.userId}
+                and su.status = 'ENABLED'
+                and su.del_flag = '0'
+            )
+          )
+          and (#{query.supplierId} is null or p.supplier_id = #{query.supplierId})
+          and (#{query.admissionStatus} is null or p.admission_status = #{query.admissionStatus})
+          and (#{query.qualificationStatus} is null or p.qualification_status = #{query.qualificationStatus})
+          and (#{query.riskLevel} is null or p.risk_level = #{query.riskLevel})
+          and (
+            #{query.keyword} is null
+            or m.supplier_code like concat('%', #{query.keyword}, '%')
+            or m.supplier_name like concat('%', #{query.keyword}, '%')
+            or p.purchase_category like concat('%', #{query.keyword}, '%')
+          )
+        """)
+    long countList(@Param("query") SupplierQueryDTO query);
+
+    @Select("""
+        select
+          p.tenant_id as tenantId,
+          p.supplier_id as supplierId,
+          m.supplier_code as supplierCode,
+          m.supplier_name as supplierName,
+          m.supplier_type as supplierType,
+          p.admission_status as admissionStatus,
+          p.cooperation_status as cooperationStatus,
+          p.supplier_category as supplierCategory,
+          p.purchase_category as purchaseCategory,
+          p.qualification_status as qualificationStatus,
+          p.payment_term as paymentTerm,
+          p.payment_method as paymentMethod,
+          p.cooperation_scope as cooperationScope,
+          p.risk_level as riskLevel,
+          p.status,
+          p.remark
+        from srm_supplier_profile p
+        left join mdm_supplier m on m.tenant_id = p.tenant_id and m.supplier_id = p.supplier_id and m.del_flag = '0'
+        where p.tenant_id = #{query.tenantId}
           and p.supplier_id = #{query.supplierId}
           and p.del_flag = '0'
           and (

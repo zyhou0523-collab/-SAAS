@@ -5,12 +5,15 @@ import com.supplychain.saas.module.srm.dto.PurchaseOrderQueryDTO;
 import com.supplychain.saas.module.srm.dto.PurchaseOrderSaveDTO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderEventVO;
 import com.supplychain.saas.module.srm.vo.PurchaseOrderVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 
 public interface SrmPurchaseOrderService {
 
     List<PurchaseOrderVO> list(PurchaseOrderQueryDTO query);
+
+    PageResult<PurchaseOrderVO> page(PurchaseOrderQueryDTO query, Integer pageNum, Integer pageSize);
 
     PurchaseOrderVO detail(PurchaseOrderQueryDTO query);
 

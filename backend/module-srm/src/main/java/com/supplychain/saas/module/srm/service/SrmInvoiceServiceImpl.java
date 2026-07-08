@@ -4,6 +4,7 @@ import com.supplychain.saas.module.srm.dto.InvoiceQueryDTO;
 import com.supplychain.saas.module.srm.dto.InvoiceSaveDTO;
 import com.supplychain.saas.module.srm.mapper.SrmInvoiceMapper;
 import com.supplychain.saas.module.srm.vo.InvoiceVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,17 @@ public class SrmInvoiceServiceImpl implements SrmInvoiceService {
     @Override
     public List<InvoiceVO> list(InvoiceQueryDTO query) {
         return invoiceMapper.selectList(query);
+    }
+
+    @Override
+    public PageResult<InvoiceVO> page(InvoiceQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            invoiceMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            invoiceMapper.countList(query),
+            pageNum,
+            pageSize
+        );
     }
 
     @Override

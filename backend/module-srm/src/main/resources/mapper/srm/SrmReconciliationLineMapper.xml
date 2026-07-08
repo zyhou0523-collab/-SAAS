@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmReconciliationLineMapper">
+  <select id="selectByReconciliation" resultType="com.supplychain.saas.module.srm.vo.ReconciliationLineVO">
+    select reconciliation_line_id as reconciliationLineId, tenant_id as tenantId, reconciliation_id as reconciliationId,
+           fulfillment_result_id as fulfillmentResultId, fulfillment_result_line_id as fulfillmentResultLineId,
+           delivery_notice_id as deliveryNoticeId, delivery_notice_no as deliveryNoticeNo,
+           delivery_notice_line_id as deliveryNoticeLineId, purchase_order_id as purchaseOrderId,
+           purchase_order_no as purchaseOrderNo, purchase_order_line_id as purchaseOrderLineId,
+           line_no as lineNo, material_id as materialId, material_code as materialCode,
+           material_name as materialName, unit_code as unitCode, order_qty as orderQty,
+           delivered_qty as deliveredQty, confirmed_qty as confirmedQty, unit_price as unitPrice,
+           tax_rate as taxRate, untaxed_amount as untaxedAmount, tax_amount as taxAmount,
+           tax_included_amount as taxIncludedAmount, currency
+    from srm_reconciliation_line
+    where del_flag = '0'
+      and (#{tenantId} is null or tenant_id = #{tenantId})
+      and reconciliation_id = #{reconciliationId}
+    order by line_no asc
+  </select>
+</mapper>

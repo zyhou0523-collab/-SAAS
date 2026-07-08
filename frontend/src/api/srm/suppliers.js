@@ -1,22 +1,7 @@
-const apiBase = window.__SRM_API_BASE_URL__ || 'http://127.0.0.1:8080/api/srm';
-
-async function request(path, options = {}) {
-  const response = await fetch(`${apiBase}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
-    ...options
-  });
-  if (!response.ok) {
-    throw new Error(`SRM supplier API failed: ${response.status}`);
-  }
-  return response.json();
-}
+import { query, request } from './client.js';
 
 export function listSuppliers(params = {}) {
-  const query = new URLSearchParams(params).toString();
-  return request(`/suppliers${query ? `?${query}` : ''}`);
+  return request(`/suppliers${query(params)}`);
 }
 
 export function getSupplier(supplierId) {
@@ -26,14 +11,14 @@ export function getSupplier(supplierId) {
 export function createSupplierProfile(payload) {
   return request('/suppliers', {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
 export function updateSupplierProfile(supplierId, payload) {
   return request(`/suppliers/${supplierId}`, {
     method: 'PUT',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -44,14 +29,14 @@ export function submitSupplierAdmission(supplierId) {
 export function approveSupplierAdmission(supplierId, payload = {}) {
   return request(`/suppliers/${supplierId}/approve`, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
 export function rejectSupplierAdmission(supplierId, payload = {}) {
   return request(`/suppliers/${supplierId}/reject`, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -70,7 +55,7 @@ export function listSupplierQualifications(supplierId) {
 export function createSupplierQualification(supplierId, payload) {
   return request(`/suppliers/${supplierId}/qualifications`, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -81,7 +66,7 @@ export function listSupplierContacts(supplierId) {
 export function createSupplierContact(supplierId, payload) {
   return request(`/suppliers/${supplierId}/contacts`, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -92,6 +77,6 @@ export function listSupplierUsers(supplierId) {
 export function bindSupplierUser(supplierId, payload) {
   return request(`/suppliers/${supplierId}/bind-user`, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: payload
   });
 }

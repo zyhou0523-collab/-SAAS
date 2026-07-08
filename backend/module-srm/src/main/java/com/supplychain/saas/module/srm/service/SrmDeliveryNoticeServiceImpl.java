@@ -5,9 +5,11 @@ import com.supplychain.saas.module.srm.dto.DeliveryNoticeSaveDTO;
 import com.supplychain.saas.module.srm.dto.DeliveryNoticeSubmitDTO;
 import com.supplychain.saas.module.srm.mapper.SrmDeliveryNoticeLineMapper;
 import com.supplychain.saas.module.srm.mapper.SrmDeliveryNoticeMapper;
+import com.supplychain.saas.module.srm.mapper.SrmDeliveryIntegrationLogMapper;
 import com.supplychain.saas.module.srm.vo.DeliverableOrderLineVO;
 import com.supplychain.saas.module.srm.vo.DeliverableOrderVO;
 import com.supplychain.saas.module.srm.vo.DeliveryNoticeVO;
+import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -16,13 +18,16 @@ public class SrmDeliveryNoticeServiceImpl implements SrmDeliveryNoticeService {
 
     private final SrmDeliveryNoticeMapper deliveryNoticeMapper;
     private final SrmDeliveryNoticeLineMapper deliveryNoticeLineMapper;
+    private final SrmDeliveryIntegrationLogMapper integrationLogMapper;
 
     public SrmDeliveryNoticeServiceImpl(
         SrmDeliveryNoticeMapper deliveryNoticeMapper,
-        SrmDeliveryNoticeLineMapper deliveryNoticeLineMapper
+        SrmDeliveryNoticeLineMapper deliveryNoticeLineMapper,
+        SrmDeliveryIntegrationLogMapper integrationLogMapper
     ) {
         this.deliveryNoticeMapper = deliveryNoticeMapper;
         this.deliveryNoticeLineMapper = deliveryNoticeLineMapper;
+        this.integrationLogMapper = integrationLogMapper;
     }
 
     @Override
@@ -31,8 +36,52 @@ public class SrmDeliveryNoticeServiceImpl implements SrmDeliveryNoticeService {
     }
 
     @Override
+    public PageResult<DeliveryNoticeVO> page(DeliveryNoticeQueryDTO query, Integer pageNum, Integer pageSize) {
+        int normalizedPageSize = PageResult.normalizePageSize(pageSize);
+        return PageResult.of(
+            deliveryNoticeMapper.selectPage(query, PageResult.offset(pageNum, pageSize), normalizedPageSize),
+            deliveryNoticeMapper.countList(query),
+            pageNum,
+            pageSize
+        );
+    }
+
+    @Override
     public DeliveryNoticeVO detail(DeliveryNoticeQueryDTO query) {
-        return deliveryNoticeMapper.selectDetail(query);
+        DeliveryNoticeVO detail = deliveryNoticeMapper.selectDetail(query);
+        if (detail == null) {
+            return null;
+        }
+        return new DeliveryNoticeVO(
+            detail.deliveryNoticeId(),
+            detail.tenantId(),
+            detail.deliveryNoticeNo(),
+            detail.supplierId(),
+            detail.supplierCode(),
+            detail.supplierName(),
+            detail.purchaseOrderId(),
+            detail.purchaseOrderNo(),
+            detail.factoryId(),
+            detail.factoryCode(),
+            detail.receivingLocationId(),
+            detail.receivingLocationCode(),
+            detail.expectedArrivalDate(),
+            detail.contactName(),
+            detail.contactPhone(),
+            detail.vehicleNo(),
+            detail.logisticsNo(),
+            detail.deliveryStatus(),
+            detail.deliveryStatusName(),
+            detail.integrationStatus(),
+            detail.integrationStatusName(),
+            detail.externalSystemCode(),
+            detail.externalBusinessId(),
+            detail.totalCurrentDeliveryQty(),
+            deliveryNoticeLineMapper.selectLines(query.tenantId(), query.deliveryNoticeId()),
+            integrationLogMapper.selectRecords(query.tenantId(), query.deliveryNoticeId()),
+            detail.createTime(),
+            detail.remark()
+        );
     }
 
     @Override

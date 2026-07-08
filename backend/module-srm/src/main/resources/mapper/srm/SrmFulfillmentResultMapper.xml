@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmFulfillmentResultMapper">
+  <sql id="BaseColumns">
+    fr.fulfillment_result_id as fulfillmentResultId, fr.tenant_id as tenantId,
+    fr.fulfillment_result_no as fulfillmentResultNo, fr.fulfillment_source as fulfillmentSource,
+    fr.fulfillment_source as fulfillmentSourceName, fr.source_system as sourceSystem,
+    fr.source_business_no as sourceBusinessNo, fr.delivery_notice_id as deliveryNoticeId,
+    fr.delivery_notice_no as deliveryNoticeNo, fr.purchase_order_id as purchaseOrderId,
+    fr.purchase_order_no as purchaseOrderNo, fr.supplier_id as supplierId, fr.supplier_code as supplierCode,
+    fr.supplier_name as supplierName, fr.fulfillment_status as fulfillmentStatus,
+    fr.fulfillment_status as fulfillmentStatusName, fr.total_delivered_qty as totalDeliveredQty,
+    fr.total_confirmed_qty as totalConfirmedQty, fr.total_exception_qty as totalExceptionQty,
+    fr.exception_reason as exceptionReason, fr.fulfillment_time as fulfillmentTime,
+    fr.operator, fr.create_time as createTime, fr.remark
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.FulfillmentResultVO">
+    select <include refid="BaseColumns"/>
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{query.tenantId} is null or fr.tenant_id = #{query.tenantId})
+      and (#{query.fulfillmentResultId} is null or fr.fulfillment_result_id = #{query.fulfillmentResultId})
+      and (#{query.fulfillmentStatus} is null or fr.fulfillment_status = #{query.fulfillmentStatus})
+      and (#{query.fulfillmentSource} is null or fr.fulfillment_source = #{query.fulfillmentSource})
+      and (#{query.supplierId} is null or fr.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = fr.tenant_id and su.supplier_id = fr.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.deliveryNoticeId} is null or fr.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.purchaseOrderId} is null or fr.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.keyword} is null or fr.fulfillment_result_no like concat('%', #{query.keyword}, '%') or fr.purchase_order_no like concat('%', #{query.keyword}, '%') or fr.delivery_notice_no like concat('%', #{query.keyword}, '%') or fr.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by fr.update_time desc, fr.fulfillment_result_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.FulfillmentResultVO">
+    select <include refid="BaseColumns"/>
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{query.tenantId} is null or fr.tenant_id = #{query.tenantId})
+      and (#{query.fulfillmentResultId} is null or fr.fulfillment_result_id = #{query.fulfillmentResultId})
+      and (#{query.fulfillmentStatus} is null or fr.fulfillment_status = #{query.fulfillmentStatus})
+      and (#{query.fulfillmentSource} is null or fr.fulfillment_source = #{query.fulfillmentSource})
+      and (#{query.supplierId} is null or fr.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = fr.tenant_id and su.supplier_id = fr.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.deliveryNoticeId} is null or fr.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.purchaseOrderId} is null or fr.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.keyword} is null or fr.fulfillment_result_no like concat('%', #{query.keyword}, '%') or fr.purchase_order_no like concat('%', #{query.keyword}, '%') or fr.delivery_notice_no like concat('%', #{query.keyword}, '%') or fr.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by fr.update_time desc, fr.fulfillment_result_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{query.tenantId} is null or fr.tenant_id = #{query.tenantId})
+      and (#{query.fulfillmentResultId} is null or fr.fulfillment_result_id = #{query.fulfillmentResultId})
+      and (#{query.fulfillmentStatus} is null or fr.fulfillment_status = #{query.fulfillmentStatus})
+      and (#{query.fulfillmentSource} is null or fr.fulfillment_source = #{query.fulfillmentSource})
+      and (#{query.supplierId} is null or fr.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = fr.tenant_id and su.supplier_id = fr.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.deliveryNoticeId} is null or fr.delivery_notice_id = #{query.deliveryNoticeId})
+      and (#{query.purchaseOrderId} is null or fr.purchase_order_id = #{query.purchaseOrderId})
+      and (#{query.keyword} is null or fr.fulfillment_result_no like concat('%', #{query.keyword}, '%') or fr.purchase_order_no like concat('%', #{query.keyword}, '%') or fr.delivery_notice_no like concat('%', #{query.keyword}, '%') or fr.supplier_name like concat('%', #{query.keyword}, '%'))
+  </select>
+
+  <select id="selectExceptions" resultType="com.supplychain.saas.module.srm.vo.FulfillmentResultVO">
+    select <include refid="BaseColumns"/>
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{query.tenantId} is null or fr.tenant_id = #{query.tenantId})
+      and fr.total_exception_qty &gt; 0
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = fr.tenant_id and su.supplier_id = fr.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    order by fr.update_time desc, fr.fulfillment_result_id desc
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.FulfillmentResultVO">
+    select <include refid="BaseColumns"/>
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{query.tenantId} is null or fr.tenant_id = #{query.tenantId})
+      and fr.fulfillment_result_id = #{query.fulfillmentResultId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = fr.tenant_id and su.supplier_id = fr.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    limit 1
+  </select>
+
+  <select id="selectLatestBySourceBusinessNo" resultType="com.supplychain.saas.module.srm.vo.FulfillmentResultVO">
+    select <include refid="BaseColumns"/>
+    from srm_fulfillment_result fr
+    where fr.del_flag = '0'
+      and (#{tenantId} is null or fr.tenant_id = #{tenantId})
+      and fr.source_business_no = #{sourceBusinessNo}
+    order by fr.create_time desc
+    limit 1
+  </select>
+</mapper>

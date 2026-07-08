@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.supplychain.saas.module.srm.mapper.SrmInvoiceMapper">
+  <sql id="BaseColumns">
+    i.invoice_id as invoiceId, i.tenant_id as tenantId, i.invoice_no as invoiceNo,
+    i.reconciliation_id as reconciliationId, i.reconciliation_no as reconciliationNo,
+    i.supplier_id as supplierId, i.supplier_code as supplierCode, i.supplier_name as supplierName,
+    i.invoice_amount as invoiceAmount, i.invoice_date as invoiceDate, i.invoice_status as invoiceStatus,
+    i.invoice_status as invoiceStatusName, i.attachment_file_id as attachmentFileId,
+    i.erp_invoice_no as erpInvoiceNo, i.sap_accounting_document_no as sapAccountingDocumentNo,
+    i.register_by as registerBy, i.register_time as registerTime, i.create_time as createTime, i.remark
+  </sql>
+
+  <select id="selectList" resultType="com.supplychain.saas.module.srm.vo.InvoiceVO">
+    select <include refid="BaseColumns"/>
+    from srm_invoice i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.invoiceId} is null or i.invoice_id = #{query.invoiceId})
+      and (#{query.invoiceStatus} is null or i.invoice_status = #{query.invoiceStatus})
+      and (#{query.supplierId} is null or i.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = i.tenant_id and su.supplier_id = i.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or i.invoice_no like concat('%', #{query.keyword}, '%') or i.reconciliation_no like concat('%', #{query.keyword}, '%') or i.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by i.update_time desc, i.invoice_id desc
+  </select>
+
+  <select id="selectPage" resultType="com.supplychain.saas.module.srm.vo.InvoiceVO">
+    select <include refid="BaseColumns"/>
+    from srm_invoice i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.invoiceId} is null or i.invoice_id = #{query.invoiceId})
+      and (#{query.invoiceStatus} is null or i.invoice_status = #{query.invoiceStatus})
+      and (#{query.supplierId} is null or i.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = i.tenant_id and su.supplier_id = i.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or i.invoice_no like concat('%', #{query.keyword}, '%') or i.reconciliation_no like concat('%', #{query.keyword}, '%') or i.supplier_name like concat('%', #{query.keyword}, '%'))
+    order by i.update_time desc, i.invoice_id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <select id="countList" resultType="long">
+    select count(1)
+    from srm_invoice i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and (#{query.invoiceId} is null or i.invoice_id = #{query.invoiceId})
+      and (#{query.invoiceStatus} is null or i.invoice_status = #{query.invoiceStatus})
+      and (#{query.supplierId} is null or i.supplier_id = #{query.supplierId})
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = i.tenant_id and su.supplier_id = i.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+      and (#{query.keyword} is null or i.invoice_no like concat('%', #{query.keyword}, '%') or i.reconciliation_no like concat('%', #{query.keyword}, '%') or i.supplier_name like concat('%', #{query.keyword}, '%'))
+  </select>
+
+  <select id="selectDetail" resultType="com.supplychain.saas.module.srm.vo.InvoiceVO">
+    select <include refid="BaseColumns"/>
+    from srm_invoice i
+    where i.del_flag = '0'
+      and (#{query.tenantId} is null or i.tenant_id = #{query.tenantId})
+      and i.invoice_id = #{query.invoiceId}
+      and (
+        coalesce(#{query.supplierScoped}, false) = false
+        or exists (
+          select 1 from srm_supplier_user su
+          where su.tenant_id = i.tenant_id and su.supplier_id = i.supplier_id
+            and su.user_id = #{query.userId} and su.status = 'ENABLED' and su.del_flag = '0'
+        )
+      )
+    limit 1
+  </select>
+</mapper>

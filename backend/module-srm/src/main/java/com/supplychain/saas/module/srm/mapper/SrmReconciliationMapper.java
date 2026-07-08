@@ -12,6 +12,10 @@ public interface SrmReconciliationMapper {
 
     List<ReconciliationVO> selectList(@Param("query") ReconciliationQueryDTO query);
 
+    List<ReconciliationVO> selectPage(@Param("query") ReconciliationQueryDTO query, @Param("offset") int offset, @Param("limit") int limit);
+
+    long countList(@Param("query") ReconciliationQueryDTO query);
+
     ReconciliationVO selectDetail(@Param("query") ReconciliationQueryDTO query);
 
     int insertReconciliation(@Param("tenantId") String tenantId, @Param("operator") String operator, @Param("request") ReconciliationSaveDTO request);
