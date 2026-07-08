@@ -4,7 +4,9 @@ import {
   authenticate,
   canAccessRoute,
   getVisibleMenusForSession,
-  headersForSession
+  headersForSession,
+  messages,
+  organizations
 } from './mock/foundation-data.js';
 import { renderDashboard, renderLogin, renderPage } from './pages/placeholders.js';
 import { handleSrmDeliveryNoticeAction } from './views/srm/delivery-notices.js';
@@ -16,9 +18,11 @@ import { handleSrmSourcingAction } from './views/srm/sourcing.js';
 const app = document.querySelector('#app');
 const sessionKey = 'supply-chain-saas-platform.session';
 const menuExpandKey = 'supply-chain-saas-platform.menu-expanded';
+const visitedTagsKey = 'supply-chain-saas-platform.visited-tags';
 const platformApiBaseUrl = window.__PLATFORM_API_BASE_URL__ || 'http://127.0.0.1:8080/api/platform';
 
 let loginError = '';
+let activeModal = '';
 
 function getSession() {
   try {
@@ -78,6 +82,27 @@ function toggleExpandedMenuKey(key) {
     expandedKeys.add(key);
   }
   setExpandedMenuKeys(expandedKeys);
+}
+
+function getVisitedTags() {
+  try {
+    return JSON.parse(localStorage.getItem(visitedTagsKey) || '[]');
+  } catch {
+    localStorage.removeItem(visitedTagsKey);
+    return [];
+  }
+}
+
+function setVisitedTags(tags) {
+  localStorage.setItem(visitedTagsKey, JSON.stringify(tags.slice(-10)));
+}
+
+function rememberVisitedTag(route) {
+  const path = route.path || route.actualPath || '/dashboard';
+  const title = route.title || '页面';
+  const tags = getVisitedTags().filter((tag) => tag.path !== path);
+  tags.push({ path, title });
+  setVisitedTags(tags);
 }
 
 function renderSidebar(activePath, visibleMenus) {
@@ -181,6 +206,7 @@ function renderShell(session) {
   const content = currentPath === '/dashboard'
     ? renderDashboard(session, visibleMenus)
     : renderPage(route, session);
+  rememberVisitedTag(route);
 
   app.innerHTML = `
     <div class="app-shell">
@@ -199,10 +225,238 @@ function renderShell(session) {
       </main>
     </div>
   `;
+  enhanceShellNavigation(route, session);
 
   if (currentPath === '/dashboard') {
     updateHealthStatus(session);
   }
+}
+
+function enhanceShellNavigation(route, session) {
+  const topbar = document.querySelector('.topbar');
+  if (topbar) {
+    topbar.outerHTML = renderTopbar(route, session);
+  }
+
+  const mainArea = document.querySelector('.main-area');
+  const content = document.querySelector('.content');
+  if (mainArea && content) {
+    content.insertAdjacentHTML('beforebegin', renderTagsView(route));
+  }
+
+  if (activeModal) {
+    app.insertAdjacentHTML('beforeend', renderUiModal(session));
+  }
+}
+
+function renderTopbar(route, session) {
+  const breadcrumb = [route.section, route.group, route.title].filter(Boolean);
+  const tenantName = session.tenant?.tenantName || '平台级账号';
+  const roleText = session.user.roleCodes.join(', ');
+  const userInitial = getUserInitial(session.user.displayName || session.user.username);
+
+  return `
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="breadcrumb">${breadcrumb.map((item) => `<span>${item}</span>`).join('<b>/</b>')}</div>
+        <div class="topbar-title-row">
+          <strong>${route.title}</strong>
+          <span class="tenant-chip">${tenantName}</span>
+          <span class="role-chip">${roleText}</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-button" type="button" title="刷新当前页" data-refresh>↻</button>
+        <button class="icon-button" type="button" title="全屏" data-fullscreen>⛶</button>
+        ${renderNoticeDropdown(session)}
+        ${renderUserDropdown(session, userInitial)}
+      </div>
+    </header>
+  `;
+}
+
+function renderNoticeDropdown(session) {
+  const visibleMessages = getVisibleMessages(session);
+  const unreadCount = visibleMessages.filter((item) => item.readStatus === 'UNREAD').length;
+  const previewMessages = visibleMessages.slice(0, 4);
+
+  return `
+    <details class="topbar-dropdown notice-dropdown">
+      <summary class="icon-button" title="消息通知">
+        N
+        ${unreadCount ? `<i>${unreadCount}</i>` : ''}
+      </summary>
+      <div class="dropdown-panel notice-panel">
+        <div class="dropdown-title">
+          <strong>消息通知</strong>
+          <span>${unreadCount} 条未读</span>
+        </div>
+        <div class="notice-list">
+          ${previewMessages.length ? previewMessages.map((item) => `
+            <button class="notice-item" type="button" data-route="/settings/messages">
+              <span class="notice-type ${item.messageType.toLowerCase()}">${messageTypeLabel(item.messageType)}</span>
+              <strong>${item.title}</strong>
+              <small>${item.readStatus === 'UNREAD' ? '未读' : '已读'}</small>
+            </button>
+          `).join('') : '<p class="empty-state">当前暂无可见消息。</p>'}
+        </div>
+        <button class="dropdown-link" type="button" data-route="/settings/messages">查看全部消息</button>
+      </div>
+    </details>
+  `;
+}
+
+function renderUserDropdown(session, userInitial) {
+  return `
+    <details class="topbar-dropdown user-dropdown">
+      <summary class="user-summary" title="用户菜单">
+        <span class="avatar">${userInitial}</span>
+        <span>
+          <strong>${session.user.displayName}</strong>
+          <small>${session.user.username}</small>
+        </span>
+      </summary>
+      <div class="dropdown-panel user-panel">
+        <div class="user-card-mini">
+          <span class="avatar large">${userInitial}</span>
+          <div>
+            <strong>${session.user.displayName}</strong>
+            <span>${session.user.tenantCode || 'PLATFORM'} / ${session.user.roleCodes.join(', ')}</span>
+          </div>
+        </div>
+        <button type="button" data-ui-modal="profile">个人中心</button>
+        <button type="button" data-ui-modal="password">修改密码</button>
+        <button type="button" data-ui-modal="settings">布局设置</button>
+        <button type="button" data-logout>退出登录</button>
+      </div>
+    </details>
+  `;
+}
+
+function renderTagsView(route) {
+  const tags = getVisitedTags();
+  if (!tags.length) {
+    return '';
+  }
+
+  return `
+    <nav class="tags-view" aria-label="已访问页面">
+      ${tags.map((tag) => `
+        <span class="tag-view ${tag.path === route.path ? 'active' : ''}">
+          <button type="button" data-route="${tag.path}">${tag.title}</button>
+          ${tag.path === '/dashboard' ? '' : `<button class="tag-close" type="button" title="关闭页签" data-close-tag="${tag.path}">×</button>`}
+        </span>
+      `).join('')}
+    </nav>
+  `;
+}
+
+function renderUiModal(session) {
+  if (!activeModal) {
+    return '';
+  }
+
+  const user = session.user;
+  const orgName = organizations.find((item) => item.orgId === user.orgId)?.orgName || '未绑定组织';
+  const tenantName = session.tenant?.tenantName || '平台级账号';
+  const userInitial = getUserInitial(user.displayName || user.username);
+  const modalMap = {
+    profile: `
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong>个人中心</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+        </div>
+        <div class="profile-panel">
+          <span class="avatar profile-avatar">${userInitial}</span>
+          <div class="detail-grid">
+            ${modalField('姓名', user.displayName)}
+            ${modalField('账号', user.username)}
+            ${modalField('所属租户', tenantName)}
+            ${modalField('所属组织', orgName)}
+            ${modalField('当前角色', user.roleCodes.join(', '))}
+            ${modalField('数据范围', user.dataScope)}
+            ${modalField('手机号', 'Preview Mode 未接入')}
+            ${modalField('邮箱', 'Preview Mode 未接入')}
+            ${modalField('最近登录', '当前预览会话')}
+          </div>
+        </div>
+      </div>
+    `,
+    password: `
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong>修改密码</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+        </div>
+        <form class="password-form" data-password-form>
+          <label>原密码<input name="oldPassword" type="password" autocomplete="current-password"></label>
+          <label>新密码<input name="newPassword" type="password" autocomplete="new-password"></label>
+          <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password"></label>
+          <p class="muted-text">当前为 Preview Mode，真实修改密码需接入正式认证服务。</p>
+          <div class="form-error" data-password-message hidden></div>
+          <div class="form-footer">
+            <button class="ghost-button" type="button" data-ui-modal-close>取消</button>
+            <button class="ghost-button button-primary" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+    `,
+    settings: `
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong>布局设置</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>×</button>
+        </div>
+        <div class="settings-list">
+          <label><input type="checkbox" checked disabled> 固定侧边栏</label>
+          <label><input type="checkbox" checked disabled> 显示 TagsView</label>
+          <label><input type="checkbox" checked disabled> 显示面包屑</label>
+          <p class="muted-text">当前为轻量预览设置面板，后续可接入用户偏好保存。</p>
+        </div>
+      </div>
+    `
+  };
+
+  return `
+    <div class="modal-mask">
+      ${modalMap[activeModal] || ''}
+    </div>
+  `;
+}
+
+function modalField(label, value) {
+  return `
+    <div class="detail-field">
+      <span>${label}</span>
+      <strong>${value || '-'}</strong>
+    </div>
+  `;
+}
+
+function getVisibleMessages(session) {
+  return messages.filter((item) => {
+    if (session.user.platformSuperAdmin) {
+      return true;
+    }
+    if (item.receiver === session.user.username) {
+      return true;
+    }
+    return session.user.roleCodes.includes('TENANT_ADMIN') && item.tenantId === session.user.tenantId;
+  });
+}
+
+function messageTypeLabel(type) {
+  const labels = {
+    TODO: '待办',
+    NOTICE: '通知',
+    WARNING: '预警'
+  };
+  return labels[type] || type;
+}
+
+function getUserInitial(name) {
+  return String(name || 'U').trim().slice(0, 1).toUpperCase();
 }
 
 function render() {
@@ -272,8 +526,49 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  if (event.target.closest('[data-refresh]')) {
+    render();
+    return;
+  }
+
+  if (event.target.closest('[data-fullscreen]')) {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      document.documentElement.requestFullscreen?.();
+    }
+    return;
+  }
+
+  const modalButton = event.target.closest('[data-ui-modal]');
+  if (modalButton) {
+    activeModal = modalButton.dataset.uiModal;
+    render();
+    return;
+  }
+
+  if (event.target.closest('[data-ui-modal-close]') || event.target.classList.contains('modal-mask')) {
+    activeModal = '';
+    render();
+    return;
+  }
+
+  const closeTagButton = event.target.closest('[data-close-tag]');
+  if (closeTagButton) {
+    const closedPath = closeTagButton.dataset.closeTag;
+    const tags = getVisitedTags().filter((tag) => tag.path !== closedPath);
+    setVisitedTags(tags);
+    if (getCurrentPath() === closedPath) {
+      navigate(tags[tags.length - 1]?.path || '/dashboard');
+    } else {
+      render();
+    }
+    return;
+  }
+
   const routeButton = event.target.closest('[data-route]');
   if (routeButton) {
+    activeModal = '';
     navigate(routeButton.dataset.route);
   }
 
@@ -285,6 +580,7 @@ document.addEventListener('click', (event) => {
   }
 
   if (event.target.closest('[data-logout]')) {
+    activeModal = '';
     clearSession();
     navigate('/login');
     render();
@@ -413,6 +709,35 @@ function resolveSrmActionRoute(event, currentPath) {
 }
 
 document.addEventListener('submit', (event) => {
+  if (event.target.matches('[data-password-form]')) {
+    event.preventDefault();
+    const form = event.target;
+    const message = form.querySelector('[data-password-message]');
+    const oldPassword = form.elements.oldPassword.value.trim();
+    const newPassword = form.elements.newPassword.value.trim();
+    const confirmPassword = form.elements.confirmPassword.value.trim();
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      message.hidden = false;
+      message.textContent = '请完整填写原密码、新密码和确认密码。';
+      return;
+    }
+    if (newPassword.length < 6) {
+      message.hidden = false;
+      message.textContent = '新密码至少需要 6 位。';
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      message.hidden = false;
+      message.textContent = '两次输入的新密码不一致。';
+      return;
+    }
+
+    message.hidden = false;
+    message.textContent = '当前为预览模式，已完成前端校验；真实修改需接入正式认证服务。';
+    return;
+  }
+
   if (!event.target.matches('[data-login-form]')) {
     return;
   }
