@@ -80,6 +80,21 @@ import {
   rejectPurchaseOrder,
   updatePurchaseOrder
 } from '../src/mock/srm/purchase-order-data.js';
+import {
+  cancelDeliveryNotice,
+  closeDeliveryNotice,
+  createDeliveryNotice,
+  emitDeliveryNoticeEvent,
+  getDeliveryNoticeDetail,
+  listDeliverableLines,
+  listDeliverableOrders,
+  listDeliveryChangeRecords,
+  listDeliveryIntegrationRecords,
+  listDeliveryNotices,
+  retryDeliveryIntegration,
+  submitDeliveryNotice,
+  updateDeliveryNotice
+} from '../src/mock/srm/delivery-notice-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -402,6 +417,10 @@ async function route(request, requestUrl) {
     }
   }
 
+  if (request.method === 'GET' && pathName === '/api/srm/purchase-orders/deliverable') {
+    return ok(listDeliverableOrders(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+  }
+
   if (pathName === '/api/srm/purchase-orders') {
     if (request.method === 'GET') {
       return ok(listPurchaseOrders(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
@@ -451,6 +470,9 @@ async function route(request, requestUrl) {
     if (request.method === 'GET' && action === 'source') {
       return ok(getPurchaseOrderSource(purchaseOrderContext, purchaseOrderId));
     }
+    if (request.method === 'GET' && action === 'deliverable-lines') {
+      return ok(listDeliverableLines(purchaseOrderContext, purchaseOrderId));
+    }
     if (request.method === 'GET' && action === 'integration-records') {
       return ok(listPurchaseOrderIntegrationRecords(purchaseOrderContext, purchaseOrderId));
     }
@@ -474,6 +496,56 @@ async function route(request, requestUrl) {
   const purchaseOrderEventMatch = pathName.match(/^\/api\/srm\/purchase-order-events\/([^/]+)$/);
   if (purchaseOrderEventMatch && request.method === 'GET') {
     return ok(listPurchaseOrderEvents(srmContext(context), decodeURIComponent(purchaseOrderEventMatch[1])));
+  }
+
+  if (pathName === '/api/srm/delivery-notices') {
+    if (request.method === 'GET') {
+      return ok(listDeliveryNotices(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createDeliveryNotice(srmContext(context), await readJson(request)));
+    }
+  }
+
+  const deliveryNoticeMatch = pathName.match(/^\/api\/srm\/delivery-notices\/([^/]+)(?:\/([^/]+))?$/);
+  if (deliveryNoticeMatch) {
+    const deliveryNoticeId = decodeURIComponent(deliveryNoticeMatch[1]);
+    const action = deliveryNoticeMatch[2] || '';
+    const deliveryContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getDeliveryNoticeDetail(deliveryContext, deliveryNoticeId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Delivery notice not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(updateDeliveryNotice(deliveryContext, deliveryNoticeId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'submit') {
+      return ok(submitDeliveryNotice(deliveryContext, deliveryNoticeId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'cancel') {
+      return ok(cancelDeliveryNotice(deliveryContext, deliveryNoticeId));
+    }
+    if (request.method === 'POST' && action === 'close') {
+      return ok(closeDeliveryNotice(deliveryContext, deliveryNoticeId));
+    }
+    if (request.method === 'POST' && action === 'emit-event') {
+      return ok(emitDeliveryNoticeEvent(deliveryContext, deliveryNoticeId, await readJson(request)));
+    }
+    if (request.method === 'GET' && action === 'integration-records') {
+      return ok(listDeliveryIntegrationRecords(deliveryContext, deliveryNoticeId));
+    }
+    if (request.method === 'POST' && action === 'retry-integration') {
+      return ok(retryDeliveryIntegration(deliveryContext, deliveryNoticeId));
+    }
+    if (request.method === 'GET' && action === 'change-records') {
+      return ok(listDeliveryChangeRecords(deliveryContext, deliveryNoticeId));
+    }
+  }
+
+  const deliveryIntegrationMatch = pathName.match(/^\/api\/srm\/delivery-integration\/([^/]+)\/records$/);
+  if (deliveryIntegrationMatch && request.method === 'GET') {
+    return ok(listDeliveryIntegrationRecords(srmContext(context), decodeURIComponent(deliveryIntegrationMatch[1])));
   }
 
   if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {

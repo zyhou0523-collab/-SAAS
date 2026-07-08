@@ -75,7 +75,7 @@ const tenantConfigs = [
 const orderScenarios = [
   { seq: '001', status: 'DRAFT', confirm: 'PENDING', integration: 'NO_NEED', source: 'MANUAL', supplierIndex: 0, amountSeed: 108 },
   { seq: '002', status: 'PENDING_CONFIRM', confirm: 'PENDING', integration: 'PENDING_SYNC', source: 'PRICE_COMPARE', supplierIndex: 0, amountSeed: 116 },
-  { seq: '003', status: 'CONFIRMED', confirm: 'ACCEPTED', integration: 'SYNCED', source: 'PRICE_COMPARE', supplierIndex: 1, amountSeed: 125 },
+  { seq: '003', status: 'CONFIRMED', confirm: 'ACCEPTED', integration: 'SYNCED', source: 'PRICE_COMPARE', supplierIndex: 0, amountSeed: 125 },
   { seq: '004', status: 'PARTIAL_CONFIRMED', confirm: 'PARTIAL_ACCEPTED', integration: 'PENDING_SYNC', source: 'MANUAL', supplierIndex: 2, amountSeed: 132 },
   { seq: '005', status: 'REJECTED', confirm: 'REJECTED', integration: 'NO_NEED', source: 'MANUAL', supplierIndex: 0, amountSeed: 95 },
   { seq: '006', status: 'PENDING_DELIVERY', confirm: 'ACCEPTED', integration: 'SYNCED', source: 'PRICE_COMPARE', supplierIndex: 1, amountSeed: 142 },

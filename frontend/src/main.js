@@ -7,6 +7,7 @@ import {
   headersForSession
 } from './mock/foundation-data.js';
 import { renderDashboard, renderLogin, renderPage } from './pages/placeholders.js';
+import { handleSrmDeliveryNoticeAction } from './views/srm/delivery-notices.js';
 import { handleSrmPurchaseOrderAction } from './views/srm/purchase-orders.js';
 import { handleSrmSupplierAction } from './views/srm/suppliers.js';
 import { handleSrmSourcingAction } from './views/srm/sourcing.js';
@@ -157,6 +158,10 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (handleSrmPurchaseOrderAction(event, activeSession)) {
+    render();
+    return;
+  }
+  if (handleSrmDeliveryNoticeAction(event, activeSession)) {
     render();
     return;
   }

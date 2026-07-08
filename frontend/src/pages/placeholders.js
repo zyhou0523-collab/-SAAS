@@ -27,6 +27,10 @@ import {
 } from '../mock/foundation-data.js';
 import { renderSrmDashboard } from '../views/srm/dashboard.js';
 import {
+  renderDeliveryIntegrationPage,
+  renderDeliveryNoticePage
+} from '../views/srm/delivery-notices.js';
+import {
   renderOrderChangeRecordPage,
   renderOrderConfirmPage,
   renderPurchaseOrderPage
@@ -164,6 +168,12 @@ export function renderPage(route, session) {
   }
   if (route.path === '/srm/purchase/change-records') {
     return renderOrderChangeRecordPage(session);
+  }
+  if (route.path === '/srm/delivery/notices') {
+    return renderDeliveryNoticePage(session);
+  }
+  if (route.path === '/srm/delivery/integration-records' || route.path === '/srm/delivery/wms-sync') {
+    return renderDeliveryIntegrationPage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);
