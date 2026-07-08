@@ -11,7 +11,7 @@
 - 新增隐藏功能页路由，例如 `/srm/suppliers/create`、`/srm/suppliers/detail/:id`、`/srm/inquiries/edit/:id`、`/srm/reconciliations/confirm/:id`。
 - 旧路径保留别名，例如 `/srm/purchase/orders` 仍可映射到采购订单列表。
 - 侧边栏支持动态详情页高亮到所属列表菜单。
-- 列表页新增独立页面入口按钮，便于预览新增、详情、编辑、审核、确认等拆分页面。
+- 阶段 5.6.6 已移除列表页底部独立页面入口，新增、详情、编辑、审核、确认等页面通过列表按钮和隐藏路由进入。
 
 ## 暂不变更项
 

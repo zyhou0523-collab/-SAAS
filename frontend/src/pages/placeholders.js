@@ -153,52 +153,52 @@ export function renderPage(route, session) {
     return renderSrmDashboard(session);
   }
   if (path === '/srm/suppliers/list') {
-    return withSrmListActions(renderSupplierProfilePage(session), '/srm/suppliers', ['create', 'detail', 'edit']);
+    return renderSupplierProfilePage(session);
   }
   if (path === '/srm/supplier-admission/list') {
-    return withSrmListActions(renderSupplierAdmissionPage(session), '/srm/supplier-admission', ['detail', 'audit']);
+    return renderSupplierAdmissionPage(session);
   }
   if (path === '/srm/supplier-qualifications/list') {
-    return withSrmListActions(renderSupplierQualificationPage(session), '/srm/supplier-qualifications', ['detail', 'edit']);
+    return renderSupplierQualificationPage(session);
   }
   if (path === '/srm/supplier-users/list') {
-    return withSrmListActions(renderSupplierUserBindingPage(session), '/srm/supplier-users', ['detail', 'edit']);
+    return renderSupplierUserBindingPage(session);
   }
   if (path === '/srm/inquiries/list') {
-    return withSrmListActions(renderInquiryListPage(session), '/srm/inquiries', ['create', 'detail', 'edit', 'publish']);
+    return renderInquiryListPage(session);
   }
   if (path === '/srm/quotations/list') {
-    return withSrmListActions(renderQuotationListPage(session), '/srm/quotations', ['detail', 'submit']);
+    return renderQuotationListPage(session);
   }
   if (path === '/srm/price-compare/list') {
-    return withSrmListActions(renderPriceComparePage(session), '/srm/price-compare', ['detail']);
+    return renderPriceComparePage(session);
   }
   if (path === '/srm/purchase-orders/list') {
-    return withSrmListActions(renderPurchaseOrderPage(session), '/srm/purchase-orders', ['create', 'detail', 'edit', 'confirm']);
+    return renderPurchaseOrderPage(session);
   }
   if (path === '/srm/order-confirms/list') {
-    return withSrmListActions(renderOrderConfirmPage(session), '/srm/order-confirms', ['detail']);
+    return renderOrderConfirmPage(session);
   }
   if (path === '/srm/order-change-records/list') {
-    return withSrmListActions(renderOrderChangeRecordPage(session), '/srm/order-change-records', ['detail']);
+    return renderOrderChangeRecordPage(session);
   }
   if (path === '/srm/delivery-notices/list') {
-    return withSrmListActions(renderDeliveryNoticePage(session), '/srm/delivery-notices', ['create', 'detail', 'edit']);
+    return renderDeliveryNoticePage(session);
   }
   if (path === '/srm/delivery-integration-records/list') {
-    return withSrmListActions(renderDeliveryIntegrationPage(session), '/srm/delivery-integration-records', ['detail']);
+    return renderDeliveryIntegrationPage(session);
   }
   if (path === '/srm/fulfillment-results/list') {
-    return withSrmListActions(renderFulfillmentResultPage(session), '/srm/fulfillment-results', ['create', 'detail']);
+    return renderFulfillmentResultPage(session);
   }
   if (path === '/srm/fulfillment-exceptions/list') {
-    return withSrmListActions(renderFulfillmentExceptionPage(session), '/srm/fulfillment-exceptions', ['detail']);
+    return renderFulfillmentExceptionPage(session);
   }
   if (path === '/srm/reconciliations/list') {
-    return withSrmListActions(renderReconciliationPage(session), '/srm/reconciliations', ['create', 'detail', 'confirm']);
+    return renderReconciliationPage(session);
   }
   if (path === '/srm/invoices/list') {
-    return withSrmListActions(renderInvoicePage(session), '/srm/invoices', ['create', 'detail', 'edit']);
+    return renderInvoicePage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);
@@ -265,60 +265,37 @@ function renderSrmSplitPage(route, session) {
   const modeLabel = modeLabels[route.pageMode] || route.pageMode;
   const businessId = route.params?.id || route.params?.inquiryId || '自动生成';
 
-  return pageShell(route.title, `SRM ${modeLabel}页面已从列表入口拆分，继续复用当前 Preview Mode mock 数据和真实后端接口契约。`, `
+  return pageShell(route.title, `SRM ${modeLabel}页面，按当前路由承载列表之外的业务查看和处理动作。`, `
     <div class="action-row">
       <button class="ghost-button" data-route="${route.listPath}">返回列表</button>
     </div>
     <div class="split-grid">
-      <section>
-        <h3>页面上下文</h3>
+      <div>
+      <div class="section-title">
+        <h3>基础信息</h3>
+        <span>${modeLabel}</span>
+      </div>
+      <div class="detail-grid">
+        ${field('当前租户', session.user.tenantCode || 'PLATFORM')}
+        ${field('页面类型', modeLabel)}
+        ${field('业务标识', businessId)}
+        ${field('数据范围', session.user.dataScope)}
+      </div>
+      </div>
+      <div>
+      <div class="section-title">
+        <h3>处理记录</h3>
+        <span>${route.listPath}</span>
+      </div>
         ${table(['项目', '内容'], [
-          ['当前租户', session.user.tenantCode || 'PLATFORM'],
-          ['页面类型', modeLabel],
-          ['业务标识', businessId],
           ['所属路由', route.pattern || route.path],
-          ['返回列表', route.listPath]
+          ['返回列表', route.listPath],
+          ['租户隔离', '后端按 tenant_id 过滤，供应商门户按 supplier_id 过滤'],
+          ['页面状态', 'Preview Mode 已保留路由，正式表单按同一路径接入']
         ])}
-      </section>
-      <section>
-        <h3>双轨交付约束</h3>
-        ${table(['模式', '落点'], [
-          ['Preview Mode', '当前页面先承载独立路由、返回链路和演示入口'],
-          ['Real Backend Mode', '后续同一路径由 controller/service/mapper/entity 实现'],
-          ['数据隔离', '真实接口必须追加 tenant_id，供应商门户追加 supplier_id'],
-          ['模块边界', 'SRM 页面不得直接耦合 WMS/MES/OA 业务代码']
-        ])}
-      </section>
+      </div>
     </div>
   `);
-}
-
-function withSrmListActions(content, basePath, actions) {
-  const labels = {
-    create: '新增',
-    edit: '编辑样例',
-    detail: '详情样例',
-    audit: '审核样例',
-    publish: '发布样例',
-    submit: '提交样例',
-    confirm: '确认样例'
-  };
-
-  return `
-    ${content}
-    <section class="section-block">
-      <div class="section-title">
-        <h3>独立页面入口</h3>
-        <span>列表 / 表单 / 详情</span>
-      </div>
-      <div class="action-row">
-        ${actions.map((action) => {
-          const target = action === 'create' ? `${basePath}/create` : `${basePath}/${action}/DEMO-001`;
-          return `<button class="ghost-button" data-route="${target}">${labels[action] || action}</button>`;
-        }).join('')}
-      </div>
-    </section>
-  `;
 }
 
 function countMenuLeaves(items) {
@@ -635,6 +612,15 @@ function table(headers, rows) {
           ${rows.length ? rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">暂无数据</td></tr>`}
         </tbody>
       </table>
+    </div>
+  `;
+}
+
+function field(label, value) {
+  return `
+    <div class="detail-field">
+      <span>${label}</span>
+      <strong>${value || '-'}</strong>
     </div>
   `;
 }
