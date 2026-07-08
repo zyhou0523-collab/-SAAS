@@ -1,0 +1,49 @@
+package com.supplychain.saas.module.srm.vo;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record PurchaseOrderVO(
+    String purchaseOrderId,
+    String tenantId,
+    String poNo,
+    String sourceType,
+    String sourceInquiryId,
+    String sourceQuotationId,
+    String sourcePriceCompareId,
+    String supplierId,
+    String supplierCode,
+    String supplierName,
+    String poStatus,
+    String poStatusName,
+    String confirmStatus,
+    String confirmStatusName,
+    String integrationStatus,
+    String integrationStatusName,
+    LocalDate orderDate,
+    LocalDate requiredDeliveryDate,
+    String currency,
+    String targetPlantId,
+    String targetPlantCode,
+    String targetPlantName,
+    String targetWarehouseId,
+    String targetWarehouseCode,
+    String targetWarehouseName,
+    String receiveAddress,
+    String owner,
+    BigDecimal totalUntaxedAmount,
+    BigDecimal totalTaxAmount,
+    BigDecimal totalTaxIncludedAmount,
+    String createBy,
+    LocalDateTime createTime,
+    String updateBy,
+    LocalDateTime updateTime,
+    String remark,
+    List<PurchaseOrderLineVO> lines,
+    List<OrderConfirmVO> confirmRecords,
+    List<OrderChangeRecordVO> changeRecords,
+    List<PurchaseOrderEventVO> events
+) {
+}

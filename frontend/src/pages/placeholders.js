@@ -27,6 +27,11 @@ import {
 } from '../mock/foundation-data.js';
 import { renderSrmDashboard } from '../views/srm/dashboard.js';
 import {
+  renderOrderChangeRecordPage,
+  renderOrderConfirmPage,
+  renderPurchaseOrderPage
+} from '../views/srm/purchase-orders.js';
+import {
   renderSupplierAdmissionPage,
   renderSupplierProfilePage,
   renderSupplierQualificationPage,
@@ -150,6 +155,15 @@ export function renderPage(route, session) {
   }
   if (route.path === '/srm/sourcing/price-compare') {
     return renderPriceComparePage(session);
+  }
+  if (route.path === '/srm/purchase/orders') {
+    return renderPurchaseOrderPage(session);
+  }
+  if (route.path === '/srm/purchase/confirms') {
+    return renderOrderConfirmPage(session);
+  }
+  if (route.path === '/srm/purchase/change-records') {
+    return renderOrderChangeRecordPage(session);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);

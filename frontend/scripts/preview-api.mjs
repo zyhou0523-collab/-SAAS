@@ -62,6 +62,24 @@ import {
   updateInquiry,
   withdrawQuotation
 } from '../src/mock/srm/sourcing-data.js';
+import {
+  cancelPurchaseOrder,
+  closePurchaseOrder,
+  confirmPurchaseOrder,
+  createPurchaseOrder,
+  emitPurchaseOrderEvent,
+  getOrderConfirmDetail,
+  getPurchaseOrderDetail,
+  getPurchaseOrderSource,
+  listConfirmRecords,
+  listOrderConfirms,
+  listPurchaseOrderEvents,
+  listPurchaseOrderIntegrationRecords,
+  listPurchaseOrders,
+  publishPurchaseOrder,
+  rejectPurchaseOrder,
+  updatePurchaseOrder
+} from '../src/mock/srm/purchase-order-data.js';
 
 const port = Number(process.env.API_PORT || 8080);
 const host = process.env.API_HOST || '127.0.0.1';
@@ -382,6 +400,80 @@ async function route(request, requestUrl) {
     if (request.method === 'POST' && action === 'recommend') {
       return ok(recommendPrice(compareContext, inquiryId, await readJson(request)));
     }
+  }
+
+  if (pathName === '/api/srm/purchase-orders') {
+    if (request.method === 'GET') {
+      return ok(listPurchaseOrders(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+    if (request.method === 'POST') {
+      return ok(createPurchaseOrder(srmContext(context), await readJson(request)));
+    }
+  }
+
+  if (pathName === '/api/srm/order-confirms') {
+    if (request.method === 'GET') {
+      return ok(listOrderConfirms(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())));
+    }
+  }
+
+  const orderConfirmMatch = pathName.match(/^\/api\/srm\/order-confirms\/([^/]+)$/);
+  if (orderConfirmMatch) {
+    const confirmId = decodeURIComponent(orderConfirmMatch[1]);
+    if (request.method === 'GET') {
+      const detail = getOrderConfirmDetail(srmContext(context), confirmId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Order confirm not found') };
+    }
+  }
+
+  const purchaseOrderMatch = pathName.match(/^\/api\/srm\/purchase-orders\/([^/]+)(?:\/([^/]+))?$/);
+  if (purchaseOrderMatch) {
+    const purchaseOrderId = decodeURIComponent(purchaseOrderMatch[1]);
+    const action = purchaseOrderMatch[2] || '';
+    const purchaseOrderContext = srmContext(context);
+
+    if (request.method === 'GET' && !action) {
+      const detail = getPurchaseOrderDetail(purchaseOrderContext, purchaseOrderId);
+      return detail ? ok(detail) : { status: 404, body: fail(404, 'Purchase order not found') };
+    }
+    if (request.method === 'PUT' && !action) {
+      return ok(updatePurchaseOrder(purchaseOrderContext, purchaseOrderId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'publish') {
+      return ok(publishPurchaseOrder(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'POST' && action === 'cancel') {
+      return ok(cancelPurchaseOrder(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'POST' && action === 'close') {
+      return ok(closePurchaseOrder(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'GET' && action === 'source') {
+      return ok(getPurchaseOrderSource(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'GET' && action === 'integration-records') {
+      return ok(listPurchaseOrderIntegrationRecords(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'POST' && action === 'confirm') {
+      return ok(confirmPurchaseOrder(purchaseOrderContext, purchaseOrderId, await readJson(request)));
+    }
+    if (request.method === 'POST' && action === 'reject') {
+      return ok(rejectPurchaseOrder(purchaseOrderContext, purchaseOrderId, await readJson(request)));
+    }
+    if (request.method === 'GET' && action === 'confirm-records') {
+      return ok(listConfirmRecords(purchaseOrderContext, purchaseOrderId));
+    }
+    if (request.method === 'POST' && action === 'emit-event') {
+      return ok(emitPurchaseOrderEvent(purchaseOrderContext, purchaseOrderId, await readJson(request)));
+    }
+    if (request.method === 'GET' && action === 'events') {
+      return ok(listPurchaseOrderEvents(purchaseOrderContext, purchaseOrderId));
+    }
+  }
+
+  const purchaseOrderEventMatch = pathName.match(/^\/api\/srm\/purchase-order-events\/([^/]+)$/);
+  if (purchaseOrderEventMatch && request.method === 'GET') {
+    return ok(listPurchaseOrderEvents(srmContext(context), decodeURIComponent(purchaseOrderEventMatch[1])));
   }
 
   if (request.method === 'GET' && pathName === '/api/srm/dashboard/summary') {
