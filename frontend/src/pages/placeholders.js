@@ -125,7 +125,7 @@ export function renderDashboard(session, visibleMenus) {
       ${metricCard('可见租户', tenantCount, isSuperAdmin(session.user) ? '平台管理员可查看全部租户' : '已自动限定为当前租户')}
       ${metricCard('可见用户', userCount, '用户、组织、角色按 tenant_id 隔离')}
       ${metricCard('授权模块', session.authorizedModules.length, moduleNames)}
-      ${metricCard('可见菜单', visibleMenus.reduce((sum, menu) => sum + menu.children.length, 1), '由角色权限和模块授权共同决定')}
+      ${metricCard('可见菜单', countMenuLeaves(visibleMenus) + 1, '由角色权限和模块授权共同决定')}
     </section>
     <section class="section-block">
       <div class="section-title">
@@ -142,56 +142,63 @@ export function renderDashboard(session, visibleMenus) {
 }
 
 export function renderPage(route, session) {
-  if (route.path === '/srm/dashboard') {
+  const path = route.canonicalPath || route.path;
+
+  const splitPage = renderSrmSplitPage(route, session);
+  if (splitPage) {
+    return splitPage;
+  }
+
+  if (path === '/srm/dashboard') {
     return renderSrmDashboard(session);
   }
-  if (route.path === '/srm/supplier/profile') {
-    return renderSupplierProfilePage(session);
+  if (path === '/srm/suppliers/list') {
+    return withSrmListActions(renderSupplierProfilePage(session), '/srm/suppliers', ['create', 'detail', 'edit']);
   }
-  if (route.path === '/srm/supplier/admission') {
-    return renderSupplierAdmissionPage(session);
+  if (path === '/srm/supplier-admission/list') {
+    return withSrmListActions(renderSupplierAdmissionPage(session), '/srm/supplier-admission', ['detail', 'audit']);
   }
-  if (route.path === '/srm/supplier/qualification') {
-    return renderSupplierQualificationPage(session);
+  if (path === '/srm/supplier-qualifications/list') {
+    return withSrmListActions(renderSupplierQualificationPage(session), '/srm/supplier-qualifications', ['detail', 'edit']);
   }
-  if (route.path === '/srm/supplier/users') {
-    return renderSupplierUserBindingPage(session);
+  if (path === '/srm/supplier-users/list') {
+    return withSrmListActions(renderSupplierUserBindingPage(session), '/srm/supplier-users', ['detail', 'edit']);
   }
-  if (route.path === '/srm/sourcing/inquiries') {
-    return renderInquiryListPage(session);
+  if (path === '/srm/inquiries/list') {
+    return withSrmListActions(renderInquiryListPage(session), '/srm/inquiries', ['create', 'detail', 'edit', 'publish']);
   }
-  if (route.path === '/srm/sourcing/quotations') {
-    return renderQuotationListPage(session);
+  if (path === '/srm/quotations/list') {
+    return withSrmListActions(renderQuotationListPage(session), '/srm/quotations', ['detail', 'submit']);
   }
-  if (route.path === '/srm/sourcing/price-compare') {
-    return renderPriceComparePage(session);
+  if (path === '/srm/price-compare/list') {
+    return withSrmListActions(renderPriceComparePage(session), '/srm/price-compare', ['detail']);
   }
-  if (route.path === '/srm/purchase/orders') {
-    return renderPurchaseOrderPage(session);
+  if (path === '/srm/purchase-orders/list') {
+    return withSrmListActions(renderPurchaseOrderPage(session), '/srm/purchase-orders', ['create', 'detail', 'edit', 'confirm']);
   }
-  if (route.path === '/srm/purchase/confirms') {
-    return renderOrderConfirmPage(session);
+  if (path === '/srm/order-confirms/list') {
+    return withSrmListActions(renderOrderConfirmPage(session), '/srm/order-confirms', ['detail']);
   }
-  if (route.path === '/srm/purchase/change-records') {
-    return renderOrderChangeRecordPage(session);
+  if (path === '/srm/order-change-records/list') {
+    return withSrmListActions(renderOrderChangeRecordPage(session), '/srm/order-change-records', ['detail']);
   }
-  if (route.path === '/srm/delivery/notices') {
-    return renderDeliveryNoticePage(session);
+  if (path === '/srm/delivery-notices/list') {
+    return withSrmListActions(renderDeliveryNoticePage(session), '/srm/delivery-notices', ['create', 'detail', 'edit']);
   }
-  if (route.path === '/srm/delivery/integration-records' || route.path === '/srm/delivery/wms-sync') {
-    return renderDeliveryIntegrationPage(session);
+  if (path === '/srm/delivery-integration-records/list') {
+    return withSrmListActions(renderDeliveryIntegrationPage(session), '/srm/delivery-integration-records', ['detail']);
   }
-  if (route.path === '/srm/fulfillment/results' || route.path === '/srm/receipt/results') {
-    return renderFulfillmentResultPage(session);
+  if (path === '/srm/fulfillment-results/list') {
+    return withSrmListActions(renderFulfillmentResultPage(session), '/srm/fulfillment-results', ['create', 'detail']);
   }
-  if (route.path === '/srm/fulfillment/exceptions' || route.path === '/srm/receipt/exceptions') {
-    return renderFulfillmentExceptionPage(session);
+  if (path === '/srm/fulfillment-exceptions/list') {
+    return withSrmListActions(renderFulfillmentExceptionPage(session), '/srm/fulfillment-exceptions', ['detail']);
   }
-  if (route.path === '/srm/settlement/reconciliations') {
-    return renderReconciliationPage(session);
+  if (path === '/srm/reconciliations/list') {
+    return withSrmListActions(renderReconciliationPage(session), '/srm/reconciliations', ['create', 'detail', 'confirm']);
   }
-  if (route.path === '/srm/settlement/invoices') {
-    return renderInvoicePage(session);
+  if (path === '/srm/invoices/list') {
+    return withSrmListActions(renderInvoicePage(session), '/srm/invoices', ['create', 'detail', 'edit']);
   }
   if (route.path === '/tenant/list') {
     return renderTenants(session);
@@ -202,10 +209,10 @@ export function renderPage(route, session) {
   if (route.path === '/tenant/modules') {
     return renderModuleGrants(session);
   }
-  if (route.path === '/settings/users') {
+  if (route.path === '/settings/users' || route.path === '/settings/organizations') {
     return renderUsersAndOrganizations(session);
   }
-  if (route.path === '/settings/roles') {
+  if (route.path === '/settings/roles' || route.path === '/settings/menus') {
     return renderRoles(session);
   }
   if (route.path === '/settings/dictionaries') {
@@ -220,7 +227,7 @@ export function renderPage(route, session) {
   if (route.path === '/settings/messages') {
     return renderMessages(session);
   }
-  if (route.path === '/settings/logs' || route.path === '/integration/logs') {
+  if (route.path === '/settings/logs' || route.path === '/integration/logs' || route.path === '/settings/login-logs') {
     return renderLogs(session);
   }
   if (route.path === '/mdm/materials') {
@@ -232,13 +239,95 @@ export function renderPage(route, session) {
   if (route.path === '/mdm/customers') {
     return renderMdmCustomers(session);
   }
-  if (route.path === '/mdm/warehouses') {
+  if (['/mdm/warehouses', '/mdm/plants', '/mdm/areas', '/mdm/locations'].includes(route.path)) {
     return renderMdmWarehouses(session);
   }
-  if (route.path === '/mdm/rules') {
+  if (['/mdm/units', '/mdm/barcode-rules', '/mdm/sn-rules', '/mdm/batch-rules'].includes(route.path)) {
     return renderMdmRules(session);
   }
   return renderPlaceholder(route, session);
+}
+
+function renderSrmSplitPage(route, session) {
+  if (!route.listPath || !route.pageMode || !route.path.startsWith('/srm/')) {
+    return null;
+  }
+
+  const modeLabels = {
+    create: '新增',
+    edit: '编辑',
+    detail: '详情',
+    audit: '审核',
+    publish: '发布',
+    submit: '提交',
+    confirm: '确认'
+  };
+  const modeLabel = modeLabels[route.pageMode] || route.pageMode;
+  const businessId = route.params?.id || route.params?.inquiryId || '自动生成';
+
+  return pageShell(route.title, `SRM ${modeLabel}页面已从列表入口拆分，继续复用当前 Preview Mode mock 数据和真实后端接口契约。`, `
+    <div class="action-row">
+      <button class="ghost-button" data-route="${route.listPath}">返回列表</button>
+    </div>
+    <div class="split-grid">
+      <section>
+        <h3>页面上下文</h3>
+        ${table(['项目', '内容'], [
+          ['当前租户', session.user.tenantCode || 'PLATFORM'],
+          ['页面类型', modeLabel],
+          ['业务标识', businessId],
+          ['所属路由', route.pattern || route.path],
+          ['返回列表', route.listPath]
+        ])}
+      </section>
+      <section>
+        <h3>双轨交付约束</h3>
+        ${table(['模式', '落点'], [
+          ['Preview Mode', '当前页面先承载独立路由、返回链路和演示入口'],
+          ['Real Backend Mode', '后续同一路径由 controller/service/mapper/entity 实现'],
+          ['数据隔离', '真实接口必须追加 tenant_id，供应商门户追加 supplier_id'],
+          ['模块边界', 'SRM 页面不得直接耦合 WMS/MES/OA 业务代码']
+        ])}
+      </section>
+    </div>
+  `);
+}
+
+function withSrmListActions(content, basePath, actions) {
+  const labels = {
+    create: '新增',
+    edit: '编辑样例',
+    detail: '详情样例',
+    audit: '审核样例',
+    publish: '发布样例',
+    submit: '提交样例',
+    confirm: '确认样例'
+  };
+
+  return `
+    ${content}
+    <section class="section-block">
+      <div class="section-title">
+        <h3>独立页面入口</h3>
+        <span>列表 / 表单 / 详情</span>
+      </div>
+      <div class="action-row">
+        ${actions.map((action) => {
+          const target = action === 'create' ? `${basePath}/create` : `${basePath}/${action}/DEMO-001`;
+          return `<button class="ghost-button" data-route="${target}">${labels[action] || action}</button>`;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function countMenuLeaves(items) {
+  return items.reduce((sum, item) => {
+    if (item.children?.length) {
+      return sum + countMenuLeaves(item.children);
+    }
+    return sum + 1;
+  }, 0);
 }
 
 function renderTenants(session) {

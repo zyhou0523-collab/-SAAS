@@ -259,11 +259,11 @@ h3 {
 
 .menu-title,
 .menu-link,
-.submenu-link {
+.submenu-link,
+.submenu-group-title {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 40px;
   border: 0;
   border-radius: 8px;
   color: inherit;
@@ -273,15 +273,52 @@ h3 {
 
 .menu-title,
 .menu-link {
+  min-height: 40px;
   gap: 10px;
   padding: 7px 8px;
   font-weight: 700;
 }
 
+.submenu-list {
+  display: grid;
+  gap: 3px;
+}
+
+.submenu-group {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.submenu-group-title {
+  min-height: 30px;
+  padding: 5px 8px 5px 28px;
+  color: rgba(238, 247, 241, 0.62);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.submenu-group.open > .submenu-group-title {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .submenu-link {
+  min-height: 34px;
   margin-top: 4px;
   padding: 7px 12px 7px 52px;
   color: rgba(238, 247, 241, 0.78);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.submenu-link.depth-3 {
+  padding-left: 42px;
+}
+
+.submenu-link.depth-4 {
+  padding-left: 56px;
+  font-size: 12px;
 }
 
 .menu-link:hover,
@@ -744,6 +781,15 @@ td {
 
   .submenu-link {
     padding-left: 12px;
+  }
+
+  .submenu-group-title {
+    padding-left: 12px;
+  }
+
+  .submenu-link.depth-3,
+  .submenu-link.depth-4 {
+    padding-left: 16px;
   }
 
   .page-head {

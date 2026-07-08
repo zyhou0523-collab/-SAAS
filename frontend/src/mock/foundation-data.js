@@ -230,13 +230,7 @@ export function getAuthorizedModules(tenantId, superAdmin = false) {
 
 export function getVisibleMenusForSession(session, menuTree) {
   return menuTree
-    .map((menu) => {
-      if (!canAccessMenu(session, menu)) {
-        return null;
-      }
-      const children = menu.children.filter((child) => canAccessRoute(session, { ...child, moduleCode: menu.moduleCode, requiredRoles: child.requiredRoles || menu.requiredRoles }));
-      return children.length ? { ...menu, children } : null;
-    })
+    .map((menu) => filterVisibleMenuNode(session, menu))
     .filter(Boolean);
 }
 
@@ -252,6 +246,43 @@ export function canAccessMenu(session, menu) {
     return false;
   }
   return hasRole(session, menu.requiredRoles) && hasModule(session, menu.moduleCode);
+}
+
+function filterVisibleMenuNode(session, node, inherited = {}) {
+  const context = {
+    moduleCode: node.moduleCode || inherited.moduleCode,
+    requiredRoles: node.requiredRoles || inherited.requiredRoles,
+    permissions: node.permissions || inherited.permissions
+  };
+
+  if (node.children?.length) {
+    if (!canAccessMenu(session, context)) {
+      return null;
+    }
+
+    const children = node.children
+      .map((child) => filterVisibleMenuNode(session, child, context))
+      .filter(Boolean);
+
+    return children.length
+      ? {
+          ...node,
+          moduleCode: context.moduleCode,
+          requiredRoles: context.requiredRoles,
+          permissions: context.permissions,
+          children
+        }
+      : null;
+  }
+
+  const route = {
+    ...node,
+    moduleCode: context.moduleCode,
+    requiredRoles: context.requiredRoles,
+    permissions: context.permissions
+  };
+
+  return canAccessRoute(session, route) ? route : null;
 }
 
 export function tenantRows(session, rows) {

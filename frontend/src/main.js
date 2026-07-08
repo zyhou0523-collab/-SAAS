@@ -46,7 +46,7 @@ function navigate(path) {
   window.location.hash = path;
 }
 
-function renderSidebar(currentPath, visibleMenus) {
+function renderSidebar(activePath, visibleMenus) {
   return `
     <aside class="sidebar">
       <div class="brand">
@@ -57,26 +57,54 @@ function renderSidebar(currentPath, visibleMenus) {
         </div>
       </div>
       <nav class="menu">
-        <button class="menu-link ${currentPath === '/dashboard' ? 'active' : ''}" data-route="/dashboard">
+        <button class="menu-link ${activePath === '/dashboard' ? 'active' : ''}" data-route="/dashboard">
           <span class="menu-badge">HO</span>
           <span>平台首页</span>
         </button>
-        ${visibleMenus.map((menu) => `
-          <section class="menu-group">
-            <div class="menu-title">
-              <span class="menu-badge">${menu.badge}</span>
-              <span>${menu.title}</span>
-            </div>
-            ${menu.children.map((child) => `
-              <button class="submenu-link ${currentPath === child.path ? 'active' : ''}" data-route="${child.path}">
-                ${child.title}
-              </button>
-            `).join('')}
-          </section>
-        `).join('')}
+        ${visibleMenus.map((menu) => renderMenuSection(menu, activePath)).join('')}
       </nav>
     </aside>
   `;
+}
+
+function renderMenuSection(menu, activePath) {
+  return `
+    <section class="menu-group ${hasActiveDescendant(menu, activePath) ? 'open' : ''}">
+      <div class="menu-title">
+        <span class="menu-badge">${menu.badge}</span>
+        <span>${menu.title}</span>
+      </div>
+      <div class="submenu-list depth-1">
+        ${menu.children.map((child) => renderMenuNode(child, activePath, 2)).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderMenuNode(node, activePath, depth) {
+  if (node.children?.length) {
+    return `
+      <div class="submenu-group depth-${depth} ${hasActiveDescendant(node, activePath) ? 'open' : ''}">
+        <div class="submenu-group-title">${node.title}</div>
+        <div class="submenu-list depth-${depth + 1}">
+          ${node.children.map((child) => renderMenuNode(child, activePath, depth + 1)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <button class="submenu-link depth-${depth} ${activePath === node.path ? 'active' : ''}" data-route="${node.path}">
+      ${node.title}
+    </button>
+  `;
+}
+
+function hasActiveDescendant(node, activePath) {
+  if (node.path) {
+    return node.path === activePath;
+  }
+  return Boolean(node.children?.some((child) => hasActiveDescendant(child, activePath)));
 }
 
 function renderShell(session) {
@@ -90,13 +118,14 @@ function renderShell(session) {
   }
 
   const currentPath = route.path;
+  const activePath = route.listPath || route.canonicalPath || route.path;
   const content = currentPath === '/dashboard'
     ? renderDashboard(session, visibleMenus)
     : renderPage(route, session);
 
   app.innerHTML = `
     <div class="app-shell">
-      ${renderSidebar(currentPath, visibleMenus)}
+      ${renderSidebar(activePath, visibleMenus)}
       <main class="main-area">
         <header class="topbar">
           <div>
