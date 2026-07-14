@@ -97,7 +97,7 @@ export function listFulfillmentResults(context, filters = {}) {
       item.supplierName,
       item.sourceBusinessNo
     ].some((value) => String(value || '').toLowerCase().includes(keyword)))
-    .map(enrichFulfillmentResult);
+    .map((item) => enrichFulfillmentResult(item));
 }
 
 export function getFulfillmentResultDetail(context, fulfillmentResultId) {
@@ -202,7 +202,7 @@ export function listReconciliations(context, filters = {}) {
       item.purchaseOrderNos,
       item.deliveryNoticeNos
     ].some((value) => String(value || '').toLowerCase().includes(keyword)))
-    .map(enrichReconciliation);
+    .map((item) => enrichReconciliation(item));
 }
 
 export function getReconciliationDetail(context, reconciliationId) {
@@ -267,7 +267,7 @@ export function listInvoices(context, filters = {}) {
       item.supplierCode,
       item.supplierName
     ].some((value) => String(value || '').toLowerCase().includes(keyword)))
-    .map(enrichInvoice);
+    .map((item) => enrichInvoice(item));
 }
 
 export function getInvoiceDetail(context, invoiceId) {
@@ -647,7 +647,9 @@ function enrichFulfillmentResult(result, withChildren = false) {
 
 function enrichReconciliation(reconciliation, withChildren = false) {
   const lines = srmReconciliationLines.filter((line) => line.reconciliationId === reconciliation.reconciliationId);
-  const invoices = srmInvoices.filter((invoice) => invoice.reconciliationId === reconciliation.reconciliationId).map(enrichInvoice);
+  const invoices = srmInvoices
+    .filter((invoice) => invoice.reconciliationId === reconciliation.reconciliationId)
+    .map((invoice) => enrichInvoice(invoice));
   return {
     ...reconciliation,
     reconciliationStatusName: reconciliationStatusLabels[reconciliation.reconciliationStatus] || reconciliation.reconciliationStatus,
@@ -663,7 +665,7 @@ function enrichInvoice(invoice, withChildren = false) {
   return {
     ...invoice,
     invoiceStatusName: invoiceStatusLabels[invoice.invoiceStatus] || invoice.invoiceStatus,
-    reconciliation: withChildren && reconciliation ? enrichReconciliation(reconciliation, true) : null
+    reconciliation: withChildren && reconciliation ? enrichReconciliation(reconciliation, false) : null
   };
 }
 
