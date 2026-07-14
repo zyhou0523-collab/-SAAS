@@ -479,6 +479,12 @@ async function route(request, requestUrl) {
     }
   }
 
+  if (request.method === 'GET' && pathName === '/api/srm/price-compare') {
+    const rows = listInquiries(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries()))
+      .filter((item) => !['DRAFT', 'CANCELLED'].includes(item.inquiryStatus));
+    return ok(pageResult(rows, requestUrl));
+  }
+
   const priceCompareMatch = pathName.match(/^\/api\/srm\/price-compare\/([^/]+)(?:\/([^/]+))?$/);
   if (priceCompareMatch) {
     const inquiryId = decodeURIComponent(priceCompareMatch[1]);
