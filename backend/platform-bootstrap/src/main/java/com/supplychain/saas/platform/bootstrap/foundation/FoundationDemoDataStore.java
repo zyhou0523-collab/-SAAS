@@ -442,10 +442,12 @@ public class FoundationDemoDataStore {
         addUser("U-A-BUYER", "T10001", "ALPHA", "alpha_buyer", "Alpha 采购员", "BUSINESS_USER", "ORG-A-PURCHASE", List.of("BUYER"), "ORG_AND_CHILD", 3, "admin123");
         addUser("U-A-WH", "T10001", "ALPHA", "alpha_warehouse", "Alpha 仓管员", "BUSINESS_USER", "ORG-A-WAREHOUSE", List.of("WAREHOUSE"), "ORG_AND_CHILD", 4, "admin123");
         addUser("U-A-SUP", "T10001", "ALPHA", "alpha_supplier", "Alpha 供应商用户", "SUPPLIER_USER", "ORG-A-SUPPLIER", List.of("SUPPLIER"), "SELF", 5, "admin123");
-        addUser("U-B-ADMIN", "T10002", "BETA", "beta_admin", "Beta 租户管理员", "TENANT_ADMIN", "ORG-B-HQ", List.of("TENANT_ADMIN"), "TENANT", 6, "admin123");
-        addUser("U-B-BUYER", "T10002", "BETA", "beta_buyer", "Beta 采购员", "BUSINESS_USER", "ORG-B-PURCHASE", List.of("BUYER"), "ORG_AND_CHILD", 7, "admin123");
-        addUser("U-B-WH", "T10002", "BETA", "beta_warehouse", "Beta 仓管员", "BUSINESS_USER", "ORG-B-WAREHOUSE", List.of("WAREHOUSE"), "ORG_AND_CHILD", 8, "admin123");
-        addUser("U-B-SUP", "T10002", "BETA", "beta_supplier", "Beta 供应商用户", "SUPPLIER_USER", "ORG-B-SUPPLIER", List.of("SUPPLIER"), "SELF", 9, "admin123");
+        addUser("U-A-SUP-QA", "T10001", "ALPHA", "alpha_supplier_qc", "Alpha 供应商质检用户", "SUPPLIER_USER", "ORG-A-SUPPLIER", List.of("SUPPLIER"), "SELF", 6, "admin123");
+        addUser("U-B-ADMIN", "T10002", "BETA", "beta_admin", "Beta 租户管理员", "TENANT_ADMIN", "ORG-B-HQ", List.of("TENANT_ADMIN"), "TENANT", 7, "admin123");
+        addUser("U-B-BUYER", "T10002", "BETA", "beta_buyer", "Beta 采购员", "BUSINESS_USER", "ORG-B-PURCHASE", List.of("BUYER"), "ORG_AND_CHILD", 8, "admin123");
+        addUser("U-B-WH", "T10002", "BETA", "beta_warehouse", "Beta 仓管员", "BUSINESS_USER", "ORG-B-WAREHOUSE", List.of("WAREHOUSE"), "ORG_AND_CHILD", 9, "admin123");
+        addUser("U-B-SUP", "T10002", "BETA", "beta_supplier", "Beta 供应商用户", "SUPPLIER_USER", "ORG-B-SUPPLIER", List.of("SUPPLIER"), "SELF", 10, "admin123");
+        addUser("U-B-SUP-QA", "T10002", "BETA", "beta_supplier_qc", "Beta 供应商质检用户", "SUPPLIER_USER", "ORG-B-SUPPLIER", List.of("SUPPLIER"), "SELF", 11, "admin123");
     }
 
     private void seedTenantSecurity(String tenantId, String tenantCode, String tenantLabel) {

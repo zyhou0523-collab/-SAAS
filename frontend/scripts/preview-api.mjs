@@ -41,6 +41,7 @@ import {
   listSupplierContacts,
   listSupplierQualifications,
   listSupplierUsers,
+  supplierIdsForContext,
   rejectAdmission,
   saveSupplierProfile,
   submitAdmission
@@ -229,6 +230,10 @@ async function route(request, requestUrl) {
     return ok(moduleCatalog);
   }
 
+  if (request.method === 'GET' && pathName === '/api/platform/modules/current-tenant') {
+    return ok(context.tenantId ? moduleGrantsForTenant(context.tenantId) : []);
+  }
+
   if (request.method === 'GET' && pathName === '/api/platform/tenant-module-grants') {
     return ok(scopeRows(tenantModuleGrants, context, true));
   }
@@ -296,6 +301,58 @@ async function route(request, requestUrl) {
 
   if (request.method === 'GET' && Object.hasOwn(mdmSources, pathName)) {
     return ok(scopeRows(mdmSources[pathName], context, true));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/module-license/current') {
+    return ok(srmModuleLicense(context));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/module-license/features') {
+    return ok(srmFeaturePermissions(context));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/dashboard') {
+    return ok(srmSupplierPortalDashboard(context));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/profile') {
+    return ok(srmSupplierPortalProfile(context));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/todos') {
+    return ok(pageResult(srmSupplierPortalTodos(context), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/inquiries') {
+    return ok(pageResult(listInquiries(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/quotations') {
+    return ok(pageResult(listQuotations(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/purchase-orders') {
+    return ok(pageResult(listPurchaseOrders(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/delivery-notices') {
+    return ok(pageResult(listDeliveryNotices(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/fulfillment-results') {
+    return ok(pageResult(listFulfillmentResults(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/reconciliations') {
+    return ok(pageResult(listReconciliations(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/invoices') {
+    return ok(pageResult(listInvoices(srmContext(context), Object.fromEntries(requestUrl.searchParams.entries())), requestUrl));
+  }
+
+  if (request.method === 'GET' && pathName === '/api/srm/supplier-portal/qualifications') {
+    return ok(pageResult(srmSupplierPortalQualifications(context), requestUrl));
   }
 
   if (pathName === '/api/srm/suppliers') {
@@ -684,6 +741,191 @@ async function route(request, requestUrl) {
   }
 
   return { status: 404, body: fail(404, `Preview API route not found: ${pathName}`) };
+}
+
+function srmSupplierPortalDashboard(context) {
+  const scoped = srmContext(context);
+  const inquiries = listInquiries(scoped);
+  const quotations = listQuotations(scoped);
+  const orders = listPurchaseOrders(scoped);
+  const deliveries = listDeliveryNotices(scoped);
+  const fulfillments = listFulfillmentResults(scoped);
+  const reconciliations = listReconciliations(scoped);
+  const invoices = listInvoices(scoped);
+  const suppliers = listSrmSuppliers(scoped);
+
+  return {
+    tenantId: context.tenantId || '',
+    supplierIds: supplierIdsForContext(scoped),
+    supplierNames: suppliers.map((item) => item.supplierName),
+    pendingInquiryQuoteCount: inquiries.filter((item) => ['PUBLISHED', 'QUOTING'].includes(item.inquiryStatus)).length,
+    pendingOrderConfirmCount: orders.filter((item) => item.confirmStatus === 'PENDING' || item.poStatus === 'SUPPLIER_CONFIRMING').length,
+    pendingDeliveryNoticeCount: orders.filter((item) => ['CONFIRMED', 'DELIVERING'].includes(item.poStatus)).length,
+    pendingFulfillmentFeedbackCount: deliveries.filter((item) => ['SUBMITTED', 'SYNCING_WMS', 'SYNCED_WMS'].includes(item.deliveryStatus)).length,
+    pendingReconciliationConfirmCount: reconciliations.filter((item) => item.reconciliationStatus === 'PENDING_SUPPLIER_CONFIRM').length,
+    pendingInvoiceRegisterCount: reconciliations.filter((item) => ['CONFIRMED', 'INVOICED'].includes(item.reconciliationStatus)).length,
+    activeOrderCount: orders.filter((item) => !['CLOSED', 'CANCELLED'].includes(item.poStatus)).length,
+    exceptionCount: fulfillments.filter((item) => item.fulfillmentStatus === 'EXCEPTION' || Number(item.exceptionQty || item.totalExceptionQty || 0) > 0).length,
+    recentTodos: srmSupplierPortalTodos(context).slice(0, 8),
+    recentActivities: [
+      ...orders.slice(0, 2).map((item) => portalActivity('ORDER', '采购订单更新', item.poNo, item.poStatus, item.updateTime || item.createTime, '/srm/portal/my-orders')),
+      ...deliveries.slice(0, 2).map((item) => portalActivity('DELIVERY', '送货通知更新', item.deliveryNoticeNo, item.deliveryStatus, item.updateTime || item.createTime, '/srm/portal/my-deliveries')),
+      ...reconciliations.slice(0, 2).map((item) => portalActivity('RECONCILIATION', '对账单更新', item.reconciliationNo, item.reconciliationStatus, item.createTime, '/srm/portal/my-reconciliations')),
+      ...invoices.slice(0, 2).map((item) => portalActivity('INVOICE', '发票登记更新', item.invoiceNo, item.invoiceStatus, item.createTime, '/srm/portal/my-invoices'))
+    ].slice(0, 8),
+    orderProgress: orders.slice(0, 5),
+    reconciliationStatus: reconciliations.slice(0, 5),
+    quotationCount: quotations.length
+  };
+}
+
+function srmSupplierPortalTodos(context) {
+  const scoped = srmContext(context);
+  return [
+    ...listInquiries(scoped)
+      .filter((item) => ['PUBLISHED', 'QUOTING'].includes(item.inquiryStatus))
+      .map((item) => portalTodo('INQUIRY_QUOTE', '待报价询价', item.inquiryNo, item.inquiryTitle, item.inquiryStatus, item.quoteDeadline, '/srm/portal/my-inquiries')),
+    ...listPurchaseOrders(scoped)
+      .filter((item) => item.confirmStatus === 'PENDING' || item.poStatus === 'SUPPLIER_CONFIRMING')
+      .map((item) => portalTodo('ORDER_CONFIRM', '待确认采购订单', item.poNo, item.supplierName, item.confirmStatus, item.requiredDeliveryDate, '/srm/portal/my-orders')),
+    ...listDeliveryNotices(scoped)
+      .filter((item) => ['SUBMITTED', 'SYNCING_WMS'].includes(item.deliveryStatus))
+      .map((item) => portalTodo('DELIVERY_TRACK', '待跟进入厂送货', item.deliveryNoticeNo, item.purchaseOrderNo, item.deliveryStatus, item.expectedArrivalDate, '/srm/portal/my-deliveries')),
+    ...listReconciliations(scoped)
+      .filter((item) => item.reconciliationStatus === 'PENDING_SUPPLIER_CONFIRM')
+      .map((item) => portalTodo('RECONCILIATION_CONFIRM', '待确认对账单', item.reconciliationNo, item.purchaseOrderNos, item.reconciliationStatus, item.createTime, '/srm/portal/my-reconciliations'))
+  ];
+}
+
+function srmSupplierPortalProfile(context) {
+  const scoped = srmContext(context);
+  const suppliers = listSrmSuppliers(scoped);
+  const primary = suppliers[0] || {};
+  return {
+    tenantId: context.tenantId || '',
+    userId: users.find((item) => item.username === context.username)?.userId || '',
+    username: context.username || '',
+    displayName: users.find((item) => item.username === context.username)?.displayName || context.username || '',
+    supplierIds: suppliers.map((item) => item.supplierId),
+    supplierNames: suppliers.map((item) => item.supplierName),
+    primarySupplierId: primary.supplierId || '',
+    primarySupplierCode: primary.supplierCode || '',
+    primarySupplierName: primary.supplierName || '',
+    cooperationStatus: primary.cooperationStatus || '',
+    qualificationStatus: primary.qualificationStatus || ''
+  };
+}
+
+function srmSupplierPortalQualifications(context) {
+  const scoped = srmContext(context);
+  return listSrmSuppliers(scoped).flatMap((supplier) => listSupplierQualifications(scoped, supplier.supplierId).map((item) => ({
+    ...item,
+    supplierCode: supplier.supplierCode,
+    supplierName: supplier.supplierName
+  })));
+}
+
+function srmModuleLicense(context) {
+  const tenant = tenants.find((item) => item.tenantId === context.tenantId) || {};
+  const packageId = tenant.packageId || 'PREVIEW';
+  const srmGrant = moduleGrantsForTenant(context.tenantId || '').find((item) => item.moduleCode === 'SRM') || {};
+  return {
+    tenantId: context.tenantId || '',
+    tenantCode: context.tenantCode || tenant.tenantCode || '',
+    packageId,
+    packageName: readablePackageName(packageId),
+    moduleCode: 'SRM',
+    moduleName: '供应商协同 SRM',
+    enabled: Boolean(srmGrant.enabled ?? true),
+    expireTime: srmGrant.expireTime || tenant.expireTime || '',
+    remark: 'Preview API 根据当前租户套餐和模块授权返回 SRM 门户能力。',
+    features: srmFeaturePermissions(context)
+  };
+}
+
+function srmFeaturePermissions(context) {
+  const enabled = Boolean(moduleGrantsForTenant(context.tenantId || '').find((item) => item.moduleCode === 'SRM')?.enabled ?? true);
+  return [
+    portalFeature('supplier.portal', '供应商门户', enabled),
+    portalFeature('supplier.portal.quotation', '在线报价', enabled),
+    portalFeature('supplier.portal.orderConfirm', '订单确认', enabled),
+    portalFeature('supplier.portal.deliveryNotice', '送货通知', enabled),
+    portalFeature('supplier.portal.reconciliation', '对账确认', enabled),
+    portalFeature('supplier.portal.invoice', '发票登记', enabled)
+  ];
+}
+
+function pageResult(rows, requestUrl) {
+  const pageNum = Math.max(1, Number(requestUrl.searchParams.get('pageNum') || 1));
+  const pageSize = Math.max(1, Number(requestUrl.searchParams.get('pageSize') || 10));
+  const total = rows.length;
+  const start = (pageNum - 1) * pageSize;
+  return {
+    list: rows.slice(start, start + pageSize),
+    total,
+    pageNum,
+    pageSize
+  };
+}
+
+function portalTodo(todoType, todoTitle, businessNo, businessName, status, deadline, routePath) {
+  return {
+    todoType,
+    todoTitle,
+    businessNo,
+    businessName,
+    status,
+    statusName: portalStatusName(status),
+    deadline,
+    routePath
+  };
+}
+
+function portalActivity(activityType, activityTitle, businessNo, status, eventTime, routePath) {
+  return {
+    activityType,
+    activityTitle,
+    businessNo,
+    status,
+    statusName: portalStatusName(status),
+    eventTime: eventTime || '',
+    routePath
+  };
+}
+
+function portalFeature(featureCode, featureName, enabled) {
+  return {
+    featureCode,
+    featureName,
+    enabled,
+    permissionCode: featureCode.replaceAll('.', ':'),
+    remark: enabled ? '当前租户已授权' : '当前租户未授权'
+  };
+}
+
+function portalStatusName(status) {
+  const labels = {
+    PUBLISHED: '已发布',
+    QUOTING: '报价中',
+    SUPPLIER_CONFIRMING: '待供应商确认',
+    PENDING: '待确认',
+    SUBMITTED: '已提交',
+    SYNCING_WMS: '同步 WMS 中',
+    PENDING_SUPPLIER_CONFIRM: '待供应商确认',
+    CONFIRMED: '已确认',
+    INVOICED: '已开票'
+  };
+  return labels[status] || status || '-';
+}
+
+function readablePackageName(packageId) {
+  const labels = {
+    BASIC: '基础版',
+    PRO: '专业版',
+    FLAGSHIP: '旗舰版',
+    ENTERPRISE: '企业专属版'
+  };
+  return labels[packageId] || packageId || '未配置套餐';
 }
 
 function ok(data, extra = {}) {

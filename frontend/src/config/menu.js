@@ -184,7 +184,9 @@ export const menus = [
           { title: '我的送货通知', path: '/srm/portal/my-deliveries', module: 'module-srm', permissions: ['srm:view'] },
           { title: '我的履约结果', path: '/srm/portal/my-fulfillment-results', module: 'module-srm', permissions: ['srm:view'] },
           { title: '我的对账单', path: '/srm/portal/my-reconciliations', module: 'module-srm', permissions: ['srm:view'] },
-          { title: '我的发票', path: '/srm/portal/my-invoices', module: 'module-srm', permissions: ['srm:view'] }
+          { title: '我的发票', path: '/srm/portal/my-invoices', module: 'module-srm', permissions: ['srm:view'] },
+          { title: '我的企业信息', path: '/srm/portal/my-profile', module: 'module-srm', permissions: ['srm:view'] },
+          { title: '我的资质信息', path: '/srm/portal/my-qualifications', module: 'module-srm', permissions: ['srm:view'] }
         ]
       },
       {

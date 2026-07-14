@@ -60,6 +60,7 @@ import {
   renderSupplierUserBindingDetailPage,
   renderSupplierUserBindingPage
 } from '../views/srm/suppliers.js?v=5613';
+import { renderSupplierPortalPage } from '../views/srm/supplier-portal.js?v=5700';
 import {
   renderInquiryDetailPage,
   renderInquiryListPage,
@@ -88,20 +89,20 @@ export function renderLogin(error = '') {
       <section class="login-panel">
         <div>
           <p class="eyebrow">Manufacturing Supply Chain SaaS</p>
-          <h1>渚涘簲閾?SaaS 骞冲彴</h1>
-          <p class="login-copy">鐧诲綍涓嶅悓婕旂ず璐﹀彿锛屽彲楠岃瘉绉熸埛銆佽鑹层€佹ā鍧楁巿鏉冨拰鑿滃崟闅旂鏁堟灉銆?/p>
+          <h1>供应链 SaaS 平台</h1>
+          <p class="login-copy">登录不同演示账号，可验证租户、角色、模块授权和菜单隔离效果。</p>
         </div>
         <form class="login-form" data-login-form>
           <label>
-            璐﹀彿
+            账号
             <input name="username" value="superadmin" autocomplete="username" />
           </label>
           <label>
-            瀵嗙爜
+            密码
             <input name="password" type="password" value="admin123" autocomplete="current-password" />
           </label>
           ${error ? `<div class="form-error">${error}</div>` : ''}
-          <button type="submit">鐧诲綍骞冲彴</button>
+          <button type="submit">登录平台</button>
         </form>
         <div class="demo-logins">
           ${demoLogins().map((account) => `
@@ -113,8 +114,8 @@ export function renderLogin(error = '') {
         </div>
       </section>
       <aside class="login-side">
-        <div><span class="status-dot"></span>骞冲彴瓒呯骇绠＄悊鍛樺彲璺ㄧ鎴风鐞嗐€?/div>
-        <div><span class="status-dot amber"></span>绉熸埛绠＄悊鍛樺拰涓氬姟鐢ㄦ埛鍙兘鐪嬪埌鏈鎴锋暟鎹€?/div>
+        <div><span class="status-dot"></span>平台超级管理员可跨租户管理。</div>
+        <div><span class="status-dot amber"></span>租户管理员和业务用户只能看到本租户数据。</div>
       </aside>
     </main>
   `;
@@ -130,26 +131,27 @@ export function renderDashboard(session, visibleMenus) {
     <section class="page-head">
       <div>
         <p class="eyebrow">Platform Foundation</p>
-        <h2>骞冲彴搴曞骇宸ヤ綔鍙?/h2>
-        <p>褰撳墠鐧诲綍锛?{session.user.displayName}锛屾暟鎹寖鍥达細${session.user.dataScope}锛岀鎴凤細${tenantName}銆?/p>
+        <h2>欢迎回来，${session.user.displayName}</h2>
+        <p>当前租户：${tenantName}</p>
+        <p>供应商协同 SRM、仓储管理 WMS、数据看板等模块按租户授权运行。</p>
       </div>
       <div class="health-card">
-        <span class="health-label">鍚庣鍋ュ悍</span>
-        <strong id="healthStatus">妫€娴嬩腑</strong>
+        <span class="health-label">后端健康</span>
+        <strong id="healthStatus">检测中</strong>
       </div>
     </section>
     <section class="overview-grid">
-      ${metricCard('鍙绉熸埛', tenantCount, isSuperAdmin(session.user) ? '骞冲彴绠＄悊鍛樺彲鏌ョ湅鍏ㄩ儴绉熸埛' : '宸茶嚜鍔ㄩ檺瀹氫负褰撳墠绉熸埛')}
-      ${metricCard('鍙鐢ㄦ埛', userCount, '鐢ㄦ埛銆佺粍缁囥€佽鑹叉寜 tenant_id 闅旂')}
-      ${metricCard('鎺堟潈妯″潡', session.authorizedModules.length, moduleNames)}
-      ${metricCard('鍙鑿滃崟', countMenuLeaves(visibleMenus) + 1, '鐢辫鑹叉潈闄愬拰妯″潡鎺堟潈鍏卞悓鍐冲畾')}
+      ${metricCard('可见租户', tenantCount, isSuperAdmin(session.user) ? '平台管理员可查看全部租户' : '已自动限定为当前租户')}
+      ${metricCard('可见用户', userCount, '用户、组织、角色按 tenant_id 隔离')}
+      ${metricCard('授权模块', session.authorizedModules.length, moduleNames)}
+      ${metricCard('可见菜单', countMenuLeaves(visibleMenus) + 1, '由角色权限和模块授权共同决定')}
     </section>
     <section class="section-block">
       <div class="section-title">
-        <h3>绉熸埛闅旂楠岃瘉</h3>
+        <h3>租户隔离验证</h3>
         <span>${session.user.platformSuperAdmin ? '平台级视图' : session.user.tenantCode}</span>
       </div>
-      ${table(['瀵硅薄', '褰撳墠鍙鑼冨洿', '闅旂渚濇嵁'], [
+      ${table(['对象', '当前可见范围', '隔离依据'], [
         ['租户数据', isSuperAdmin(session.user) ? '全部租户' : session.user.tenantCode, 'tenant_id + 平台超级管理员例外'],
         ['菜单数据', visibleMenus.map((menu) => menu.title).join('、'), '角色 + 模块授权'],
         ['文件/消息/日志', isSuperAdmin(session.user) ? '全部租户记录' : '仅本租户记录', '统一租户上下文']
@@ -171,6 +173,9 @@ export function renderPage(route, session) {
     return splitPage;
   }
 
+  if (path.startsWith('/srm/portal/')) {
+    return renderSupplierPortalPage({ ...route, path }, session);
+  }
   if (path === '/srm/dashboard') {
     return renderSrmDashboard(session);
   }
@@ -314,37 +319,37 @@ function renderSrmSplitPage(route, session) {
   }
 
   const modeLabels = {
-    create: '鏂板',
-    edit: '缂栬緫',
-    detail: '璇︽儏',
-    audit: '瀹℃牳',
-    publish: '鍙戝竷',
-    submit: '鎻愪氦',
-    confirm: '纭'
+    create: '新增',
+    edit: '编辑',
+    detail: '详情',
+    audit: '审核',
+    publish: '发布',
+    submit: '提交',
+    confirm: '确认'
   };
   const modeLabel = modeLabels[route.pageMode] || route.pageMode;
-  const businessId = route.params?.id || route.params?.inquiryId || '鑷姩鐢熸垚';
+  const businessId = route.params?.id || route.params?.inquiryId || '自动生成';
 
   return pageShell(route.title, `SRM ${modeLabel} 页面，按当前路由承载列表之外的业务查看和处理动作。`, `
     <div class="action-row">
-      <button class="ghost-button" data-route="${route.listPath}">杩斿洖鍒楄〃</button>
+      <button class="ghost-button" data-route="${route.listPath}">返回列表</button>
     </div>
     <div class="split-grid">
       <div>
       <div class="section-title">
-        <h3>鍩虹淇℃伅</h3>
+        <h3>基础信息</h3>
         <span>${modeLabel}</span>
       </div>
       <div class="detail-grid">
-        ${field('褰撳墠绉熸埛', session.user.tenantCode || 'PLATFORM')}
-        ${field('椤甸潰绫诲瀷', modeLabel)}
-        ${field('涓氬姟鏍囪瘑', businessId)}
-        ${field('鏁版嵁鑼冨洿', session.user.dataScope)}
+        ${field('当前租户', session.user.tenantCode || 'PLATFORM')}
+        ${field('页面类型', modeLabel)}
+        ${field('业务标识', businessId)}
+        ${field('数据范围', session.user.dataScope)}
       </div>
       </div>
       <div>
       <div class="section-title">
-        <h3>澶勭悊璁板綍</h3>
+        <h3>处理记录</h3>
         <span>${route.listPath}</span>
       </div>
         ${table(['项目', '内容'], [
@@ -430,12 +435,12 @@ function renderUsersAndOrganizations(session) {
   return pageShell('用户与组织', '统一用户、组织、角色、菜单、按钮权限和数据权限框架的租户内视图。', `
     <div class="split-grid">
       <div>
-        <h3>鐢ㄦ埛</h3>
-        ${pagedTable('platform.users', ['璐﹀彿', '濮撳悕', '绉熸埛', '瑙掕壊', '鏁版嵁鑼冨洿'], userRows)}
+        <h3>用户</h3>
+        ${pagedTable('platform.users', ['账号', '姓名', '租户', '角色', '数据范围'], userRows)}
       </div>
       <div>
-        <h3>缁勭粐</h3>
-        ${pagedTable('platform.organizations', ['缁勭粐', '绉熸埛', '涓婄骇', '鐘舵€'], organizationRows)}
+        <h3>组织</h3>
+        ${pagedTable('platform.organizations', ['组织', '租户', '上级', '状态'], organizationRows)}
       </div>
     </div>
   `);
@@ -554,7 +559,7 @@ function renderMdmMaterials(session) {
 }
 
 function renderMdmSuppliers(session) {
-  return pageShell('渚涘簲鍟嗕富鏁版嵁', '渚涘簲鍟嗙敱 MDM/SRM 缁熶竴娌荤悊锛學MS 鍏ュ簱鍜?VMI 鍦烘櫙寮曠敤渚涘簲鍟嗙紪鐮佷笌蹇収。', `
+  return pageShell('供应商主数据', '供应商由 MDM/SRM 统一治理；WMS 入库和 VMI 场景引用供应商编码与快照。', `
     ${table(['供应商编码', '供应商名称', '类型', 'VMI', 'WMS 兼容编码', '状态'], tenantOnlyRows(session, mdmSuppliers).map((item) => [
       item.supplierCode,
       item.supplierName,
@@ -583,15 +588,15 @@ function renderMdmWarehouses(session) {
   return pageShell('工厂仓库库位', '兼容 WMS 仓库、库区、库位、SAP 工厂、SAP 库存地点和库位冻结字段。', `
     <div class="split-grid">
       <div>
-        <h3>宸ュ巶涓庝粨搴?/h3>
-        ${table(['绫诲瀷', '缂栫爜', '鍚嶇О', 'SAP 宸ュ巶', 'SAP 搴撳瓨鍦扮偣'], [
-          ...tenantOnlyRows(session, mdmPlants).map((item) => ['宸ュ巶', item.plantCode, item.plantName, item.sapPlantCode, '-']),
-          ...tenantOnlyRows(session, mdmWarehouses).map((item) => ['浠撳簱', item.warehouseCode, item.warehouseName, item.sapPlantCode, item.sapStorageLocation])
+        <h3>工厂与仓库</h3>
+        ${table(['类型', '编码', '名称', 'SAP 工厂', 'SAP 库存地点'], [
+          ...tenantOnlyRows(session, mdmPlants).map((item) => ['工厂', item.plantCode, item.plantName, item.sapPlantCode, '-']),
+          ...tenantOnlyRows(session, mdmWarehouses).map((item) => ['仓库', item.warehouseCode, item.warehouseName, item.sapPlantCode, item.sapStorageLocation])
         ])}
       </div>
       <div>
-        <h3>搴撳尯搴撲綅</h3>
-        ${table(['浠撳簱', '搴撳尯', '搴撲綅', '璐ㄩ噺闄愬埗', '鍐荤粨'], tenantOnlyRows(session, mdmLocations).map((item) => [
+        <h3>库区库位</h3>
+        ${table(['仓库', '库区', '库位', '质量限制', '冻结'], tenantOnlyRows(session, mdmLocations).map((item) => [
           item.warehouseCode,
           item.areaCode,
           item.locationCode,
@@ -607,8 +612,8 @@ function renderMdmRules(session) {
   return pageShell('单位与规则', '单位、条码规则、SN 规则和批次规则按租户独立配置。', `
     <div class="split-grid">
       <div>
-        <h3>鍗曚綅</h3>
-        ${table(['鍗曚綅缂栫爜', '鍗曚綅鍚嶇О', '鍩虹鍗曚綅', '鐘舵€'], tenantOnlyRows(session, mdmUnits).map((item) => [
+        <h3>单位</h3>
+        ${table(['单位编码', '单位名称', '基础单位', '状态'], tenantOnlyRows(session, mdmUnits).map((item) => [
           item.unitCode,
           item.unitName,
           item.baseUnitFlag ? '是' : '否',
@@ -616,8 +621,8 @@ function renderMdmRules(session) {
         ]))}
       </div>
       <div>
-        <h3>瑙勫垯</h3>
-        ${table(['瑙勫垯绫诲瀷', '瑙勫垯缂栫爜', '瑙勫垯鍚嶇О', '绀轰緥'], tenantOnlyRows(session, mdmRules).map((item) => [
+        <h3>规则</h3>
+        ${table(['规则类型', '规则编码', '规则名称', '示例'], tenantOnlyRows(session, mdmRules).map((item) => [
           item.ruleType,
           item.ruleCode,
           item.ruleName,
@@ -693,7 +698,7 @@ function table(headers, rows, options = {}) {
           <tr>${headers.map((header) => `<th>${header}</th>`).join('')}</tr>
         </thead>
         <tbody>
-          ${rows.length ? rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">鏆傛棤鏁版嵁</td></tr>`}
+          ${rows.length ? rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">暂无数据</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -710,7 +715,7 @@ function field(label, value) {
 }
 
 function statusBadge(status) {
-  return status === 'ENABLED' ? '<span class="badge ok">鍚敤</span>' : '<span class="badge off">鍋滅敤</span>';
+  return status === 'ENABLED' ? '<span class="badge ok">启用</span>' : '<span class="badge off">停用</span>';
 }
 
 export { moduleCatalog };

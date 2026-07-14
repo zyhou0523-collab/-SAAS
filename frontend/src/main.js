@@ -150,7 +150,7 @@ function setVisitedTags(tags) {
 
 function rememberVisitedTag(route) {
   const path = route.path || route.actualPath || '/dashboard';
-  const title = route.title || '椤甸潰';
+  const title = route.title || '页面';
   const tags = getVisitedTags().filter((tag) => tag.path !== path);
   tags.push({ path, title });
   setVisitedTags(tags);
@@ -172,14 +172,14 @@ function renderSidebar(activePath, visibleMenus) {
       <div class="brand">
         <span class="brand-mark">SC</span>
         <div>
-          <strong>渚涘簲閾?SaaS</strong>
+          <strong>供应链 SaaS</strong>
           <small>Platform Foundation</small>
         </div>
       </div>
       <nav class="menu">
         <button class="menu-link ${activePath === '/dashboard' ? 'active' : ''}" data-route="/dashboard">
           <span class="menu-badge">HO</span>
-          <span>骞冲彴棣栭〉</span>
+          <span>平台首页</span>
         </button>
         ${visibleMenus.map((menu, index) => renderMenuSection(menu, activePath, openKeys, menu.id || `module-${index}`)).join('')}
       </nav>
@@ -249,7 +249,7 @@ function getActiveMenuKeys(items, activePath, parentKey = '') {
 }
 
 function renderShell(session) {
-  const visibleMenus = getVisibleMenusForSession(session, menus);
+  const visibleMenus = normalizeMenuLabelsForDisplay(getVisibleMenusForSession(session, menus));
   const requestedPath = getCurrentPath();
   let route = findRoute(requestedPath);
 
@@ -272,7 +272,7 @@ function renderShell(session) {
         <header class="topbar">
           <div>
             <strong>${route.title}</strong>
-            <span>${session.user.displayName} 路 ${session.user.tenantCode || 'PLATFORM'} 路 ${session.user.roleCodes.join(', ')}</span>
+            <span>${session.user.displayName} / ${session.user.tenantCode || 'PLATFORM'} / ${session.user.roleCodes.join(', ')}</span>
           </div>
           <button class="ghost-button" type="button" data-logout>退出</button>
         </header>
@@ -287,6 +287,32 @@ function renderShell(session) {
   if (currentPath === '/dashboard') {
     updateHealthStatus(session);
   }
+}
+
+function normalizeMenuLabelsForDisplay(items) {
+  const labelsByPath = {
+    '/srm/portal/home': '门户首页',
+    '/srm/portal/todos': '待办事项',
+    '/srm/portal/my-inquiries': '我的询价',
+    '/srm/portal/my-quotations': '我的报价',
+    '/srm/portal/my-orders': '我的订单',
+    '/srm/portal/my-deliveries': '我的送货通知',
+    '/srm/portal/my-fulfillment-results': '我的履约结果',
+    '/srm/portal/my-reconciliations': '我的对账单',
+    '/srm/portal/my-invoices': '我的发票',
+    '/srm/portal/my-profile': '我的企业信息',
+    '/srm/portal/my-qualifications': '我的资质信息'
+  };
+
+  return items.map((item) => {
+    const children = item.children ? normalizeMenuLabelsForDisplay(item.children) : undefined;
+    const portalGroup = Boolean(children?.length) && children.every((child) => child.path?.startsWith('/srm/portal/'));
+    return {
+      ...item,
+      title: labelsByPath[item.path] || (portalGroup ? '供应商门户' : item.title),
+      ...(children ? { children } : {})
+    };
+  });
 }
 
 function enhanceShellNavigation(route, session) {
@@ -397,11 +423,11 @@ function renderTagsView(route) {
   }
 
   return `
-    <nav class="tags-view" aria-label="宸茶闂〉闈?>
+    <nav class="tags-view" aria-label="已访问页面">
       ${tags.map((tag) => `
         <span class="tag-view ${tag.path === route.path ? 'active' : ''}">
           <button type="button" data-route="${tag.path}">${tag.title}</button>
-          ${tag.path === '/dashboard' ? '' : `<button class="tag-close" type="button" title="鍏抽棴椤电" data-close-tag="${tag.path}">脳</button>`}
+          ${tag.path === '/dashboard' ? '' : `<button class="tag-close" type="button" title="关闭页签" data-close-tag="${tag.path}">x</button>`}
         </span>
       `).join('')}
     </nav>
@@ -421,18 +447,18 @@ function renderUiModal(session) {
     profile: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>涓汉涓績</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
+          <strong>个人中心</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>x</button>
         </div>
         <div class="profile-panel">
           <span class="avatar profile-avatar">${userInitial}</span>
           <div class="detail-grid">
-            ${modalField('濮撳悕', user.displayName)}
-            ${modalField('璐﹀彿', user.username)}
+            ${modalField('姓名', user.displayName)}
+            ${modalField('账号', user.username)}
             ${modalField('所属租户', tenantName)}
             ${modalField('所属组织', orgName)}
-            ${modalField('褰撳墠瑙掕壊', user.roleCodes.join(', '))}
-            ${modalField('鏁版嵁鑼冨洿', user.dataScope)}
+            ${modalField('当前角色', user.roleCodes.join(', '))}
+            ${modalField('数据范围', user.dataScope)}
             ${modalField('手机号', 'Preview Mode 未接入')}
             ${modalField('邮箱', 'Preview Mode 未接入')}
             ${modalField('最近登录', '当前预览会话')}
@@ -443,18 +469,18 @@ function renderUiModal(session) {
     password: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>淇敼瀵嗙爜</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
+          <strong>修改密码</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>x</button>
         </div>
         <form class="password-form" data-password-form>
-          <label>鍘熷瘑鐮?input name="oldPassword" type="password" autocomplete="current-password"></label>
-          <label>鏂板瘑鐮?input name="newPassword" type="password" autocomplete="new-password"></label>
-          <label>纭瀵嗙爜<input name="confirmPassword" type="password" autocomplete="new-password"></label>
+          <label>原密码<input name="oldPassword" type="password" autocomplete="current-password"></label>
+          <label>新密码<input name="newPassword" type="password" autocomplete="new-password"></label>
+          <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password"></label>
           <p class="muted-text">当前为 Preview Mode，真实修改密码需接入正式认证服务。</p>
           <div class="form-error" data-password-message hidden></div>
           <div class="form-footer">
-            <button class="ghost-button" type="button" data-ui-modal-close>鍙栨秷</button>
-            <button class="ghost-button button-primary" type="submit">淇濆瓨</button>
+            <button class="ghost-button" type="button" data-ui-modal-close>取消</button>
+            <button class="ghost-button button-primary" type="submit">保存</button>
           </div>
         </form>
       </div>
@@ -462,14 +488,14 @@ function renderUiModal(session) {
     settings: `
       <div class="modal-card">
         <div class="modal-head">
-          <strong>甯冨眬璁剧疆</strong>
-          <button class="icon-button" type="button" data-ui-modal-close>脳</button>
+          <strong>布局设置</strong>
+          <button class="icon-button" type="button" data-ui-modal-close>x</button>
         </div>
         <div class="settings-list">
-          <label><input type="checkbox" checked disabled> 鍥哄畾渚ц竟鏍?/label>
-          <label><input type="checkbox" checked disabled> 鏄剧ず TagsView</label>
-          <label><input type="checkbox" checked disabled> 鏄剧ず闈㈠寘灞?/label>
-          <p class="muted-text">褰撳墠涓鸿交閲忛瑙堣缃潰鏉匡紝鍚庣画鍙帴鍏ョ敤鎴峰亸濂戒繚瀛樸€?/p>
+          <label><input type="checkbox" checked disabled> 固定侧边栏</label>
+          <label><input type="checkbox" checked disabled> 显示 TagsView</label>
+          <label><input type="checkbox" checked disabled> 显示面包屑</label>
+          <p class="muted-text">当前为轻量预览设置面板，后续可接入用户偏好保存。</p>
         </div>
       </div>
     `
@@ -505,9 +531,9 @@ function getVisibleMessages(session) {
 
 function messageTypeLabel(type) {
   const labels = {
-    TODO: '寰呭姙',
-    NOTICE: '閫氱煡',
-    WARNING: '棰勮'
+    TODO: '待办',
+    NOTICE: '通知',
+    WARNING: '预警'
   };
   return labels[type] || type;
 }
@@ -539,7 +565,7 @@ async function updateHealthStatus(session) {
       throw new Error(`HTTP ${response.status}`);
     }
     const payload = await response.json();
-    target.textContent = payload.status === 'UP' ? 'UP' : '寮傚父';
+    target.textContent = payload.status === 'UP' ? 'UP' : '异常';
     target.classList.toggle('is-up', payload.status === 'UP');
   } catch {
     target.textContent = '未连接';
