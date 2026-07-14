@@ -10,5 +10,7 @@ public interface SrmPurchaseOrderLineMapper {
 
     List<PurchaseOrderLineVO> selectByOrder(@Param("tenantId") String tenantId, @Param("purchaseOrderId") String purchaseOrderId);
 
+    int clearLines(@Param("tenantId") String tenantId, @Param("purchaseOrderId") String purchaseOrderId, @Param("operator") String operator);
+
     int replaceLines(@Param("tenantId") String tenantId, @Param("purchaseOrderId") String purchaseOrderId, @Param("operator") String operator, @Param("lines") List<PurchaseOrderLineVO> lines);
 }

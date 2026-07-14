@@ -11,6 +11,7 @@ import com.supplychain.saas.module.srm.vo.SupplierVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmInquiryServiceImpl implements SrmInquiryService {
@@ -70,29 +71,53 @@ public class SrmInquiryServiceImpl implements SrmInquiryService {
     }
 
     @Override
+    @Transactional
     public InquiryVO create(String tenantId, String operator, InquirySaveDTO request) {
         inquiryMapper.insertInquiry(tenantId, operator, request);
-        return inquiryMapper.selectList(new InquiryQueryDTO(tenantId, null, operator, null, request.inquiryNo(), null, false))
+        InquiryVO created = inquiryMapper.selectList(new InquiryQueryDTO(tenantId, null, operator, null, request.inquiryNo(), null, false))
             .stream()
             .findFirst()
             .orElse(null);
+        if (created == null) {
+            return null;
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
+            lineMapper.clearLines(tenantId, created.inquiryId(), operator);
+            lineMapper.replaceLines(tenantId, created.inquiryId(), operator, request.lines());
+        }
+        if (request.supplierIds() != null && !request.supplierIds().isEmpty()) {
+            supplierMapper.clearSuppliers(tenantId, created.inquiryId(), operator);
+            supplierMapper.replaceSuppliers(tenantId, created.inquiryId(), operator, request.supplierIds());
+        }
+        return detail(new InquiryQueryDTO(tenantId, null, operator, created.inquiryId(), null, null, false));
     }
 
     @Override
+    @Transactional
     public InquiryVO update(String tenantId, String inquiryId, String operator, InquirySaveDTO request) {
         inquiryMapper.updateInquiry(tenantId, inquiryId, operator, request);
         if (request.lines() != null) {
+            lineMapper.clearLines(tenantId, inquiryId, operator);
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
             lineMapper.replaceLines(tenantId, inquiryId, operator, request.lines());
         }
         if (request.supplierIds() != null) {
+            supplierMapper.clearSuppliers(tenantId, inquiryId, operator);
+        }
+        if (request.supplierIds() != null && !request.supplierIds().isEmpty()) {
             supplierMapper.replaceSuppliers(tenantId, inquiryId, operator, request.supplierIds());
         }
         return inquiryMapper.selectDetail(new InquiryQueryDTO(tenantId, null, operator, inquiryId, null, null, false));
     }
 
     @Override
+    @Transactional
     public InquiryVO publish(String tenantId, String inquiryId, String operator, InquiryPublishDTO request) {
         if (request != null && request.supplierIds() != null) {
+            supplierMapper.clearSuppliers(tenantId, inquiryId, operator);
+        }
+        if (request != null && request.supplierIds() != null && !request.supplierIds().isEmpty()) {
             supplierMapper.replaceSuppliers(tenantId, inquiryId, operator, request.supplierIds());
         }
         supplierMapper.markPublished(tenantId, inquiryId, operator);
@@ -101,12 +126,14 @@ public class SrmInquiryServiceImpl implements SrmInquiryService {
     }
 
     @Override
+    @Transactional
     public InquiryVO close(String tenantId, String inquiryId, String operator) {
         inquiryMapper.updateStatus(tenantId, inquiryId, "CLOSED", operator);
         return inquiryMapper.selectDetail(new InquiryQueryDTO(tenantId, null, operator, inquiryId, null, null, false));
     }
 
     @Override
+    @Transactional
     public InquiryVO cancel(String tenantId, String inquiryId, String operator) {
         inquiryMapper.updateStatus(tenantId, inquiryId, "CANCELLED", operator);
         return inquiryMapper.selectDetail(new InquiryQueryDTO(tenantId, null, operator, inquiryId, null, null, false));

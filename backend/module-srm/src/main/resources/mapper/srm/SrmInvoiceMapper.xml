@@ -87,4 +87,48 @@
       )
     limit 1
   </select>
+
+  <insert id="insertInvoice">
+    insert into srm_invoice (
+      invoice_id, tenant_id, invoice_no, reconciliation_id, reconciliation_no,
+      supplier_id, supplier_code, supplier_name, invoice_amount, invoice_date, invoice_status,
+      attachment_file_id, erp_invoice_no, sap_accounting_document_no, register_by, register_time,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{request.invoiceId}, #{tenantId}, #{request.invoiceNo}, r.reconciliation_id, r.reconciliation_no,
+           r.supplier_id, r.supplier_code, r.supplier_name, coalesce(#{request.invoiceAmount}, 0),
+           #{request.invoiceDate}, 'REGISTERED', #{request.attachmentFileId}, #{request.erpInvoiceNo},
+           #{request.sapAccountingDocumentNo}, #{operator}, now(), #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_reconciliation r
+    where r.tenant_id = #{tenantId}
+      and r.reconciliation_id = #{request.reconciliationId}
+      and r.del_flag = '0'
+    limit 1
+  </insert>
+
+  <update id="updateInvoice">
+    update srm_invoice
+    set invoice_no = #{request.invoiceNo},
+        invoice_amount = coalesce(#{request.invoiceAmount}, invoice_amount),
+        invoice_date = #{request.invoiceDate},
+        attachment_file_id = #{request.attachmentFileId},
+        erp_invoice_no = #{request.erpInvoiceNo},
+        sap_accounting_document_no = #{request.sapAccountingDocumentNo},
+        update_by = #{operator},
+        update_time = now(),
+        remark = #{request.remark}
+    where tenant_id = #{tenantId}
+      and invoice_id = #{invoiceId}
+      and del_flag = '0'
+  </update>
+
+  <update id="updateStatus">
+    update srm_invoice
+    set invoice_status = #{status},
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and invoice_id = #{invoiceId}
+      and del_flag = '0'
+  </update>
 </mapper>

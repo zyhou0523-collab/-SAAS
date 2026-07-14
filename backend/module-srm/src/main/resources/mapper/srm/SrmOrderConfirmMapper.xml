@@ -104,4 +104,40 @@
       and oc.purchase_order_id = #{purchaseOrderId}
     order by oc.confirm_time desc, oc.confirm_id desc
   </select>
+
+  <insert id="upsertConfirm">
+    insert into srm_order_confirm (
+      tenant_id, purchase_order_id, supplier_id, confirm_status, confirmed_qty, expected_delivery_date,
+      confirm_remark, confirm_by, confirm_time, create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{tenantId}, po.purchase_order_id, po.supplier_id, coalesce(#{request.confirmStatus}, 'ACCEPTED'),
+           coalesce(#{request.confirmedQty}, 0), #{request.expectedDeliveryDate}, #{request.confirmRemark},
+           #{operator}, now(), #{operator}, now(), #{operator}, now(), '0', #{request.confirmRemark}
+    from srm_purchase_order po
+    where po.tenant_id = #{tenantId}
+      and po.purchase_order_id = #{purchaseOrderId}
+      and po.del_flag = '0'
+    on duplicate key update
+      confirm_status = values(confirm_status),
+      confirmed_qty = values(confirmed_qty),
+      expected_delivery_date = values(expected_delivery_date),
+      confirm_remark = values(confirm_remark),
+      confirm_by = values(confirm_by),
+      confirm_time = values(confirm_time),
+      update_by = values(update_by),
+      update_time = now(),
+      remark = values(remark)
+  </insert>
+
+  <select id="countSupplierAccess" resultType="int">
+    select count(1)
+    from srm_purchase_order po
+    join srm_supplier_user su on su.tenant_id = po.tenant_id and su.supplier_id = po.supplier_id
+    where po.del_flag = '0'
+      and su.del_flag = '0'
+      and su.status = 'ENABLED'
+      and (#{tenantId} is null or po.tenant_id = #{tenantId})
+      and po.purchase_order_id = #{purchaseOrderId}
+      and su.user_id = #{userId}
+  </select>
 </mapper>

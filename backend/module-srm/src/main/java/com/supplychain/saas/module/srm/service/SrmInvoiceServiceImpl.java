@@ -7,6 +7,7 @@ import com.supplychain.saas.module.srm.vo.InvoiceVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmInvoiceServiceImpl implements SrmInvoiceService {
@@ -39,18 +40,21 @@ public class SrmInvoiceServiceImpl implements SrmInvoiceService {
     }
 
     @Override
+    @Transactional
     public InvoiceVO create(String tenantId, String operator, InvoiceSaveDTO request) {
         invoiceMapper.insertInvoice(tenantId, operator, request);
         return invoiceMapper.selectDetail(new InvoiceQueryDTO(tenantId, null, operator, request.invoiceId(), null, null, null, false));
     }
 
     @Override
+    @Transactional
     public InvoiceVO update(String tenantId, String invoiceId, String operator, InvoiceSaveDTO request) {
         invoiceMapper.updateInvoice(tenantId, invoiceId, operator, request);
         return invoiceMapper.selectDetail(new InvoiceQueryDTO(tenantId, null, operator, invoiceId, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public InvoiceVO voidInvoice(String tenantId, String invoiceId, String operator) {
         invoiceMapper.updateStatus(tenantId, invoiceId, "VOIDED", operator);
         return invoiceMapper.selectDetail(new InvoiceQueryDTO(tenantId, null, operator, invoiceId, null, null, null, false));

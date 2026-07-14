@@ -10,6 +10,8 @@ public interface SrmInquirySupplierMapper {
 
     List<SupplierVO> selectByInquiry(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("userId") String userId, @Param("supplierScoped") Boolean supplierScoped);
 
+    int clearSuppliers(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("operator") String operator);
+
     int replaceSuppliers(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("operator") String operator, @Param("supplierIds") List<String> supplierIds);
 
     int markPublished(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("operator") String operator);

@@ -11,6 +11,8 @@ public interface SrmFulfillmentResultLineMapper {
 
     List<FulfillmentResultLineVO> selectByResult(@Param("tenantId") String tenantId, @Param("fulfillmentResultId") String fulfillmentResultId);
 
+    int clearLines(@Param("tenantId") String tenantId, @Param("fulfillmentResultId") String fulfillmentResultId, @Param("operator") String operator);
+
     int replaceLines(
         @Param("tenantId") String tenantId,
         @Param("fulfillmentResultId") String fulfillmentResultId,

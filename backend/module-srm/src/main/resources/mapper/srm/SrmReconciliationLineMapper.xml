@@ -18,4 +18,28 @@
       and reconciliation_id = #{reconciliationId}
     order by line_no asc
   </select>
+
+  <insert id="generateLinesFromFulfillmentResults">
+    insert into srm_reconciliation_line (
+      tenant_id, reconciliation_id, fulfillment_result_id, fulfillment_result_line_id,
+      delivery_notice_id, delivery_notice_no, delivery_notice_line_id,
+      purchase_order_id, purchase_order_no, purchase_order_line_id,
+      line_no, material_id, material_code, material_name, unit_code,
+      order_qty, delivered_qty, confirmed_qty, unit_price, tax_rate,
+      untaxed_amount, tax_amount, tax_included_amount, currency,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select frl.tenant_id, #{reconciliationId}, frl.fulfillment_result_id, frl.fulfillment_result_line_id,
+           frl.delivery_notice_id, frl.delivery_notice_no, frl.delivery_notice_line_id,
+           frl.purchase_order_id, frl.purchase_order_no, frl.purchase_order_line_id,
+           frl.line_no, frl.material_id, frl.material_code, frl.material_name, frl.unit_code,
+           frl.order_qty, frl.fulfilled_qty, frl.confirmed_qty, frl.unit_price, frl.tax_rate,
+           frl.untaxed_amount, frl.tax_amount, frl.tax_included_amount, frl.currency,
+           #{operator}, now(), #{operator}, now(), '0', 'Generated from fulfillment result'
+    from srm_fulfillment_result_line frl
+    where frl.tenant_id = #{tenantId}
+      and frl.fulfillment_result_id in
+      <foreach collection="fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+      and frl.del_flag = '0'
+  </insert>
 </mapper>

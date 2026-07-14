@@ -107,4 +107,51 @@
       and purchase_order_id = #{purchaseOrderId}
     limit 1
   </select>
+
+  <insert id="insertPurchaseOrder">
+    insert into srm_purchase_order (
+      tenant_id, po_no, source_type, source_inquiry_id, source_quotation_id, source_price_compare_id,
+      supplier_id, po_status, confirm_status, integration_status, order_date, required_delivery_date,
+      currency, target_plant_id, target_warehouse_id, receive_address, owner,
+      total_untaxed_amount, total_tax_amount, total_tax_included_amount,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values (
+      #{tenantId}, #{request.poNo}, coalesce(#{request.sourceType}, 'MANUAL'), #{request.sourceInquiryId},
+      #{request.sourceQuotationId}, #{request.sourcePriceCompareId}, #{request.supplierId}, 'DRAFT', 'PENDING',
+      'NO_NEED', curdate(), #{request.requiredDeliveryDate}, coalesce(#{request.currency}, 'CNY'),
+      #{request.targetPlantId}, #{request.targetWarehouseId}, #{request.receiveAddress}, #{operator},
+      0, 0, 0, #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    )
+  </insert>
+
+  <update id="updatePurchaseOrder">
+    update srm_purchase_order
+    set source_type = coalesce(#{request.sourceType}, source_type),
+        source_inquiry_id = #{request.sourceInquiryId},
+        source_quotation_id = #{request.sourceQuotationId},
+        source_price_compare_id = #{request.sourcePriceCompareId},
+        supplier_id = #{request.supplierId},
+        required_delivery_date = #{request.requiredDeliveryDate},
+        currency = coalesce(#{request.currency}, currency),
+        target_plant_id = #{request.targetPlantId},
+        target_warehouse_id = #{request.targetWarehouseId},
+        receive_address = #{request.receiveAddress},
+        update_by = #{operator},
+        update_time = now(),
+        remark = #{request.remark}
+    where tenant_id = #{tenantId}
+      and purchase_order_id = #{purchaseOrderId}
+      and del_flag = '0'
+  </update>
+
+  <update id="updateStatus">
+    update srm_purchase_order
+    set po_status = #{status},
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and purchase_order_id = #{purchaseOrderId}
+      and del_flag = '0'
+  </update>
 </mapper>

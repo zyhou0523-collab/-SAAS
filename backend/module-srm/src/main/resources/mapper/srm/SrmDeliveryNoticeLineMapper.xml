@@ -31,4 +31,47 @@
       and (l.confirmed_qty - l.planned_delivery_qty) &gt; 0
     order by l.delivery_date asc, l.line_no asc
   </select>
+
+  <update id="clearLines">
+    update srm_delivery_notice_line
+    set del_flag = '1',
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and delivery_notice_id = #{deliveryNoticeId}
+      and del_flag = '0'
+  </update>
+
+  <insert id="replaceLines">
+    insert into srm_delivery_notice_line (
+      delivery_notice_id, tenant_id, purchase_order_line_id, line_no, material_id, material_code, material_name,
+      specification, unit_id, unit_code, order_qty, confirmed_qty, available_delivery_qty, current_delivery_qty,
+      completed_qty, batch_no, manage_sn_flag, create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values
+    <foreach collection="lines" item="line" separator=",">
+      (
+        #{deliveryNoticeId}, #{tenantId}, #{line.purchaseOrderLineId}, #{line.lineNo}, #{line.materialId}, #{line.materialCode}, #{line.materialName},
+        #{line.specification}, #{line.unitId}, #{line.unitCode}, coalesce(#{line.orderQty}, 0), coalesce(#{line.confirmedQty}, 0),
+        coalesce(#{line.availableDeliveryQty}, 0), coalesce(#{line.currentDeliveryQty}, 0), coalesce(#{line.completedQty}, 0),
+        #{line.batchNo}, coalesce(#{line.manageSnFlag}, false), #{operator}, now(), #{operator}, now(), '0', #{line.remark}
+      )
+    </foreach>
+  </insert>
+
+  <update id="applyPlannedDeliveryQty">
+    update srm_purchase_order_line pol
+    join (
+      select tenant_id, purchase_order_line_id, sum(current_delivery_qty) as qty
+      from srm_delivery_notice_line
+      where tenant_id = #{tenantId}
+        and delivery_notice_id = #{deliveryNoticeId}
+        and del_flag = '0'
+      group by tenant_id, purchase_order_line_id
+    ) x on x.tenant_id = pol.tenant_id and x.purchase_order_line_id = pol.purchase_order_line_id
+    set pol.planned_delivery_qty = pol.planned_delivery_qty + x.qty,
+        pol.update_by = #{operator},
+        pol.update_time = now()
+    where pol.del_flag = '0'
+  </update>
 </mapper>

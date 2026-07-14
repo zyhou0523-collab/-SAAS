@@ -127,4 +127,39 @@
     order by fr.create_time desc
     limit 1
   </select>
+
+  <insert id="insertFulfillmentResult">
+    insert into srm_fulfillment_result (
+      fulfillment_result_id, tenant_id, fulfillment_result_no, fulfillment_source, source_system, source_business_no,
+      delivery_notice_id, delivery_notice_no, purchase_order_id, purchase_order_no, supplier_id, supplier_code, supplier_name,
+      fulfillment_status, fulfillment_time, operator, create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{request.fulfillmentResultId}, #{tenantId}, #{request.fulfillmentResultNo}, #{request.fulfillmentSource},
+           #{request.sourceSystem}, #{request.sourceBusinessNo}, #{request.deliveryNoticeId}, dn.delivery_notice_no,
+           #{request.purchaseOrderId}, po.po_no, #{request.supplierId}, coalesce(m.supplier_code, #{request.supplierId}),
+           m.supplier_name, coalesce(#{request.fulfillmentStatus}, 'CONFIRMED'), #{request.fulfillmentTime}, #{request.operator},
+           #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_supplier_profile sp
+    left join mdm_supplier m on m.tenant_id = sp.tenant_id and m.supplier_id = sp.supplier_id and m.del_flag = '0'
+    left join srm_delivery_notice dn on dn.tenant_id = sp.tenant_id and dn.delivery_notice_id = #{request.deliveryNoticeId} and dn.del_flag = '0'
+    left join srm_purchase_order po on po.tenant_id = sp.tenant_id and po.purchase_order_id = #{request.purchaseOrderId} and po.del_flag = '0'
+    where sp.tenant_id = #{tenantId}
+      and sp.supplier_id = #{request.supplierId}
+      and sp.del_flag = '0'
+    limit 1
+  </insert>
+
+  <insert id="insertExternalCallback">
+    insert into srm_fulfillment_result (
+      tenant_id, fulfillment_result_no, fulfillment_source, source_system, source_business_no,
+      supplier_id, fulfillment_status, fulfillment_time, operator,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values (
+      #{tenantId}, concat('FR-', #{request.sourceBusinessNo}, '-', date_format(now(), '%Y%m%d%H%i%s')),
+      coalesce(#{request.fulfillmentSource}, 'THIRD_PARTY'), #{request.sourceSystem}, #{request.sourceBusinessNo},
+      #{request.supplierId}, coalesce(#{request.fulfillmentStatus}, 'CONFIRMED'), #{request.fulfillmentTime}, #{operator},
+      #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    )
+  </insert>
 </mapper>

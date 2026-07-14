@@ -14,6 +14,8 @@ public interface SrmDeliveryNoticeLineMapper {
 
     List<DeliverableOrderLineVO> selectDeliverableLines(@Param("query") DeliveryNoticeQueryDTO query);
 
+    int clearLines(@Param("tenantId") String tenantId, @Param("deliveryNoticeId") String deliveryNoticeId, @Param("operator") String operator);
+
     int replaceLines(@Param("tenantId") String tenantId, @Param("deliveryNoticeId") String deliveryNoticeId, @Param("operator") String operator, @Param("lines") List<DeliveryNoticeLineVO> lines);
 
     int applyPlannedDeliveryQty(@Param("tenantId") String tenantId, @Param("deliveryNoticeId") String deliveryNoticeId, @Param("operator") String operator);

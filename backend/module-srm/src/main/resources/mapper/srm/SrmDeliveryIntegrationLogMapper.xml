@@ -14,4 +14,35 @@
       and business_id = #{deliveryNoticeId}
     order by integration_time desc, integration_log_id desc
   </select>
+
+  <insert id="insertEventLog">
+    insert into srm_delivery_integration_log (
+      tenant_id, business_type, business_id, business_no, target_system, event_code, event_name,
+      integration_status, request_payload, response_payload, error_message, retry_count, integration_time,
+      operator_id, operator_name, create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{tenantId}, 'SRM_DELIVERY_NOTICE', dn.delivery_notice_id, dn.delivery_notice_no,
+           #{request.targetSystem}, #{eventCode}, 'Delivery notice submitted', #{integrationStatus},
+           json_object('forceFail', coalesce(#{request.forceFail}, false), 'remark', #{request.remark}),
+           null, null, 0, now(), #{userId}, #{operator}, #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_delivery_notice dn
+    where dn.tenant_id = #{tenantId}
+      and dn.delivery_notice_id = #{deliveryNoticeId}
+      and dn.del_flag = '0'
+  </insert>
+
+  <insert id="insertRetrySuccessLog">
+    insert into srm_delivery_integration_log (
+      tenant_id, business_type, business_id, business_no, target_system, event_code, event_name,
+      integration_status, retry_count, integration_time, operator_id, operator_name,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{tenantId}, 'SRM_DELIVERY_NOTICE', dn.delivery_notice_id, dn.delivery_notice_no,
+           'WMS', 'DeliveryNoticeSubmitted', 'Delivery notice retry', 'RETRY_SUCCESS',
+           1, now(), #{userId}, #{operator}, #{operator}, now(), #{operator}, now(), '0', 'Retry success'
+    from srm_delivery_notice dn
+    where dn.tenant_id = #{tenantId}
+      and dn.delivery_notice_id = #{deliveryNoticeId}
+      and dn.del_flag = '0'
+  </insert>
 </mapper>

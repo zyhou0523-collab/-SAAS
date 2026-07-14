@@ -14,6 +14,7 @@ import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
@@ -104,18 +105,31 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
     }
 
     @Override
+    @Transactional
     public PurchaseOrderVO create(String tenantId, String operator, PurchaseOrderSaveDTO request) {
         purchaseOrderMapper.insertPurchaseOrder(tenantId, operator, request);
-        return purchaseOrderMapper.selectList(new PurchaseOrderQueryDTO(tenantId, null, operator, null, request.poNo(), null, null, false))
+        PurchaseOrderVO created = purchaseOrderMapper.selectList(new PurchaseOrderQueryDTO(tenantId, null, operator, null, request.poNo(), null, null, false))
             .stream()
             .findFirst()
             .orElse(null);
+        if (created == null) {
+            return null;
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
+            lineMapper.clearLines(tenantId, created.purchaseOrderId(), operator);
+            lineMapper.replaceLines(tenantId, created.purchaseOrderId(), operator, request.lines());
+        }
+        return detail(new PurchaseOrderQueryDTO(tenantId, null, operator, created.purchaseOrderId(), null, null, null, false));
     }
 
     @Override
+    @Transactional
     public PurchaseOrderVO update(String tenantId, String purchaseOrderId, String operator, PurchaseOrderSaveDTO request) {
         purchaseOrderMapper.updatePurchaseOrder(tenantId, purchaseOrderId, operator, request);
         if (request.lines() != null) {
+            lineMapper.clearLines(tenantId, purchaseOrderId, operator);
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
             lineMapper.replaceLines(tenantId, purchaseOrderId, operator, request.lines());
         }
         changeRecordMapper.insertRecord(tenantId, purchaseOrderId, "UPDATE", "", "", operator, "更新采购订单");
@@ -123,6 +137,7 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
     }
 
     @Override
+    @Transactional
     public PurchaseOrderVO publish(String tenantId, String purchaseOrderId, String operator, PurchaseOrderPublishDTO request) {
         purchaseOrderMapper.updateStatus(tenantId, purchaseOrderId, "PENDING_CONFIRM", operator);
         changeRecordMapper.insertRecord(tenantId, purchaseOrderId, "PUBLISH", "DRAFT", "PENDING_CONFIRM", operator, request == null ? "发布采购订单" : request.publishRemark());
@@ -130,6 +145,7 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
     }
 
     @Override
+    @Transactional
     public PurchaseOrderVO cancel(String tenantId, String purchaseOrderId, String operator) {
         purchaseOrderMapper.updateStatus(tenantId, purchaseOrderId, "CANCELLED", operator);
         changeRecordMapper.insertRecord(tenantId, purchaseOrderId, "CANCEL", "", "CANCELLED", operator, "取消采购订单");
@@ -137,6 +153,7 @@ public class SrmPurchaseOrderServiceImpl implements SrmPurchaseOrderService {
     }
 
     @Override
+    @Transactional
     public PurchaseOrderVO close(String tenantId, String purchaseOrderId, String operator) {
         purchaseOrderMapper.updateStatus(tenantId, purchaseOrderId, "CLOSED", operator);
         changeRecordMapper.insertRecord(tenantId, purchaseOrderId, "CLOSE", "", "CLOSED", operator, "关闭采购订单");

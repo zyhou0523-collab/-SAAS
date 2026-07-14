@@ -13,4 +13,32 @@
       and inquiry_id = #{inquiryId}
     order by line_no asc
   </select>
+
+  <update id="clearLines">
+    update srm_inquiry_line
+    set del_flag = '1',
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and inquiry_id = #{inquiryId}
+      and del_flag = '0'
+  </update>
+
+  <insert id="replaceLines">
+    insert into srm_inquiry_line (
+      tenant_id, inquiry_id, line_no, material_id, material_code, material_name,
+      unit_id, unit_code, inquiry_qty, demand_date, target_plant_id, target_plant_code,
+      target_warehouse_id, target_warehouse_code, target_price,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values
+    <foreach collection="lines" item="line" separator=",">
+      (
+        #{tenantId}, #{inquiryId}, #{line.lineNo}, #{line.materialId}, #{line.materialCode}, #{line.materialName},
+        #{line.unitId}, #{line.unitCode}, coalesce(#{line.inquiryQty}, 0), #{line.demandDate}, #{line.targetPlantId}, #{line.targetPlantId},
+        #{line.targetWarehouseId}, #{line.targetWarehouseId}, #{line.targetPrice},
+        #{operator}, now(), #{operator}, now(), '0', #{line.remark}
+      )
+    </foreach>
+  </insert>
 </mapper>

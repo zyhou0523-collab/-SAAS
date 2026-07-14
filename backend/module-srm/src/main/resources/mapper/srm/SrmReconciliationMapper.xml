@@ -90,4 +90,60 @@
       )
     limit 1
   </select>
+
+  <insert id="insertReconciliation">
+    insert into srm_reconciliation (
+      reconciliation_id, tenant_id, reconciliation_no, supplier_id, supplier_code, supplier_name,
+      purchase_order_nos, delivery_notice_nos, reconciliation_status, invoice_status,
+      total_confirmed_qty, total_untaxed_amount, total_tax_amount, total_tax_included_amount, currency,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{request.reconciliationId}, #{tenantId}, #{request.reconciliationNo}, #{request.supplierId},
+           coalesce(m.supplier_code, #{request.supplierId}), m.supplier_name,
+           (select group_concat(distinct purchase_order_no order by purchase_order_no separator ',')
+            from srm_fulfillment_result
+            where tenant_id = #{tenantId}
+              and fulfillment_result_id in
+              <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+              and del_flag = '0'),
+           (select group_concat(distinct delivery_notice_no order by delivery_notice_no separator ',')
+            from srm_fulfillment_result
+            where tenant_id = #{tenantId}
+              and fulfillment_result_id in
+              <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+              and del_flag = '0'),
+           'DRAFT', 'NOT_INVOICED',
+           coalesce((select sum(confirmed_qty) from srm_fulfillment_result_line where tenant_id = #{tenantId} and fulfillment_result_id in
+             <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+             and del_flag = '0'), 0),
+           coalesce((select sum(untaxed_amount) from srm_fulfillment_result_line where tenant_id = #{tenantId} and fulfillment_result_id in
+             <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+             and del_flag = '0'), 0),
+           coalesce((select sum(tax_amount) from srm_fulfillment_result_line where tenant_id = #{tenantId} and fulfillment_result_id in
+             <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+             and del_flag = '0'), 0),
+           coalesce((select sum(tax_included_amount) from srm_fulfillment_result_line where tenant_id = #{tenantId} and fulfillment_result_id in
+             <foreach collection="request.fulfillmentResultIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+             and del_flag = '0'), 0),
+           'CNY', #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_supplier_profile sp
+    left join mdm_supplier m on m.tenant_id = sp.tenant_id and m.supplier_id = sp.supplier_id and m.del_flag = '0'
+    where sp.tenant_id = #{tenantId}
+      and sp.supplier_id = #{request.supplierId}
+      and sp.del_flag = '0'
+    limit 1
+  </insert>
+
+  <update id="updateStatus">
+    update srm_reconciliation
+    set reconciliation_status = #{status},
+        supplier_confirm_by = case when #{status} = 'CONFIRMED' then #{operator} else supplier_confirm_by end,
+        supplier_confirm_time = case when #{status} = 'CONFIRMED' then now() else supplier_confirm_time end,
+        update_by = #{operator},
+        update_time = now(),
+        remark = coalesce(#{remark}, remark)
+    where tenant_id = #{tenantId}
+      and reconciliation_id = #{reconciliationId}
+      and del_flag = '0'
+  </update>
 </mapper>

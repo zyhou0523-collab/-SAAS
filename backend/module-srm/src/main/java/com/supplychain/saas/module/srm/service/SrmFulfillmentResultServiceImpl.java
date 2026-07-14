@@ -9,6 +9,7 @@ import com.supplychain.saas.module.srm.vo.FulfillmentResultVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmFulfillmentResultServiceImpl implements SrmFulfillmentResultService {
@@ -81,9 +82,11 @@ public class SrmFulfillmentResultServiceImpl implements SrmFulfillmentResultServ
     }
 
     @Override
+    @Transactional
     public FulfillmentResultVO create(String tenantId, String operator, FulfillmentResultSaveDTO request) {
         fulfillmentResultMapper.insertFulfillmentResult(tenantId, operator, request);
-        if (request.lines() != null) {
+        if (request.lines() != null && !request.lines().isEmpty()) {
+            fulfillmentResultLineMapper.clearLines(tenantId, request.fulfillmentResultId(), operator);
             fulfillmentResultLineMapper.replaceLines(tenantId, request.fulfillmentResultId(), operator, request.lines());
         }
         fulfillmentResultLineMapper.applyFulfillmentProgress(tenantId, request.fulfillmentResultId(), operator);
@@ -91,6 +94,7 @@ public class SrmFulfillmentResultServiceImpl implements SrmFulfillmentResultServ
     }
 
     @Override
+    @Transactional
     public FulfillmentResultVO externalCallback(String tenantId, String operator, FulfillmentExternalCallbackDTO request) {
         String effectiveTenantId = tenantId != null && !tenantId.isBlank() ? tenantId : request.tenantId();
         fulfillmentResultMapper.insertExternalCallback(effectiveTenantId, operator, request);

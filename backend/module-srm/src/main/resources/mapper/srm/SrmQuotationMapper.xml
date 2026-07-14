@@ -100,4 +100,52 @@
       and q.quotation_id = #{quotationId}
       and su.user_id = #{userId}
   </select>
+
+  <insert id="insertQuotation">
+    insert into srm_quotation (
+      tenant_id, quotation_no, inquiry_id, inquiry_no, supplier_id, quotation_status, currency,
+      total_untaxed_amount, total_tax_amount, total_tax_included_amount, accepted_flag,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{tenantId},
+           concat('QT-', i.inquiry_no, '-', #{request.supplierId}, '-', date_format(now(), '%Y%m%d%H%i%s')),
+           i.inquiry_id,
+           i.inquiry_no,
+           #{request.supplierId},
+           'DRAFT',
+           coalesce(#{request.currency}, i.currency, 'CNY'),
+           0, 0, 0, 0,
+           #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_inquiry i
+    where i.tenant_id = #{tenantId}
+      and i.inquiry_id = #{request.inquiryId}
+      and i.del_flag = '0'
+    limit 1
+  </insert>
+
+  <update id="updateQuotation">
+    update srm_quotation
+    set currency = coalesce(#{request.currency}, currency),
+        total_untaxed_amount = 0,
+        total_tax_amount = 0,
+        total_tax_included_amount = 0,
+        update_by = #{operator},
+        update_time = now(),
+        remark = #{request.remark}
+    where tenant_id = #{tenantId}
+      and quotation_id = #{quotationId}
+      and del_flag = '0'
+  </update>
+
+  <update id="updateStatus">
+    update srm_quotation
+    set quotation_status = #{status},
+        submit_time = case when #{status} = 'SUBMITTED' then now() else submit_time end,
+        withdraw_time = case when #{status} = 'WITHDRAWN' then now() else withdraw_time end,
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and quotation_id = #{quotationId}
+      and del_flag = '0'
+  </update>
 </mapper>

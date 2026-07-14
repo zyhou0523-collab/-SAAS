@@ -12,6 +12,7 @@ import com.supplychain.saas.module.srm.vo.DeliveryNoticeVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmDeliveryNoticeServiceImpl implements SrmDeliveryNoticeService {
@@ -85,24 +86,31 @@ public class SrmDeliveryNoticeServiceImpl implements SrmDeliveryNoticeService {
     }
 
     @Override
+    @Transactional
     public DeliveryNoticeVO create(String tenantId, String operator, DeliveryNoticeSaveDTO request) {
         deliveryNoticeMapper.insertDeliveryNotice(tenantId, operator, request);
-        if (request.lines() != null) {
+        if (request.lines() != null && !request.lines().isEmpty()) {
+            deliveryNoticeLineMapper.clearLines(tenantId, request.deliveryNoticeId(), operator);
             deliveryNoticeLineMapper.replaceLines(tenantId, request.deliveryNoticeId(), operator, request.lines());
         }
         return deliveryNoticeMapper.selectDetail(new DeliveryNoticeQueryDTO(tenantId, null, operator, request.deliveryNoticeId(), null, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public DeliveryNoticeVO update(String tenantId, String deliveryNoticeId, String operator, DeliveryNoticeSaveDTO request) {
         deliveryNoticeMapper.updateDeliveryNotice(tenantId, deliveryNoticeId, operator, request);
         if (request.lines() != null) {
+            deliveryNoticeLineMapper.clearLines(tenantId, deliveryNoticeId, operator);
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
             deliveryNoticeLineMapper.replaceLines(tenantId, deliveryNoticeId, operator, request.lines());
         }
         return deliveryNoticeMapper.selectDetail(new DeliveryNoticeQueryDTO(tenantId, null, operator, deliveryNoticeId, null, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public DeliveryNoticeVO submit(String tenantId, String deliveryNoticeId, String operator, DeliveryNoticeSubmitDTO request) {
         deliveryNoticeMapper.updateStatus(tenantId, deliveryNoticeId, "SUBMITTED", "PENDING_SYNC", operator);
         deliveryNoticeLineMapper.applyPlannedDeliveryQty(tenantId, deliveryNoticeId, operator);
@@ -110,12 +118,14 @@ public class SrmDeliveryNoticeServiceImpl implements SrmDeliveryNoticeService {
     }
 
     @Override
+    @Transactional
     public DeliveryNoticeVO cancel(String tenantId, String deliveryNoticeId, String operator) {
         deliveryNoticeMapper.updateStatus(tenantId, deliveryNoticeId, "CANCELLED", "NO_NEED", operator);
         return deliveryNoticeMapper.selectDetail(new DeliveryNoticeQueryDTO(tenantId, null, operator, deliveryNoticeId, null, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public DeliveryNoticeVO close(String tenantId, String deliveryNoticeId, String operator) {
         deliveryNoticeMapper.updateStatus(tenantId, deliveryNoticeId, "CLOSED", null, operator);
         return deliveryNoticeMapper.selectDetail(new DeliveryNoticeQueryDTO(tenantId, null, operator, deliveryNoticeId, null, null, null, null, false));

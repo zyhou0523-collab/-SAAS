@@ -17,4 +17,36 @@
       and purchase_order_id = #{purchaseOrderId}
     order by line_no asc
   </select>
+
+  <update id="clearLines">
+    update srm_purchase_order_line
+    set del_flag = '1',
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and purchase_order_id = #{purchaseOrderId}
+      and del_flag = '0'
+  </update>
+
+  <insert id="replaceLines">
+    insert into srm_purchase_order_line (
+      tenant_id, purchase_order_id, line_no, material_id, material_code, material_name, material_spec,
+      unit_id, unit_code, order_qty, confirmed_qty, planned_delivery_qty, completed_delivery_qty,
+      unit_price, tax_rate, untaxed_amount, tax_amount, tax_included_amount, currency, delivery_date,
+      target_plant_id, target_warehouse_id, receive_address,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values
+    <foreach collection="lines" item="line" separator=",">
+      (
+        #{tenantId}, #{purchaseOrderId}, #{line.lineNo}, #{line.materialId}, #{line.materialCode}, #{line.materialName}, #{line.materialSpec},
+        #{line.unitId}, #{line.unitCode}, coalesce(#{line.orderQty}, 0), coalesce(#{line.confirmedQty}, 0),
+        coalesce(#{line.plannedDeliveryQty}, 0), coalesce(#{line.completedDeliveryQty}, 0),
+        coalesce(#{line.unitPrice}, 0), coalesce(#{line.taxRate}, 0), coalesce(#{line.untaxedAmount}, 0),
+        coalesce(#{line.taxAmount}, 0), coalesce(#{line.taxIncludedAmount}, 0), coalesce(#{line.currency}, 'CNY'),
+        #{line.deliveryDate}, #{line.targetPlantId}, #{line.targetWarehouseId}, #{line.receiveAddress},
+        #{operator}, now(), #{operator}, now(), '0', #{line.remark}
+      )
+    </foreach>
+  </insert>
 </mapper>

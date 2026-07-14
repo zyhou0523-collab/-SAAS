@@ -9,6 +9,7 @@ import com.supplychain.saas.module.srm.vo.QuotationVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmQuotationServiceImpl implements SrmQuotationService {
@@ -65,30 +66,45 @@ public class SrmQuotationServiceImpl implements SrmQuotationService {
     }
 
     @Override
+    @Transactional
     public QuotationVO create(String tenantId, String operator, QuotationSaveDTO request) {
         quotationMapper.insertQuotation(tenantId, operator, request);
-        return quotationMapper.selectList(new QuotationQueryDTO(tenantId, null, operator, null, request.inquiryId(), request.supplierId(), null, false))
+        QuotationVO created = quotationMapper.selectList(new QuotationQueryDTO(tenantId, null, operator, null, request.inquiryId(), request.supplierId(), null, false))
             .stream()
             .findFirst()
             .orElse(null);
+        if (created == null) {
+            return null;
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
+            lineMapper.clearLines(tenantId, created.quotationId(), operator);
+            lineMapper.replaceLines(tenantId, created.quotationId(), operator, request.lines());
+        }
+        return detail(new QuotationQueryDTO(tenantId, null, operator, created.quotationId(), null, null, null, false));
     }
 
     @Override
+    @Transactional
     public QuotationVO update(String tenantId, String quotationId, String operator, QuotationSaveDTO request) {
         quotationMapper.updateQuotation(tenantId, quotationId, operator, request);
         if (request.lines() != null) {
+            lineMapper.clearLines(tenantId, quotationId, operator);
+        }
+        if (request.lines() != null && !request.lines().isEmpty()) {
             lineMapper.replaceLines(tenantId, quotationId, operator, request.lines());
         }
         return quotationMapper.selectDetail(new QuotationQueryDTO(tenantId, null, operator, quotationId, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public QuotationVO submit(String tenantId, String quotationId, String operator, QuotationSubmitDTO request) {
         quotationMapper.updateStatus(tenantId, quotationId, "SUBMITTED", operator);
         return quotationMapper.selectDetail(new QuotationQueryDTO(tenantId, null, operator, quotationId, null, null, null, false));
     }
 
     @Override
+    @Transactional
     public QuotationVO withdraw(String tenantId, String quotationId, String operator) {
         quotationMapper.updateStatus(tenantId, quotationId, "WITHDRAWN", operator);
         return quotationMapper.selectDetail(new QuotationQueryDTO(tenantId, null, operator, quotationId, null, null, null, false));

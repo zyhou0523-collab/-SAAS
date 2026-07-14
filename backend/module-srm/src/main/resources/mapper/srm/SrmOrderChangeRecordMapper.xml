@@ -12,4 +12,15 @@
       and cr.purchase_order_id = #{purchaseOrderId}
     order by cr.operate_time desc, cr.change_record_id desc
   </select>
+
+  <insert id="insertRecord">
+    insert into srm_order_change_record (
+      tenant_id, purchase_order_id, change_type, before_value, after_value, operator, operate_time,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values (
+      #{tenantId}, #{purchaseOrderId}, #{changeType}, #{beforeValue}, #{afterValue}, #{operator}, now(),
+      #{operator}, now(), #{operator}, now(), '0', #{remark}
+    )
+  </insert>
 </mapper>

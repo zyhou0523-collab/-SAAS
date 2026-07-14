@@ -8,6 +8,7 @@ import com.supplychain.saas.module.srm.vo.ReconciliationVO;
 import com.supplychain.saas.platform.common.api.PageResult;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SrmReconciliationServiceImpl implements SrmReconciliationService {
@@ -73,6 +74,7 @@ public class SrmReconciliationServiceImpl implements SrmReconciliationService {
     }
 
     @Override
+    @Transactional
     public ReconciliationVO create(String tenantId, String operator, ReconciliationSaveDTO request) {
         reconciliationMapper.insertReconciliation(tenantId, operator, request);
         reconciliationLineMapper.generateLinesFromFulfillmentResults(tenantId, request.reconciliationId(), request.fulfillmentResultIds(), operator);
@@ -80,21 +82,25 @@ public class SrmReconciliationServiceImpl implements SrmReconciliationService {
     }
 
     @Override
+    @Transactional
     public ReconciliationVO submit(String tenantId, String reconciliationId, String operator) {
         return updateStatus(tenantId, reconciliationId, "PENDING_SUPPLIER_CONFIRM", operator, "提交供应商确认");
     }
 
     @Override
+    @Transactional
     public ReconciliationVO supplierConfirm(String tenantId, String reconciliationId, String operator, String remark) {
         return updateStatus(tenantId, reconciliationId, "CONFIRMED", operator, remark);
     }
 
     @Override
+    @Transactional
     public ReconciliationVO reject(String tenantId, String reconciliationId, String operator, String reason) {
         return updateStatus(tenantId, reconciliationId, "REJECTED", operator, reason);
     }
 
     @Override
+    @Transactional
     public ReconciliationVO close(String tenantId, String reconciliationId, String operator) {
         return updateStatus(tenantId, reconciliationId, "CLOSED", operator, "关闭对账单");
     }

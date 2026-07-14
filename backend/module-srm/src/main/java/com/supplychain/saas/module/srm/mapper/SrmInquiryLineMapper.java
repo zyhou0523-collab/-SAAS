@@ -10,5 +10,7 @@ public interface SrmInquiryLineMapper {
 
     List<InquiryLineVO> selectByInquiry(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId);
 
+    int clearLines(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("operator") String operator);
+
     int replaceLines(@Param("tenantId") String tenantId, @Param("inquiryId") String inquiryId, @Param("operator") String operator, @Param("lines") List<InquiryLineVO> lines);
 }

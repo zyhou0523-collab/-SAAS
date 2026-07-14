@@ -104,4 +104,44 @@
       )
     limit 1
   </select>
+
+  <insert id="insertInquiry">
+    insert into srm_inquiry (
+      tenant_id, inquiry_no, inquiry_title, inquiry_status, quote_deadline, currency,
+      target_plant_id, target_plant_code, target_warehouse_id, target_warehouse_code,
+      po_generation_status, create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    values (
+      #{tenantId}, #{request.inquiryNo}, #{request.inquiryTitle}, 'DRAFT', #{request.quoteDeadline}, coalesce(#{request.currency}, 'CNY'),
+      #{request.targetPlantId}, #{request.targetPlantId}, #{request.targetWarehouseId}, #{request.targetWarehouseId},
+      'NONE', #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    )
+  </insert>
+
+  <update id="updateInquiry">
+    update srm_inquiry
+    set inquiry_title = #{request.inquiryTitle},
+        quote_deadline = #{request.quoteDeadline},
+        currency = coalesce(#{request.currency}, currency),
+        target_plant_id = #{request.targetPlantId},
+        target_plant_code = #{request.targetPlantId},
+        target_warehouse_id = #{request.targetWarehouseId},
+        target_warehouse_code = #{request.targetWarehouseId},
+        update_by = #{operator},
+        update_time = now(),
+        remark = #{request.remark}
+    where tenant_id = #{tenantId}
+      and inquiry_id = #{inquiryId}
+      and del_flag = '0'
+  </update>
+
+  <update id="updateStatus">
+    update srm_inquiry
+    set inquiry_status = #{status},
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and inquiry_id = #{inquiryId}
+      and del_flag = '0'
+  </update>
 </mapper>

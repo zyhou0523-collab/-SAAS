@@ -31,4 +31,37 @@
       and isup.inquiry_id = #{inquiryId}
       and su.user_id = #{userId}
   </select>
+
+  <delete id="clearSuppliers">
+    delete from srm_inquiry_supplier
+    where tenant_id = #{tenantId}
+      and inquiry_id = #{inquiryId}
+  </delete>
+
+  <insert id="replaceSuppliers">
+    insert into srm_inquiry_supplier (
+      tenant_id, inquiry_id, supplier_id, invitation_status, quote_status, invite_time, quote_deadline,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{tenantId}, #{inquiryId}, supplier_id, 'SELECTED', 'NOT_STARTED', null,
+           (select quote_deadline from srm_inquiry where tenant_id = #{tenantId} and inquiry_id = #{inquiryId}),
+           #{operator}, now(), #{operator}, now(), '0', ''
+    from (
+      <foreach collection="supplierIds" item="supplierId" separator=" union all ">
+        select #{supplierId} as supplier_id
+      </foreach>
+    ) selected_suppliers
+  </insert>
+
+  <update id="markPublished">
+    update srm_inquiry_supplier
+    set invitation_status = 'INVITED',
+        quote_status = case when quote_status = 'NOT_STARTED' then 'WAITING_QUOTE' else quote_status end,
+        invite_time = now(),
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and inquiry_id = #{inquiryId}
+      and del_flag = '0'
+  </update>
 </mapper>

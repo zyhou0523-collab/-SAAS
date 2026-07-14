@@ -116,4 +116,66 @@
     having totalAvailableDeliveryQty &gt; 0
     order by po.required_delivery_date asc, po.po_no asc
   </select>
+
+  <insert id="insertDeliveryNotice">
+    insert into srm_delivery_notice (
+      delivery_notice_id, tenant_id, delivery_notice_no, supplier_id, supplier_code, supplier_name,
+      purchase_order_id, purchase_order_no, factory_id, factory_code, receiving_location_id, receiving_location_code,
+      expected_arrival_date, contact_name, contact_phone, vehicle_no, logistics_no, attachment_file_id,
+      delivery_status, integration_status, source_module, source_order_id, source_order_no,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{request.deliveryNoticeId}, #{tenantId}, #{request.deliveryNoticeNo}, #{request.supplierId},
+           coalesce(m.supplier_code, #{request.supplierId}), m.supplier_name,
+           po.purchase_order_id, po.po_no, #{request.factoryId}, #{request.factoryId},
+           #{request.receivingLocationId}, #{request.receivingLocationId}, #{request.expectedArrivalDate},
+           #{request.contactName}, #{request.contactPhone}, #{request.vehicleNo}, #{request.logisticsNo},
+           #{request.attachmentFileId}, 'DRAFT', 'NO_NEED', 'SRM_PURCHASE_ORDER', po.purchase_order_id, po.po_no,
+           #{operator}, now(), #{operator}, now(), '0', #{request.remark}
+    from srm_purchase_order po
+    left join mdm_supplier m on m.tenant_id = po.tenant_id and m.supplier_id = #{request.supplierId} and m.del_flag = '0'
+    where po.tenant_id = #{tenantId}
+      and po.purchase_order_id = #{request.purchaseOrderId}
+      and po.del_flag = '0'
+    limit 1
+  </insert>
+
+  <update id="updateDeliveryNotice">
+    update srm_delivery_notice dn
+    left join mdm_supplier m on m.tenant_id = dn.tenant_id and m.supplier_id = #{request.supplierId} and m.del_flag = '0'
+    left join srm_purchase_order po on po.tenant_id = dn.tenant_id and po.purchase_order_id = #{request.purchaseOrderId} and po.del_flag = '0'
+    set dn.delivery_notice_no = #{request.deliveryNoticeNo},
+        dn.supplier_id = #{request.supplierId},
+        dn.supplier_code = coalesce(m.supplier_code, #{request.supplierId}),
+        dn.supplier_name = m.supplier_name,
+        dn.purchase_order_id = #{request.purchaseOrderId},
+        dn.purchase_order_no = po.po_no,
+        dn.factory_id = #{request.factoryId},
+        dn.factory_code = #{request.factoryId},
+        dn.receiving_location_id = #{request.receivingLocationId},
+        dn.receiving_location_code = #{request.receivingLocationId},
+        dn.expected_arrival_date = #{request.expectedArrivalDate},
+        dn.contact_name = #{request.contactName},
+        dn.contact_phone = #{request.contactPhone},
+        dn.vehicle_no = #{request.vehicleNo},
+        dn.logistics_no = #{request.logisticsNo},
+        dn.attachment_file_id = #{request.attachmentFileId},
+        dn.update_by = #{operator},
+        dn.update_time = now(),
+        dn.remark = #{request.remark}
+    where dn.tenant_id = #{tenantId}
+      and dn.delivery_notice_id = #{deliveryNoticeId}
+      and dn.del_flag = '0'
+  </update>
+
+  <update id="updateStatus">
+    update srm_delivery_notice
+    set delivery_status = #{deliveryStatus},
+        integration_status = coalesce(#{integrationStatus}, integration_status),
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and delivery_notice_id = #{deliveryNoticeId}
+      and del_flag = '0'
+  </update>
 </mapper>

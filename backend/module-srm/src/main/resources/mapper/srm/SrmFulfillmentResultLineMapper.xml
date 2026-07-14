@@ -18,4 +18,76 @@
       and fulfillment_result_id = #{fulfillmentResultId}
     order by line_no asc
   </select>
+
+  <update id="clearLines">
+    update srm_fulfillment_result_line
+    set del_flag = '1',
+        update_by = #{operator},
+        update_time = now()
+    where tenant_id = #{tenantId}
+      and fulfillment_result_id = #{fulfillmentResultId}
+      and del_flag = '0'
+  </update>
+
+  <insert id="replaceLines">
+    insert into srm_fulfillment_result_line (
+      fulfillment_result_id, tenant_id, delivery_notice_id, delivery_notice_no, delivery_notice_line_id,
+      purchase_order_id, purchase_order_no, purchase_order_line_id, line_no, material_id, material_code,
+      material_name, unit_code, order_qty, delivery_qty, fulfilled_qty, confirmed_qty, exception_qty,
+      exception_reason, unit_price, tax_rate, untaxed_amount, tax_amount, tax_included_amount, currency,
+      create_by, create_time, update_by, update_time, del_flag, remark
+    )
+    select #{fulfillmentResultId}, #{tenantId}, dnl.delivery_notice_id, dn.delivery_notice_no, req.delivery_notice_line_id,
+           pol.purchase_order_id, po.po_no, req.purchase_order_line_id, req.line_no, req.material_id, req.material_code,
+           pol.material_name, pol.unit_code, pol.order_qty, coalesce(req.fulfilled_qty, 0), coalesce(req.fulfilled_qty, 0),
+           coalesce(req.confirmed_qty, 0), coalesce(req.exception_qty, 0), req.exception_reason,
+           coalesce(req.unit_price, 0), coalesce(req.tax_rate, 0), coalesce(req.untaxed_amount, 0),
+           coalesce(req.tax_amount, 0), coalesce(req.tax_included_amount, 0), pol.currency,
+           #{operator}, now(), #{operator}, now(), '0', ''
+    from (
+      <foreach collection="lines" item="line" separator=" union all ">
+        select #{line.deliveryNoticeLineId} as delivery_notice_line_id,
+               #{line.purchaseOrderLineId} as purchase_order_line_id,
+               #{line.lineNo} as line_no,
+               #{line.materialId} as material_id,
+               #{line.materialCode} as material_code,
+               #{line.fulfilledQty} as fulfilled_qty,
+               #{line.confirmedQty} as confirmed_qty,
+               #{line.exceptionQty} as exception_qty,
+               #{line.exceptionReason} as exception_reason,
+               #{line.unitPrice} as unit_price,
+               #{line.taxRate} as tax_rate,
+               #{line.untaxedAmount} as untaxed_amount,
+               #{line.taxAmount} as tax_amount,
+               #{line.taxIncludedAmount} as tax_included_amount
+      </foreach>
+    ) req
+    join srm_purchase_order_line pol on pol.tenant_id = #{tenantId} and pol.purchase_order_line_id = req.purchase_order_line_id and pol.del_flag = '0'
+    left join srm_purchase_order po on po.tenant_id = pol.tenant_id and po.purchase_order_id = pol.purchase_order_id and po.del_flag = '0'
+    left join srm_delivery_notice_line dnl on dnl.tenant_id = #{tenantId} and dnl.delivery_notice_line_id = req.delivery_notice_line_id and dnl.del_flag = '0'
+    left join srm_delivery_notice dn on dn.tenant_id = #{tenantId} and dn.delivery_notice_id = dnl.delivery_notice_id and dn.del_flag = '0'
+  </insert>
+
+  <update id="applyFulfillmentProgress">
+    update srm_fulfillment_result fr
+    join (
+      select tenant_id, fulfillment_result_id,
+             sum(fulfilled_qty) as delivered_qty,
+             sum(confirmed_qty) as confirmed_qty,
+             sum(exception_qty) as exception_qty,
+             max(exception_reason) as exception_reason
+      from srm_fulfillment_result_line
+      where tenant_id = #{tenantId}
+        and fulfillment_result_id = #{fulfillmentResultId}
+        and del_flag = '0'
+      group by tenant_id, fulfillment_result_id
+    ) x on x.tenant_id = fr.tenant_id and x.fulfillment_result_id = fr.fulfillment_result_id
+    set fr.total_delivered_qty = x.delivered_qty,
+        fr.total_confirmed_qty = x.confirmed_qty,
+        fr.total_exception_qty = x.exception_qty,
+        fr.exception_reason = x.exception_reason,
+        fr.update_by = #{operator},
+        fr.update_time = now()
+    where fr.del_flag = '0'
+  </update>
 </mapper>

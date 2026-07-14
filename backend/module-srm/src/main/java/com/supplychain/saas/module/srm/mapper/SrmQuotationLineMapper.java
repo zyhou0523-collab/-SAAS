@@ -10,5 +10,7 @@ public interface SrmQuotationLineMapper {
 
     List<QuotationLineVO> selectByQuotation(@Param("tenantId") String tenantId, @Param("quotationId") String quotationId);
 
+    int clearLines(@Param("tenantId") String tenantId, @Param("quotationId") String quotationId, @Param("operator") String operator);
+
     int replaceLines(@Param("tenantId") String tenantId, @Param("quotationId") String quotationId, @Param("operator") String operator, @Param("lines") List<QuotationLineVO> lines);
 }
