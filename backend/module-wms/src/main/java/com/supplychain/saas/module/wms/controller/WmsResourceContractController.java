@@ -2,8 +2,11 @@ package com.supplychain.saas.module.wms.controller;
 
 import com.supplychain.saas.module.wms.service.WmsContractService;
 import com.supplychain.saas.module.wms.service.WmsModuleGuardService;
+import com.supplychain.saas.module.wms.service.WmsReadModelService;
 import com.supplychain.saas.module.wms.vo.WmsActionResultVO;
 import com.supplychain.saas.module.wms.vo.WmsContractItemVO;
+import com.supplychain.saas.module.wms.vo.WmsReadModelDetailVO;
+import com.supplychain.saas.module.wms.vo.WmsReadModelRowVO;
 import com.supplychain.saas.platform.common.api.ApiResult;
 import com.supplychain.saas.platform.common.api.PageResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,33 +22,46 @@ import org.springframework.web.bind.annotation.RestController;
 public class WmsResourceContractController extends WmsBaseController {
 
     private final WmsContractService contractService;
+    private final WmsReadModelService readModelService;
 
-    public WmsResourceContractController(WmsContractService contractService, WmsModuleGuardService moduleGuardService) {
+    public WmsResourceContractController(
+        WmsContractService contractService,
+        WmsReadModelService readModelService,
+        WmsModuleGuardService moduleGuardService
+    ) {
         super(moduleGuardService);
         this.contractService = contractService;
+        this.readModelService = readModelService;
     }
 
     @GetMapping("/{resource}")
-    public ApiResult<PageResult<WmsContractItemVO>> list(
+    public ApiResult<PageResult<WmsReadModelRowVO>> list(
         @PathVariable String resource,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String status,
+        @RequestParam(required = false) String warehouseCode,
+        @RequestParam(required = false) String materialCode,
+        @RequestParam(required = false) String dateFrom,
+        @RequestParam(required = false) String dateTo,
         @RequestParam(required = false) Integer pageNum,
         @RequestParam(required = false) Integer pageSize,
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-Platform-Super-Admin", required = false) String platformSuperAdmin
     ) {
-        return guarded(tenantId, platformSuperAdmin, () -> contractService.list(resource, resourceName(resource), query(tenantId, keyword, status, pageNum, pageSize)));
+        return guarded(tenantId, platformSuperAdmin, () -> readModelService.list(
+            resource,
+            query(tenantId, keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize)
+        ));
     }
 
     @GetMapping("/{resource}/{id}")
-    public ApiResult<WmsContractItemVO> detail(
+    public ApiResult<WmsReadModelDetailVO> detail(
         @PathVariable String resource,
         @PathVariable String id,
         @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
         @RequestHeader(value = "X-Platform-Super-Admin", required = false) String platformSuperAdmin
     ) {
-        return guarded(tenantId, platformSuperAdmin, () -> contractService.detail(resource, resourceName(resource), id, tenantId));
+        return guarded(tenantId, platformSuperAdmin, () -> readModelService.detail(resource, id, tenantId));
     }
 
     @PostMapping("/{resource}/{id}/{action}")

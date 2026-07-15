@@ -15,3 +15,22 @@ export function listWmsResource(resource, params = {}, headers = {}) {
 export function getWmsResourceDetail(resource, id, headers = {}) {
   return request(`/${resource}/${id}`, { headers });
 }
+
+export function listWmsReferenceOptions(referenceType, params = {}, headers = {}) {
+  return request(`/reference/options/${referenceType}`, { params, headers });
+}
+
+export function listWmsStatusOptions(resource, headers = {}) {
+  return request(`/reference/status/${resource}`, { headers });
+}
+
+export const wmsReadModelResources = [
+  'warehouses',
+  'areas',
+  'locations',
+  'inventories',
+  'inventory-transactions',
+  'sns',
+  'inbound-orders',
+  'outbound-orders'
+];

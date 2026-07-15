@@ -22,7 +22,7 @@ const dashboardCards = [
 ];
 
 export function renderWmsDashboardPage(session) {
-  return pageShell('WMS Dashboard', 'Stage 6.2 module skeleton for tenant isolation, SaaS authorization, SRM boundary and mobile contracts.', `
+  return pageShell('WMS Dashboard', 'Stage 6.3 read model contracts for tenant isolation, MDM references, SaaS authorization and SRM boundary checks.', `
     <section class="overview-grid">
       ${dashboardCards.map(([label, value, text]) => metricCard(label, value, text)).join('')}
     </section>
@@ -32,10 +32,10 @@ export function renderWmsDashboardPage(session) {
         <span>${session.user.tenantCode || 'PLATFORM'}</span>
       </div>
       ${table(['Scope', 'Status', 'Note'], [
-        ['Backend module', 'Reserved', 'module-wms exposes /api/wms/** contracts and does not write business stock data.'],
-        ['Database schema', 'Designed', 'wms_* tables include tenant_id, audit fields and tenant indexes.'],
-        ['Menu permission', 'Extended', 'WMS menus use moduleCode=WMS and platform permissions.'],
-        ['SRM-WMS link', 'Reserved', 'The boundary is documented without changing the SRM sealed flow.']
+        ['Read models', 'Active', 'Warehouse, area, location, inventory, ledger, SN, inbound and outbound read contracts are aligned.'],
+        ['MDM references', 'Active', 'Plant, storage location, material, supplier and customer option contracts are reserved.'],
+        ['Menu permission', 'Verified path', 'WMS menus use moduleCode=WMS and the platform permission gate.'],
+        ['SRM-WMS link', 'Read-only', 'SRM delivery notice references are read-only and do not alter SRM sealed flows.']
       ])}
     </section>
   `);
@@ -46,20 +46,20 @@ export function renderWmsResourceListPage(route, session) {
   const meta = resourceMeta[resource] || { title: route.title, group: 'WMS', api: `/api/wms/${resource}` };
   const rows = sampleRows(resource, session);
 
-  return pageShell(meta.title, `${meta.group} list skeleton. Real business data will connect to ${meta.api} after Stage 6.3.`, `
+  return pageShell(meta.title, `${meta.group} read model. Query contract: keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize.`, `
     <div class="action-row">
-      <button class="ghost-button button-primary" type="button" data-route="${route.path.replace('/list', '/detail/STAGE6-2-DEMO')}">View demo detail</button>
+      <button class="ghost-button button-primary" type="button" data-route="${route.path.replace('/list', '/detail/STAGE6-3-DEMO')}">View demo detail</button>
       <button class="ghost-button" type="button" disabled>Create reserved</button>
       <button class="ghost-button" type="button" disabled>Import reserved</button>
       <button class="ghost-button" type="button" disabled>Export reserved</button>
     </div>
-    ${table(['Code/No.', 'Name/Object', 'Tenant', 'Status', 'Contract API'], rows)}
+    ${table(['Code/No.', 'Name/Object', 'Warehouse', 'Material', 'Qty', 'Status', 'Contract API'], rows)}
   `);
 }
 
 export function renderWmsResourceDetailPage(route, session) {
   const resource = getResourceFromPath(route.path);
-  const id = route.params?.id || 'STAGE6-2-DEMO';
+  const id = route.params?.id || 'STAGE6-3-DEMO';
   const meta = resourceMeta[resource] || { title: route.title, group: 'WMS', api: `/api/wms/${resource}` };
   const listPath = route.listPath || route.path.replace(/\/detail\/:.+$/, '/list');
 
@@ -82,6 +82,7 @@ export function renderWmsResourceDetailPage(route, session) {
           ${field('Contract API', `${meta.api}/${id}`)}
           ${field('Module permission', 'WMS / wms:view')}
           ${field('Data boundary', 'tenant_id')}
+          ${field('MDM references', 'plant, storage-location, material, supplier, customer')}
         </div>
       </div>
       <div>
@@ -90,10 +91,10 @@ export function renderWmsResourceDetailPage(route, session) {
           <span>Contract</span>
         </div>
         ${table(['Item', 'Description'], [
-          ['Business writes', 'This stage does not execute real stock, SN, receipt, pick or shipment transactions.'],
-          ['MDM reuse', 'Warehouses, areas, locations, materials, customers and suppliers should reuse MDM first.'],
-          ['SRM boundary', 'SRM delivery notices and WMS inbound orders will be linked by an adapter later.'],
-          ['Mobile contracts', 'Mobile scan receive, pick and ship are reserved under /api/wms/mobile/**.']
+          ['Business writes', 'This stage remains read-only for stock, SN, receipt, pick and shipment transactions.'],
+          ['MDM reuse', 'Warehouses, areas, locations, materials, customers and suppliers are represented as references.'],
+          ['SRM boundary', 'SRM delivery notices are source references only in WMS inbound read models.'],
+          ['Options API', '/api/wms/reference/options/{referenceType} and /api/wms/reference/status/{resource}.']
         ])}
       </div>
     </div>
@@ -107,8 +108,8 @@ export function renderWmsMobilePage(session) {
       ['Scan pick', '/api/wms/mobile/scan-pick', 'Contract reserved'],
       ['Scan ship', '/api/wms/mobile/scan-ship', 'Contract reserved'],
       ['Mobile tasks', '/api/wms/mobile/tasks', 'Empty list contract'],
-      ['Inventory query', '/api/wms/inventories', 'List contract'],
-      ['SN query', '/api/wms/sns', 'List contract']
+      ['Inventory query', '/api/wms/inventories', 'Read model contract'],
+      ['SN query', '/api/wms/sns', 'Read model contract']
     ])}
     <p class="muted-text">Current tenant: ${session.user.tenantCode || 'PLATFORM'}. The old mobile implementation is not merged in this stage.</p>
   `);
@@ -118,9 +119,38 @@ function sampleRows(resource, session) {
   const tenant = session.user.tenantCode || 'PLATFORM';
   const meta = resourceMeta[resource] || { title: resource, api: `/api/wms/${resource}` };
   return [
-    [`${resource.toUpperCase()}-DEMO-001`, meta.title, tenant, statusBadge('RESERVED'), meta.api],
-    [`${resource.toUpperCase()}-TODO-002`, 'Stage 6.3 read API target', tenant, statusBadge('TODO'), `${meta.api}/{id}`]
+    [`${resource.toUpperCase()}-DEMO-001`, meta.title, tenantWarehouse(resource), tenantMaterial(resource), sampleQty(resource), statusBadge(sampleStatus(resource)), meta.api],
+    [`${resource.toUpperCase()}-TODO-002`, 'Stage 6.3 read API target', tenantWarehouse(resource), '-', '-', statusBadge('READ_ONLY'), `${meta.api}/{id}`]
   ];
+}
+
+function tenantWarehouse(resource) {
+  return ['warehouses', 'areas', 'locations', 'inventories', 'inventory-transactions', 'sns', 'inbound-orders', 'outbound-orders'].includes(resource)
+    ? 'WH-A-RAW'
+    : '-';
+}
+
+function tenantMaterial(resource) {
+  return ['inventories', 'inventory-transactions', 'sns', 'inbound-orders', 'outbound-orders'].includes(resource)
+    ? 'RM-STEEL-01'
+    : '-';
+}
+
+function sampleQty(resource) {
+  return ['inventories'].includes(resource) ? '1200 KG' : ['inventory-transactions', 'inbound-orders'].includes(resource) ? '100 KG' : '-';
+}
+
+function sampleStatus(resource) {
+  if (resource === 'inventories') {
+    return 'QUALIFIED';
+  }
+  if (resource === 'inventory-transactions') {
+    return 'POSTED';
+  }
+  if (resource === 'sns') {
+    return 'IN_STOCK';
+  }
+  return 'ENABLED';
 }
 
 function getResourceFromPath(path) {
@@ -136,7 +166,7 @@ function pageShell(title, description, content) {
         <h2>${title}</h2>
         <p>${description}</p>
       </div>
-      <div class="module-tag">WMS Stage 6.2</div>
+      <div class="module-tag">WMS Stage 6.3</div>
     </section>
     <section class="section-block">${content}</section>
   `;

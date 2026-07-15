@@ -23,8 +23,18 @@ abstract class WmsBaseController {
         return ApiResult.ok(supplier.get());
     }
 
-    protected WmsPageQuery query(String tenantId, String keyword, String status, Integer pageNum, Integer pageSize) {
-        return new WmsPageQuery(tenantId, keyword, status, pageNum, pageSize);
+    protected WmsPageQuery query(
+        String tenantId,
+        String keyword,
+        String status,
+        String warehouseCode,
+        String materialCode,
+        String dateFrom,
+        String dateTo,
+        Integer pageNum,
+        Integer pageSize
+    ) {
+        return new WmsPageQuery(tenantId, keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize);
     }
 
     protected record WmsHeaders(
