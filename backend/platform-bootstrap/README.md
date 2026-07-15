@@ -31,7 +31,7 @@ MySQL 开发联调：
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE='dev'
-$env:PLATFORM_DB_URL='jdbc:mysql://localhost:3306/supply_chain_saas?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
+$env:PLATFORM_DB_URL='jdbc:mysql://localhost:3306/supply_chain_saas?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
 $env:PLATFORM_DB_USER='root'
 $env:PLATFORM_DB_PASSWORD='change-me-local'
 mvn -pl platform-bootstrap -am spring-boot:run

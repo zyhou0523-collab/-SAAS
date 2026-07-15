@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: ${PLATFORM_DB_URL:jdbc:mysql://localhost:3306/supply_chain_saas?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    url: ${PLATFORM_DB_URL:jdbc:mysql://localhost:3306/supply_chain_saas?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
     username: ${PLATFORM_DB_USER:root}
     password: ${PLATFORM_DB_PASSWORD:change-me-local}
     driver-class-name: com.mysql.cj.jdbc.Driver

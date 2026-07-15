@@ -23,7 +23,7 @@ services:
       dockerfile: Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      PLATFORM_DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-supply_chain_saas}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      PLATFORM_DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-supply_chain_saas}?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
       PLATFORM_DB_USER: root
       PLATFORM_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-local}
       PLATFORM_REDIS_HOST: redis

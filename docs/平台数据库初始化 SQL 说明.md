@@ -66,6 +66,12 @@ MDM 表：
 
 ## 手工初始化顺序
 
+建议使用 utf8mb4 连接 MySQL 客户端，避免 Windows 终端或客户端默认字符集导致中文 seed 数据写入乱码：
+
+```powershell
+mysql --default-character-set=utf8mb4 -uroot -p supply_chain_saas
+```
+
 ```sql
 SOURCE backend/sql/schema/001_platform_mysql_schema.sql;
 SOURCE backend/sql/seed/001_platform_demo_data.sql;
@@ -114,6 +120,10 @@ backend/sql/mysql/
 - 主数据表：`mdm_supplier`、`mdm_customer`、`mdm_material`、`mdm_factory`、`mdm_warehouse`、`mdm_zone`、`mdm_location`、`mdm_unit`、`mdm_barcode_rule`、`mdm_sn_rule`、`mdm_batch_rule`、`mdm_bom`、`mdm_work_center`、`mdm_production_line`、`mdm_equipment`。
 
 执行顺序：
+
+```powershell
+mysql --default-character-set=utf8mb4 -uroot -p supply_chain_saas
+```
 
 ```sql
 SOURCE backend/sql/mysql/001_schema.sql;

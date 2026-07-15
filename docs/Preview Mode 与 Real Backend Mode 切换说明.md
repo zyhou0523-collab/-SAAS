@@ -56,7 +56,7 @@ mvn -pl platform-bootstrap -am install -DskipTests
 cd platform-bootstrap
 $env:SPRING_PROFILES_ACTIVE='dev'
 $env:SERVER_PORT='8081'
-$env:PLATFORM_DB_URL='jdbc:mysql://127.0.0.1:3306/supply_chain_saas_dev?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
+$env:PLATFORM_DB_URL='jdbc:mysql://127.0.0.1:3306/supply_chain_saas_dev?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
 $env:PLATFORM_DB_USER='<mysql-user>'
 $env:PLATFORM_DB_PASSWORD='<mysql-password>'
 $env:PLATFORM_REDIS_ENABLED='false'
