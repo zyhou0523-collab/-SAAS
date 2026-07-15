@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.supplychain.saas.module.wms.repository.WmsPreviewInboundDraftRepository;
+import com.supplychain.saas.module.wms.service.WmsInboundDraftServiceImpl;
 import org.junit.jupiter.api.Test;
 
 class SrmWmsAdapterContractServiceTest {
 
-    private final SrmWmsAdapterContractService service = new SrmWmsAdapterContractService();
+    private final WmsInboundDraftServiceImpl inboundDraftService = new WmsInboundDraftServiceImpl(new WmsPreviewInboundDraftRepository());
+    private final SrmWmsAdapterContractService service = new SrmWmsAdapterContractService(inboundDraftService);
 
     @Test
     void previewInboundDraftDoesNotMutateBusinessState() {
@@ -32,9 +35,9 @@ class SrmWmsAdapterContractServiceTest {
         ));
 
         assertThat(result.sourceModule()).isEqualTo("SRM");
-        assertThat(result.inboundStatus()).isEqualTo("DRAFT_ONLY");
+        assertThat(result.inboundStatus()).isEqualTo("DRAFT");
         assertThat(result.materialCodes()).containsExactly("RM-STEEL-01");
-        assertThat(result.attributes()).containsEntry("wmsMutation", "disabled");
+        assertThat(result.attributes()).containsEntry("inventoryMutation", "disabled");
     }
 
     @Test

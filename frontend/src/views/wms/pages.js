@@ -22,7 +22,7 @@ const dashboardCards = [
 ];
 
 export function renderWmsDashboardPage(session) {
-  return pageShell('WMS Dashboard', 'Stage 6.4 persistence read model contracts for tenant isolation, MDM references, SaaS authorization and SRM adapter boundaries.', `
+  return pageShell('WMS Dashboard', 'Stage 6.5 MySQL validation, base-data commands and inbound draft contracts for tenant isolation, MDM references and SRM adapter boundaries.', `
     <section class="overview-grid">
       ${dashboardCards.map(([label, value, text]) => metricCard(label, value, text)).join('')}
     </section>
@@ -32,10 +32,10 @@ export function renderWmsDashboardPage(session) {
         <span>${session.user.tenantCode || 'PLATFORM'}</span>
       </div>
       ${table(['Scope', 'Status', 'Note'], [
-        ['Read models', 'Persistence baseline', 'Warehouse, area, location, inventory, ledger, SN, inbound and outbound read contracts map to WMS tables.'],
-        ['MDM references', 'Active', 'Plant, storage location, material, supplier and customer option contracts are reserved.'],
-        ['Menu permission', 'Verified path', 'WMS menus use moduleCode=WMS and the platform permission gate.'],
-        ['SRM-WMS link', 'Adapter contract', 'SRM delivery notice to WMS inbound draft and WMS receipt result callbacks are contract-only.']
+        ['Read models', 'MySQL path', 'Warehouse, area, location, inventory, ledger, SN, inbound and outbound read contracts map to WMS tables.'],
+        ['Base data writes', 'Minimal commands', 'Warehouse, area and location create/update/enable/disable contracts are aligned.'],
+        ['Inbound draft', 'No stock mutation', 'Draft, submit, cancel and close-contract only update document state.'],
+        ['SRM-WMS link', 'Preview create', 'SRM delivery notice preview can create a WMS inbound draft without changing SRM.']
       ])}
     </section>
   `);
@@ -48,10 +48,8 @@ export function renderWmsResourceListPage(route, session) {
 
   return pageShell(meta.title, `${meta.group} read model. Query contract: keyword, status, warehouseId, warehouseCode, areaId, locationId, materialCode, supplierCode, customerCode, dateFrom, dateTo, pageNum, pageSize.`, `
     <div class="action-row">
-      <button class="ghost-button button-primary" type="button" data-route="${route.path.replace('/list', '/detail/STAGE6-3-DEMO')}">View demo detail</button>
-      <button class="ghost-button" type="button" disabled>Create reserved</button>
-      <button class="ghost-button" type="button" disabled>Import reserved</button>
-      <button class="ghost-button" type="button" disabled>Export reserved</button>
+      <button class="ghost-button button-primary" type="button" data-route="${route.path.replace('/list', '/detail/STAGE6-5-DEMO')}">View demo detail</button>
+      ${commandButtons(resource)}
     </div>
     ${table(['Code/No.', 'Name/Object', 'Warehouse', 'Material', 'Qty', 'Status', 'Contract API'], rows)}
   `);
@@ -59,7 +57,7 @@ export function renderWmsResourceListPage(route, session) {
 
 export function renderWmsResourceDetailPage(route, session) {
   const resource = getResourceFromPath(route.path);
-  const id = route.params?.id || 'STAGE6-3-DEMO';
+  const id = route.params?.id || 'STAGE6-5-DEMO';
   const meta = resourceMeta[resource] || { title: route.title, group: 'WMS', api: `/api/wms/${resource}` };
   const listPath = route.listPath || route.path.replace(/\/detail\/:.+$/, '/list');
 
@@ -82,7 +80,7 @@ export function renderWmsResourceDetailPage(route, session) {
           ${field('Contract API', `${meta.api}/${id}`)}
           ${field('Module permission', 'WMS / wms:view')}
           ${field('Data boundary', 'tenant_id')}
-          ${field('MDM references', 'plant, storage-location, material, supplier, customer')}
+          ${field('MDM references', 'plant, storage-location, material, supplier, customer, warehouse, area, location')}
         </div>
       </div>
       <div>
@@ -91,9 +89,9 @@ export function renderWmsResourceDetailPage(route, session) {
           <span>Contract</span>
         </div>
         ${table(['Item', 'Description'], [
-          ['Business writes', 'This stage remains read-only for stock, SN, receipt, pick and shipment transactions.'],
+          ['Business writes', 'Warehouse, area, location and inbound draft commands are enabled without inventory mutation.'],
           ['MDM reuse', 'Warehouses, areas, locations, materials, customers and suppliers are represented as references.'],
-          ['SRM boundary', 'SRM delivery notices are source references only in WMS inbound read models.'],
+          ['SRM boundary', 'SRM delivery notice preview creates WMS inbound draft only; SRM source data is unchanged.'],
           ['Options API', '/api/wms/reference/options/{referenceType} and /api/wms/reference/status/{resource}.']
         ])}
       </div>
@@ -103,7 +101,7 @@ export function renderWmsResourceDetailPage(route, session) {
 
 export function renderWmsMobilePage(session) {
   return pageShell('WMS Mobile Operations', 'Mobile WMS remains an independent H5/PDA evolution path. This page reserves platform entry and API contracts only.', `
-    ${table(['Mobile capability', 'Reserved API', 'Stage 6.4 status'], [
+    ${table(['Mobile capability', 'Reserved API', 'Stage 6.5 status'], [
       ['Scan receive', '/api/wms/mobile/scan-receive', 'Contract reserved'],
       ['Scan pick', '/api/wms/mobile/scan-pick', 'Contract reserved'],
       ['Scan ship', '/api/wms/mobile/scan-ship', 'Contract reserved'],
@@ -166,9 +164,35 @@ function pageShell(title, description, content) {
         <h2>${title}</h2>
         <p>${description}</p>
       </div>
-      <div class="module-tag">WMS Stage 6.4</div>
+      <div class="module-tag">WMS Stage 6.5</div>
     </section>
     <section class="section-block">${content}</section>
+  `;
+}
+
+function commandButtons(resource) {
+  if (['warehouses', 'areas', 'locations'].includes(resource)) {
+    return `
+      <button class="ghost-button button-primary" type="button">Create</button>
+      <button class="ghost-button" type="button">Edit</button>
+      <button class="ghost-button" type="button">Enable</button>
+      <button class="ghost-button" type="button">Disable</button>
+      <button class="ghost-button" type="button" disabled>Inventory action disabled</button>
+    `;
+  }
+  if (resource === 'inbound-orders') {
+    return `
+      <button class="ghost-button button-primary" type="button">Create draft</button>
+      <button class="ghost-button" type="button">Submit draft</button>
+      <button class="ghost-button" type="button">Cancel draft</button>
+      <button class="ghost-button" type="button">SRM preview create</button>
+      <button class="ghost-button" type="button" disabled>Receipt posting in Stage 6.6/6.7</button>
+    `;
+  }
+  return `
+    <button class="ghost-button" type="button" disabled>Create reserved</button>
+    <button class="ghost-button" type="button" disabled>Import reserved</button>
+    <button class="ghost-button" type="button" disabled>Export reserved</button>
   `;
 }
 

@@ -23,6 +23,16 @@ abstract class WmsBaseController {
         return ApiResult.ok(supplier.get());
     }
 
+    protected <T> ApiResult<T> guardedCommand(String tenantId, String platformSuperAdmin, Supplier<T> supplier) {
+        try {
+            return guarded(tenantId, platformSuperAdmin, supplier);
+        } catch (IllegalArgumentException ex) {
+            return new ApiResult<>(400, ex.getMessage(), null, null, Instant.now().toString());
+        } catch (IllegalStateException ex) {
+            return new ApiResult<>(409, ex.getMessage(), null, null, Instant.now().toString());
+        }
+    }
+
     protected WmsPageQuery query(
         String tenantId,
         String keyword,
