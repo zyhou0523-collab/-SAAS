@@ -21,7 +21,10 @@ public class WmsMdmReferenceFacadeImpl implements WmsMdmReferenceFacade {
         ref("material", "MAT-A-2001", "FG-PUMP-01", "Industrial Pump", "T10001", "ENABLED"),
         ref("supplier", "SUP-A-001", "SUP-ALPHA", "Alpha Metal Supplier", "T10001", "ENABLED"),
         ref("customer", "CUS-A-001", "CUS-BETA", "Beta Equipment Customer", "T10001", "ENABLED"),
+        ref("storage-location", "SL-B-RAW", "SL-B-RAW", "Tenant B Raw Storage", "T10002", "ENABLED"),
         ref("warehouse", "WH-B-RAW", "WH-B-RAW", "Tenant B Raw Warehouse", "T10002", "ENABLED"),
+        ref("area", "AREA-B-RCV", "B-RCV", "Tenant B Receiving Area", "T10002", "ENABLED"),
+        ref("location", "LOC-B-RCV-01", "B-RCV-01", "Tenant B Receiving Dock 01", "T10002", "ENABLED"),
         ref("material", "MAT-B-1001", "RM-B-01", "Tenant B Material", "T10002", "ENABLED")
     );
 
@@ -42,7 +45,8 @@ public class WmsMdmReferenceFacadeImpl implements WmsMdmReferenceFacade {
     public List<WmsMdmReferenceVO> referencesFor(String resource, String tenantId) {
         return switch (resource) {
             case "warehouses" -> options("plant", tenantId, null);
-            case "areas", "locations" -> options("warehouse", tenantId, null);
+            case "areas" -> options("warehouse", tenantId, null);
+            case "locations" -> options("area", tenantId, null);
             case "inventories", "inventory-transactions", "sns" -> options("material", tenantId, null);
             case "inbound-orders" -> options("supplier", tenantId, null);
             case "outbound-orders" -> options("customer", tenantId, null);

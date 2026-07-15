@@ -39,8 +39,13 @@ public class WmsResourceContractController extends WmsBaseController {
         @PathVariable String resource,
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String status,
+        @RequestParam(required = false) String warehouseId,
         @RequestParam(required = false) String warehouseCode,
+        @RequestParam(required = false) String areaId,
+        @RequestParam(required = false) String locationId,
         @RequestParam(required = false) String materialCode,
+        @RequestParam(required = false) String supplierCode,
+        @RequestParam(required = false) String customerCode,
         @RequestParam(required = false) String dateFrom,
         @RequestParam(required = false) String dateTo,
         @RequestParam(required = false) Integer pageNum,
@@ -50,7 +55,22 @@ public class WmsResourceContractController extends WmsBaseController {
     ) {
         return guarded(tenantId, platformSuperAdmin, () -> readModelService.list(
             resource,
-            query(tenantId, keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize)
+            query(
+                tenantId,
+                keyword,
+                status,
+                warehouseId,
+                warehouseCode,
+                areaId,
+                locationId,
+                materialCode,
+                supplierCode,
+                customerCode,
+                dateFrom,
+                dateTo,
+                pageNum,
+                pageSize
+            )
         ));
     }
 

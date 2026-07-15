@@ -22,20 +22,20 @@ const dashboardCards = [
 ];
 
 export function renderWmsDashboardPage(session) {
-  return pageShell('WMS Dashboard', 'Stage 6.3 read model contracts for tenant isolation, MDM references, SaaS authorization and SRM boundary checks.', `
+  return pageShell('WMS Dashboard', 'Stage 6.4 persistence read model contracts for tenant isolation, MDM references, SaaS authorization and SRM adapter boundaries.', `
     <section class="overview-grid">
       ${dashboardCards.map(([label, value, text]) => metricCard(label, value, text)).join('')}
     </section>
     <section class="section-block">
       <div class="section-title">
-        <h3>Stage 6.2 Scope</h3>
+        <h3>Stage 6.4 Scope</h3>
         <span>${session.user.tenantCode || 'PLATFORM'}</span>
       </div>
       ${table(['Scope', 'Status', 'Note'], [
-        ['Read models', 'Active', 'Warehouse, area, location, inventory, ledger, SN, inbound and outbound read contracts are aligned.'],
+        ['Read models', 'Persistence baseline', 'Warehouse, area, location, inventory, ledger, SN, inbound and outbound read contracts map to WMS tables.'],
         ['MDM references', 'Active', 'Plant, storage location, material, supplier and customer option contracts are reserved.'],
         ['Menu permission', 'Verified path', 'WMS menus use moduleCode=WMS and the platform permission gate.'],
-        ['SRM-WMS link', 'Read-only', 'SRM delivery notice references are read-only and do not alter SRM sealed flows.']
+        ['SRM-WMS link', 'Adapter contract', 'SRM delivery notice to WMS inbound draft and WMS receipt result callbacks are contract-only.']
       ])}
     </section>
   `);
@@ -46,7 +46,7 @@ export function renderWmsResourceListPage(route, session) {
   const meta = resourceMeta[resource] || { title: route.title, group: 'WMS', api: `/api/wms/${resource}` };
   const rows = sampleRows(resource, session);
 
-  return pageShell(meta.title, `${meta.group} read model. Query contract: keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize.`, `
+  return pageShell(meta.title, `${meta.group} read model. Query contract: keyword, status, warehouseId, warehouseCode, areaId, locationId, materialCode, supplierCode, customerCode, dateFrom, dateTo, pageNum, pageSize.`, `
     <div class="action-row">
       <button class="ghost-button button-primary" type="button" data-route="${route.path.replace('/list', '/detail/STAGE6-3-DEMO')}">View demo detail</button>
       <button class="ghost-button" type="button" disabled>Create reserved</button>
@@ -87,7 +87,7 @@ export function renderWmsResourceDetailPage(route, session) {
       </div>
       <div>
         <div class="section-title">
-          <h3>Stage 6.2 Note</h3>
+        <h3>Stage 6.4 Note</h3>
           <span>Contract</span>
         </div>
         ${table(['Item', 'Description'], [
@@ -103,7 +103,7 @@ export function renderWmsResourceDetailPage(route, session) {
 
 export function renderWmsMobilePage(session) {
   return pageShell('WMS Mobile Operations', 'Mobile WMS remains an independent H5/PDA evolution path. This page reserves platform entry and API contracts only.', `
-    ${table(['Mobile capability', 'Reserved API', 'Stage 6.2 status'], [
+    ${table(['Mobile capability', 'Reserved API', 'Stage 6.4 status'], [
       ['Scan receive', '/api/wms/mobile/scan-receive', 'Contract reserved'],
       ['Scan pick', '/api/wms/mobile/scan-pick', 'Contract reserved'],
       ['Scan ship', '/api/wms/mobile/scan-ship', 'Contract reserved'],
@@ -120,7 +120,7 @@ function sampleRows(resource, session) {
   const meta = resourceMeta[resource] || { title: resource, api: `/api/wms/${resource}` };
   return [
     [`${resource.toUpperCase()}-DEMO-001`, meta.title, tenantWarehouse(resource), tenantMaterial(resource), sampleQty(resource), statusBadge(sampleStatus(resource)), meta.api],
-    [`${resource.toUpperCase()}-TODO-002`, 'Stage 6.3 read API target', tenantWarehouse(resource), '-', '-', statusBadge('READ_ONLY'), `${meta.api}/{id}`]
+    [`${resource.toUpperCase()}-TODO-002`, 'Stage 6.4 persistence read target', tenantWarehouse(resource), '-', '-', statusBadge('READ_ONLY'), `${meta.api}/{id}`]
   ];
 }
 
@@ -166,7 +166,7 @@ function pageShell(title, description, content) {
         <h2>${title}</h2>
         <p>${description}</p>
       </div>
-      <div class="module-tag">WMS Stage 6.3</div>
+      <div class="module-tag">WMS Stage 6.4</div>
     </section>
     <section class="section-block">${content}</section>
   `;

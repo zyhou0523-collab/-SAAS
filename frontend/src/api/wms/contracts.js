@@ -24,6 +24,30 @@ export function listWmsStatusOptions(resource, headers = {}) {
   return request(`/reference/status/${resource}`, { headers });
 }
 
+export function previewSrmInboundDraft(data = {}, headers = {}) {
+  return request('/srm-adapter/inbound-drafts/preview', { method: 'POST', data, headers });
+}
+
+export function previewWmsReceiptResult(data = {}, headers = {}) {
+  return request('/srm-adapter/receipt-results/preview', { method: 'POST', data, headers });
+}
+
+export const wmsReadModelQueryFields = [
+  'keyword',
+  'status',
+  'warehouseId',
+  'warehouseCode',
+  'areaId',
+  'locationId',
+  'materialCode',
+  'supplierCode',
+  'customerCode',
+  'dateFrom',
+  'dateTo',
+  'pageNum',
+  'pageSize'
+];
+
 export const wmsReadModelResources = [
   'warehouses',
   'areas',

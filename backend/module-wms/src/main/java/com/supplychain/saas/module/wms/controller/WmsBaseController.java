@@ -27,14 +27,34 @@ abstract class WmsBaseController {
         String tenantId,
         String keyword,
         String status,
+        String warehouseId,
         String warehouseCode,
+        String areaId,
+        String locationId,
         String materialCode,
+        String supplierCode,
+        String customerCode,
         String dateFrom,
         String dateTo,
         Integer pageNum,
         Integer pageSize
     ) {
-        return new WmsPageQuery(tenantId, keyword, status, warehouseCode, materialCode, dateFrom, dateTo, pageNum, pageSize);
+        return new WmsPageQuery(
+            tenantId,
+            keyword,
+            status,
+            warehouseId,
+            warehouseCode,
+            areaId,
+            locationId,
+            materialCode,
+            supplierCode,
+            customerCode,
+            dateFrom,
+            dateTo,
+            pageNum,
+            pageSize
+        );
     }
 
     protected record WmsHeaders(
