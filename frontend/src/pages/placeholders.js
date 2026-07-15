@@ -69,6 +69,12 @@ import {
   renderQuotationDetailPage,
   renderQuotationListPage
 } from '../views/srm/sourcing.js?v=5613';
+import {
+  renderWmsDashboardPage,
+  renderWmsMobilePage,
+  renderWmsResourceDetailPage,
+  renderWmsResourceListPage
+} from '../views/wms/pages.js';
 import { pageSizeOptions, paginateRows, renderPagination } from '../utils/pagination.js';
 
 const moduleDescriptions = {
@@ -162,6 +168,11 @@ export function renderDashboard(session, visibleMenus) {
 
 export function renderPage(route, session) {
   const path = route.canonicalPath || route.path;
+
+  const specializedWmsPage = renderSpecializedWmsPage(route, session);
+  if (specializedWmsPage) {
+    return specializedWmsPage;
+  }
 
   const specializedSrmPage = renderSpecializedSrmPage(route, session);
   if (specializedSrmPage) {
@@ -273,6 +284,29 @@ export function renderPage(route, session) {
     return renderMdmRules(session);
   }
   return renderPlaceholder(route, session);
+}
+
+function renderSpecializedWmsPage(route, session) {
+  const path = route.canonicalPath || route.path;
+  const pattern = route.pattern || route.path;
+
+  if (path === '/wms/dashboard' || path === '/wms/workbench') {
+    return renderWmsDashboardPage(session);
+  }
+
+  if (path === '/wms/mobile/operations') {
+    return renderWmsMobilePage(session);
+  }
+
+  if (path.startsWith('/wms/') && path.endsWith('/list')) {
+    return renderWmsResourceListPage({ ...route, path }, session);
+  }
+
+  if (pattern.startsWith('/wms/') && pattern.endsWith('/detail/:id')) {
+    return renderWmsResourceDetailPage({ ...route, path, pattern }, session);
+  }
+
+  return null;
 }
 
 function renderSpecializedSrmPage(route, session) {

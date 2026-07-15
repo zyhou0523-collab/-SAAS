@@ -1,0 +1,35 @@
+package com.supplychain.saas.module.wms.controller;
+
+import com.supplychain.saas.module.wms.query.WmsPageQuery;
+import com.supplychain.saas.module.wms.service.WmsModuleGuardService;
+import com.supplychain.saas.platform.common.api.ApiResult;
+import java.time.Instant;
+import java.util.function.Supplier;
+import org.springframework.web.bind.annotation.RequestHeader;
+
+abstract class WmsBaseController {
+
+    private final WmsModuleGuardService moduleGuardService;
+
+    protected WmsBaseController(WmsModuleGuardService moduleGuardService) {
+        this.moduleGuardService = moduleGuardService;
+    }
+
+    protected <T> ApiResult<T> guarded(String tenantId, String platformSuperAdmin, Supplier<T> supplier) {
+        boolean superAdmin = "true".equalsIgnoreCase(platformSuperAdmin);
+        if (!moduleGuardService.canAccess(tenantId, superAdmin)) {
+            return new ApiResult<>(403, moduleGuardService.forbiddenMessage(tenantId), null, null, Instant.now().toString());
+        }
+        return ApiResult.ok(supplier.get());
+    }
+
+    protected WmsPageQuery query(String tenantId, String keyword, String status, Integer pageNum, Integer pageSize) {
+        return new WmsPageQuery(tenantId, keyword, status, pageNum, pageSize);
+    }
+
+    protected record WmsHeaders(
+        @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
+        @RequestHeader(value = "X-Platform-Super-Admin", required = false) String platformSuperAdmin
+    ) {
+    }
+}

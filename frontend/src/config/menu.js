@@ -202,28 +202,59 @@ export const menus = [
   },
   {
     id: 'wms',
-    title: '仓储管理 WMS',
+    title: 'Warehouse WMS',
     badge: 'WM',
     moduleCode: 'WMS',
     requiredRoles: ['TENANT_ADMIN', 'WAREHOUSE'],
     children: [
       {
-        title: 'WMS 工作台',
+        title: 'WMS Workspace',
         children: [
-          { title: '仓库作业台', path: '/wms/workbench', module: 'module-wms', permissions: ['wms:view'] }
+          { title: 'WMS Dashboard', path: '/wms/dashboard', module: 'module-wms', permissions: ['wms:view'] }
         ]
       },
       {
-        title: '库存与作业',
+        title: 'Master Data',
         children: [
-          { title: '库存管理', path: '/wms/inventory', module: 'module-wms', permissions: ['wms:view'] },
-          { title: '出入库管理', path: '/wms/movements', module: 'module-wms', permissions: ['wms:view'] }
+          { title: 'Warehouses', path: '/wms/warehouses/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Areas', path: '/wms/areas/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Locations', path: '/wms/locations/list', module: 'module-wms', permissions: ['wms:view'] }
         ]
       },
       {
-        title: '接口预留',
+        title: 'Inbound',
         children: [
-          { title: 'SRM 送货接收', path: '/wms/integration/srm-delivery', module: 'module-wms', permissions: ['wms:view'] }
+          { title: 'Inbound Orders', path: '/wms/inbound-orders/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Receipts', path: '/wms/receipts/list', module: 'module-wms', permissions: ['wms:view'] }
+        ]
+      },
+      {
+        title: 'Outbound',
+        children: [
+          { title: 'Outbound Orders', path: '/wms/outbound-orders/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Pick Tasks', path: '/wms/pick-tasks/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Shipments', path: '/wms/shipments/list', module: 'module-wms', permissions: ['wms:view'] }
+        ]
+      },
+      {
+        title: 'Inventory',
+        children: [
+          { title: 'Inventory Balance', path: '/wms/inventories/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Inventory Transactions', path: '/wms/inventory-transactions/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Serial Numbers', path: '/wms/sns/list', module: 'module-wms', permissions: ['wms:view'] }
+        ]
+      },
+      {
+        title: 'Stocktake and Transfer',
+        children: [
+          { title: 'Stocktakes', path: '/wms/stocktakes/list', module: 'module-wms', permissions: ['wms:view'] },
+          { title: 'Transfers', path: '/wms/transfers/list', module: 'module-wms', permissions: ['wms:view'] }
+        ]
+      },
+      {
+        title: 'Mobile',
+        children: [
+          { title: 'Mobile Operations', path: '/wms/mobile/operations', module: 'module-wms', permissions: ['wms:view'] }
         ]
       }
     ]

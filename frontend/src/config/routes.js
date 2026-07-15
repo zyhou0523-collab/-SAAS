@@ -33,6 +33,22 @@ const srmStructuredRoutes = [
   ...crudRoutes('/srm/invoices', '发票登记', ['create', 'edit/:id', 'detail/:id'])
 ];
 
+const wmsStructuredRoutes = [
+  ...wmsCrudRoutes('/wms/warehouses', 'Warehouse Master'),
+  ...wmsCrudRoutes('/wms/areas', 'Area Master'),
+  ...wmsCrudRoutes('/wms/locations', 'Location Master'),
+  ...wmsCrudRoutes('/wms/inbound-orders', 'Inbound Order'),
+  ...wmsCrudRoutes('/wms/receipts', 'Receipt'),
+  ...wmsCrudRoutes('/wms/outbound-orders', 'Outbound Order'),
+  ...wmsCrudRoutes('/wms/pick-tasks', 'Pick Task'),
+  ...wmsCrudRoutes('/wms/shipments', 'Shipment'),
+  ...wmsCrudRoutes('/wms/inventories', 'Inventory'),
+  ...wmsCrudRoutes('/wms/inventory-transactions', 'Inventory Transaction'),
+  ...wmsCrudRoutes('/wms/sns', 'Serial Number'),
+  ...wmsCrudRoutes('/wms/stocktakes', 'Stocktake'),
+  ...wmsCrudRoutes('/wms/transfers', 'Transfer')
+];
+
 const legacyRoutes = [
   legacy('/srm/supplier/profile', '/srm/suppliers/list', '供应商档案'),
   legacy('/srm/supplier/admission', '/srm/supplier-admission/list', '供应商准入'),
@@ -62,6 +78,7 @@ export const routes = [
   dashboardRoute,
   ...menuRoutes,
   ...srmStructuredRoutes,
+  ...wmsStructuredRoutes,
   ...legacyRoutes
 ];
 
@@ -134,6 +151,31 @@ function crudRoutes(basePath, title, actions) {
     path: `${basePath}/${action}`,
     listPath: `${basePath}/list`,
     pageMode: action.split('/')[0],
+    hidden: true
+  }));
+}
+
+function wmsCrudRoutes(basePath, title) {
+  const listRoute = routesByPath.get(`${basePath}/list`);
+  const defaults = {
+    title,
+    section: 'Warehouse WMS',
+    badge: 'WM',
+    module: 'module-wms',
+    moduleCode: 'WMS',
+    permissions: ['wms:view'],
+    requiredRoles: ['TENANT_ADMIN', 'WAREHOUSE'],
+    listPath: `${basePath}/list`,
+    hidden: true
+  };
+
+  return ['detail/:id'].map((action) => ({
+    ...defaults,
+    ...(listRoute || {}),
+    title: `${title} Detail`,
+    path: `${basePath}/${action}`,
+    listPath: `${basePath}/list`,
+    pageMode: 'detail',
     hidden: true
   }));
 }
