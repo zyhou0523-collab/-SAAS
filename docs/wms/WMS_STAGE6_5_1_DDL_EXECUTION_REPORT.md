@@ -2,7 +2,8 @@
 
 ## Execution Status
 
-WMS DDL execution was not performed because local MySQL authentication failed.
+WMS DDL execution was not performed because local MySQL authentication failed
+again in the Stage 6.5.1 re-run on 2026-07-15.
 
 No production database was contacted. No DDL was run against an unknown or unconfirmed database.
 
@@ -37,6 +38,7 @@ Flyway-ready scripts prepared:
 - Stage 6.2 table script uses `CREATE TABLE IF NOT EXISTS`.
 - Stage 6.2/6.3 seed scripts use idempotent insert/update patterns where currently available.
 - Stage 6.4 and 6.5 index scripts check `information_schema.statistics` before creating indexes.
+- Real idempotency execution was not verified because the database login was not available.
 
 ## Not Verified Due To Credential Blocker
 
@@ -46,6 +48,8 @@ Flyway-ready scripts prepared:
 - WMS Stage 6.5 base-data/inbound-draft indexes.
 - Menu permission seed data.
 - Tenant demo data boundary.
+- T10001/T10002 authorization seed rows in the actual MySQL schema.
+- Formal absence of inventory balance and inventory ledger rows in MySQL.
 
 ## Verification Queries
 

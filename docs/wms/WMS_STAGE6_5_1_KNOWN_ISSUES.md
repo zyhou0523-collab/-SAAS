@@ -4,11 +4,15 @@
 
 MySQL is running and reachable on port 3306, but the available local credentials are invalid.
 
+The 2026-07-15 re-run confirmed the same condition: `root` without a password
+and `root` with the repository placeholder password are both rejected.
+
 Impact:
 
 - WMS SQL `001`-`005` cannot be executed.
 - WMS table/index/menu seed verification cannot be completed.
 - Real profile WMS API smoke cannot complete successfully.
+- Stage 6.6 should remain blocked.
 
 Required user action:
 

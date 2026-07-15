@@ -15,10 +15,18 @@ Stage 6.5.1 preview smoke was executed on 2026-07-15 with the packaged
 | Smoke item | Result |
 | --- | --- |
 | `GET /api/wms/module-license/current`, `X-Tenant-Id: T10001` | Passed, WMS module enabled |
+| `GET /api/wms/warehouses`, `X-Tenant-Id: T10001` | Passed |
+| `GET /api/wms/areas`, `X-Tenant-Id: T10001` | Passed |
+| `GET /api/wms/locations`, `X-Tenant-Id: T10001` | Passed |
+| `GET /api/wms/inbound-orders`, `X-Tenant-Id: T10001` | Passed |
 | `POST /api/wms/warehouses`, `X-Tenant-Id: T10001` | Passed, returned `repositoryMode=PREVIEW_MEMORY_COMMANDS` |
+| `POST /api/wms/inbound-orders/drafts`, `X-Tenant-Id: T10001` | Passed, returned `repositoryMode=PREVIEW_MEMORY_INBOUND_DRAFTS` |
+| `POST /api/wms/inbound-orders/{id}/submit`, `X-Tenant-Id: T10001` | Passed, status changed to `RELEASED` |
+| `GET /api/wms/warehouses`, `X-Tenant-Id: T10002` | Passed, rejected with `code=403` |
 | `POST /api/wms/warehouses`, `X-Tenant-Id: T10002` | Passed, rejected with `code=403` |
 | `GET /api/srm/dashboard/summary`, `X-Tenant-Id: T10001` | Passed |
 | Inventory mutation check | Passed, WMS command response states `inventoryMutation=disabled` |
+| Inventory ledger check | Passed, WMS inbound draft response states `inventoryLedger=disabled` |
 
 ## Real Dev Profile
 
@@ -30,6 +38,10 @@ Dev profile uses:
 - MyBatis mapper scan under `@Profile({"dev", "test", "prod"})`
 
 Stage 6.5 dev profile started and initialized the web application. Calls to WMS read/write APIs reached Hikari/MySQL initialization and returned HTTP 500 because local MySQL credentials were rejected.
+
+In the Stage 6.5.1 re-run, MySQL authentication still failed before DDL
+execution. Real dev profile smoke was therefore not executed beyond credential
+diagnosis, to avoid reporting false MySQL persistence results.
 
 ## Smoke Status
 

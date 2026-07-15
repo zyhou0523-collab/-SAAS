@@ -11,6 +11,7 @@
 - MySQL service `MYSQL80`: running.
 - Redis service `Redis`: running.
 - TCP probe for `127.0.0.1:3306`: reachable.
+- Re-run time: 2026-07-15 23:00 Asia/Shanghai.
 
 This confirms the blocker is not a stopped MySQL service or closed local port.
 
@@ -19,19 +20,32 @@ This confirms the blocker is not a stopped MySQL service or closed local port.
 Checked files:
 
 - `.env.example`
+- `.env.local` was checked and does not exist.
 - `backend/platform-bootstrap/src/main/resources/application-dev.yml`
+- `backend/platform-bootstrap/src/main/resources/application-local.yml` was checked and does not exist.
 - `backend/platform-bootstrap/src/main/resources/application-test.yml`
 - `backend/platform-bootstrap/src/main/resources/application-prod.yml`
 - `backend/platform-bootstrap/README.md`
-- `deploy/docker-compose.yml`
+- `scripts/README.md`
+- `sql/mysql/wms/README.md`
 
 Findings:
 
-- No `.env` file exists in the repository root.
+- No `.env` or `.env.local` file exists in the repository root.
 - No `application-local.yml` exists.
 - Current process has no `PLATFORM_DB_URL`, `PLATFORM_DB_USER`, `PLATFORM_DB_PASSWORD`, `MYSQL_ROOT_PASSWORD`, or `MYSQL_DATABASE` environment variables set.
 - `application-dev.yml` defaults to database `supply_chain_saas`, user `root`, and a placeholder password.
 - Historical SRM documents mention `supply_chain_saas_dev`; current dev profile defaults to `supply_chain_saas`.
+
+Non-sensitive effective default connection target:
+
+| Item | Value |
+| --- | --- |
+| host | `localhost` / `127.0.0.1` |
+| port | `3306` |
+| database | `supply_chain_saas` from current dev profile |
+| username | `root` |
+| password | masked; repository placeholder was tested and rejected |
 
 ## Login Attempts
 
@@ -43,6 +57,9 @@ Attempts were made only against local `127.0.0.1:3306`.
 | root with repository placeholder password | Access denied |
 
 No real password was printed, written to a file, or committed.
+
+Because no valid non-sensitive credential source was available, WMS DDL execution
+was intentionally not attempted in this re-run.
 
 ## Diagnosis
 
